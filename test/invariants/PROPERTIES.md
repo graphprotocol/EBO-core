@@ -50,13 +50,102 @@ no resolution his money (when no pledging or max escalation on both side or othe
 wins → their money + enemy
 no resolution -> their money
 
-**winning determined by *pledger*s (b, c)**
+**winning determined by *pledgers* (b, c)**
 
 bonded dispute goes to resolution if: escalateDispute or tie
 
 ## Properties & Invariants
 
-| Id | Properties                                        | Type       |
-|----|---------------------------------------------------|------------|
+| Id  | Properties | Type |
+| --- | ---------- | ---- |
 
 ## Handler coverage
+
+EBORequestCreator
+| Function                                                               | Handler |
+| ---------------------------------------------------------------------- | ------- |
+| createRequest(uint256,string)                                          | []      |
+| addChain(string)                                                       | []      |
+| removeChain(string)                                                    | []      |
+| setRequestModuleData(address,IEBORequestModule.RequestParameters)      | []      |
+| setResponseModuleData(address,IBondedResponseModule.RequestParameters) | []      |
+| setDisputeModuleData(address,IBondEscalationModule.RequestParameters)  | []      |
+| setResolutionModuleData(address,IArbitratorModule.RequestParameters)   | []      |
+| setFinalityModuleData(address)                                         | []      |
+| setEpochManager(IEpochManager)                                         | []      |
+
+EBORequestModule
+| Function                                    | Handler |
+| ------------------------------------------- | ------- |
+| createRequest(bytes32,bytes,address)        | []      |
+| addEBORequestCreator(IEBORequestCreator)    | []      |
+| removeEBORequestCreator(IEBORequestCreator) | []      |
+
+BondedResponseModule
+| Function                                                    | Handler |
+| ----------------------------------------------------------- | ------- |
+| propose(IOracle.Request,IOracle.Response,address)           | []      |
+| finalizeRequest(IOracle.Request,IOracle.Response,address)   | []      |
+| releaseUnutilizedResponse(IOracle.Request,IOracle.Response) | []      |
+
+BondEscalationModule
+| Function                                                                        | Handler |
+| ------------------------------------------------------------------------------- | ------- |
+| disputeResponse(IOracle.Request,IOracle.Response,IOracle.Dispute)               | []      |
+| onDisputeStatusChange(bytes32,IOracle.Request,IOracle.Response,IOracle.Dispute) | []      |
+| pledgeForDispute(IOracle.Request, IOracle.Dispute)                              | []      |
+| pledgeAgainstDispute(IOracle.Request, IOracle.Dispute)                          | []      |
+| settleBondEscalation(IOracle.Request,IOracle.Response,IOracle.Dispute)          | []      |
+
+CouncilArbitrator
+| Function                                                  | Handler |
+| --------------------------------------------------------- | ------- |
+| resolve(IOracle.Request,IOracle.Response,IOracle.Dispute) | []      |
+| arbitrateDispute(bytes32,IOracle.DisputeStatus)           | []      |
+
+EBOFinalityModule
+| Function                                                  | Handler |
+| --------------------------------------------------------- | ------- |
+| finalizeRequest(IOracle.Request,IOracle.Response,address) | []      |
+| amendEpoch(uint256,string[],uint256[])                    | []      |
+| addEBORequestCreator(IEBORequestCreator)                  | []      |
+| removeEBORequestCreator(IEBORequestCreator)               | []      |
+
+HorizonAccountingExtension
+| Function                                                                       | Handler |
+| ------------------------------------------------------------------------------ | ------- |
+| approveModule(address)                                                         | []      |
+| revokeModule(address)                                                          | []      |
+| pledge(address,IOracle.Request,IOracle.Dispute,IERC20,uint256)                 | []      |
+| onSettleBondEscalation(IOracle.Request,IOracle.Dispute,IERC20,uint256,uint256) | []      |
+| claimEscalationReward(bytes32,address)                                         | []      |
+| pay(bytes32,address,address,IERC20,uint256)                                    | []      |
+| bond(address,bytes32,IERC20,uint256)                                           | []      |
+| bond(address,bytes32,IERC20,uint256,address)                                   | []      |
+| release(address,bytes32,IERC20,uint256)                                        | []      |
+| slash(bytes32,uint256,uint256)                                                 | []      |
+| setMaxUsersToCheck(uint128)                                                    | []      |
+
+Arbitrable
+| Function                    | Handler |
+| --------------------------- | ------- |
+| arbitrator()                | []      |
+| council()                   | []      |
+| pendingCouncil()            | []      |
+| validateArbitrator(address) | []      |
+| setArbitrator(address)      | []      |
+| setPendingCouncil(address)  | []      |
+| confirmCouncil()            | []      |
+
+Oracle
+| Function                                                             | Handler |
+| -------------------------------------------------------------------- | ------- |
+| createRequest(Request,bytes32) external returns (bytes32)            | []      |
+| createRequests(Request[],bytes32[]) external returns (bytes32[])     | []      |
+| listRequestIds(uint256,uint256) external view returns (bytes32[])    | []      |
+| proposeResponse(Request,Response) external returns (bytes32)         | []      |
+| disputeResponse(Request,Response,Dispute) external returns (bytes32) | []      |
+| escalateDispute(Request,Response,Dispute) external                   | []      |
+| resolveDispute(Request,Response,Dispute) external                    | []      |
+| updateDisputeStatus(Request,Response,Dispute,DisputeStatus) external | []      |
+| finalize(Request,Response) external                                  | []      |

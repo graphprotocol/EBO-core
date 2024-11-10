@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
+import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
+
+contract MockHorizonStaking {
+  IERC20 public immutable GRT;
+  mapping(address => mapping(address => IHorizonStaking.Provision)) public provisions;
+
+  constructor(IERC20 _grt) {
+    GRT = _grt;
+  }
+
+  function getProvision(
+    address _serviceProvider,
+    address _verifier
+  ) external view returns (IHorizonStaking.Provision memory) {
+    return provisions[_serviceProvider][_verifier];
+  }
+
+  function provision(
+    address _serviceProvider,
+    address _verifier,
+    uint256 _tokens,
+    uint32 _maxVerifierCut,
+    uint64 _thawingPeriod
+  ) external {
+    provisions[_serviceProvider][_verifier] = IHorizonStaking.Provision({
+      tokens: _tokens,
+      tokensThawing: 0,
+      sharesThawing: 0,
+      maxVerifierCut: _maxVerifierCut,
+      thawingPeriod: _thawingPeriod,
+      createdAt: uint64(block.timestamp),
+      maxVerifierCutPending: 0,
+      thawingPeriodPending: 0
+    });
+  }
+
+  function slash(address, uint256, uint256 _tokensVerifier, address _verifierDestination) external {
+    GRT.transfer(_verifierDestination, _tokensVerifier);
+  }
+}
