@@ -17,9 +17,7 @@ out-via-ir
 # Keep the latest deployment only
 broadcast/*/*/*
 
-# Out dir
+# Medusa files
 out
 crytic-export
-
-# Echidna corpus
-test/invariants/fuzz/echidna_coverage
+test/invariants/corpus
