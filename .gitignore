@@ -21,3 +21,4 @@ broadcast/*/*/*
 out
 crytic-export
 test/invariants/corpus
+test/invariants/fuzz/corpus
