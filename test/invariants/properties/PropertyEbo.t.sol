@@ -3,7 +3,7 @@ pragma solidity 0.8.26;
 
 import {HandlerParent} from '../handlers/HandlerParent.t.sol';
 
-contract PropertyA is HandlerParent {
+contract PropertyEbo is HandlerParent {
   //solhint-disable no-empty-blocks
   constructor() {}
 }

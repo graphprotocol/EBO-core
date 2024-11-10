@@ -55,6 +55,8 @@ contract Utils {
     }
   }
 
+  // todo: convert everything to b32 (then only one implementation)
+
   function assertEq(uint256 a, uint256 b) internal {
     assertEq(a, b, 'assertEq: a != b');
   }
@@ -74,6 +76,23 @@ contract Utils {
     if (a != b) {
       emit TestFailure(reason);
       assert(false);
+    }
+  }
+
+  function assertEq(bytes memory a, bytes memory b) internal {
+    assertEq(a, b, 'assertEq: a != b');
+  }
+
+  function assertEq(bytes memory a, bytes memory b, string memory reason) internal {
+    if (a.length != b.length) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+    for (uint256 i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        emit TestFailure(reason);
+        assert(false);
+      }
     }
   }
 

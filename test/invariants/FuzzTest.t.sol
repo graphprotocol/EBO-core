@@ -5,6 +5,6 @@ import {PropertyParent} from './properties/PropertyParent.t.sol';
 
 contract FuzzTest is PropertyParent {
   function test_debug() public {
-    assert(true);
+    this.property_sanityCheck();
   }
 }
