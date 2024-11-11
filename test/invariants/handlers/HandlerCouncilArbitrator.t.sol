@@ -4,17 +4,6 @@ pragma solidity 0.8.26;
 import {BaseHandler, IOracle} from './BaseHandler.t.sol';
 
 contract HandlerCouncilArbitrator is BaseHandler {
-  function handleResolve(uint256 _requestSeed, uint256 _disputeIndex) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
-
-    IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
-    if (dispute.requestId == bytes32(0)) return;
-
-    IOracle.Response memory response = _ghost_responseData[dispute.responseId];
-    councilArbitrator.resolve(_ghost_requestData[requestId], response, dispute);
-  }
-
   function handleArbitrateDispute(uint256 _requestSeed, uint256 _disputeIndex, uint256 _statusSeed) external {
     bytes32 requestId = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
@@ -30,7 +19,13 @@ contract HandlerCouncilArbitrator is BaseHandler {
     );
 
     councilArbitrator.arbitrateDispute(disputeId, status);
+    // Update ghost variables
     _ghost_disputeStatuses[disputeId] = status;
+
+    // If dispute lost, potentially update request finalization state
+    if (status == IOracle.DisputeStatus.Lost) {
+      _ghost_finalizedResponses[dispute.responseId] = true;
+    }
 
     emit DisputeResolved(disputeId, status);
   }

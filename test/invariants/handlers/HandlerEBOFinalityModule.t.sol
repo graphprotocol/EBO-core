@@ -4,17 +4,6 @@ pragma solidity 0.8.26;
 import {BaseHandler, IEBORequestCreator, IOracle} from './BaseHandler.t.sol';
 
 contract HandlerEBOFinalityModule is BaseHandler {
-  function handleFinalizeRequestFinalityModule(uint256 _requestSeed) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) return;
-
-    bytes32 responseId = _ghost_activeResponses[requestId];
-    if (responseId == bytes32(0)) return;
-
-    IOracle.Response memory response = _ghost_responseData[responseId];
-    eboFinalityModule.finalizeRequest(_ghost_requestData[requestId], response, response.proposer);
-  }
-
   function handleAmendEpoch(
     uint256 _epoch,
     uint256[] calldata _chainIdSeeds,

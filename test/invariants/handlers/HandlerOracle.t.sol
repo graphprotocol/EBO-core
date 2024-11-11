@@ -11,24 +11,6 @@ contract HandlerOracle is BaseHandler {
     return oracle.createRequest(_ghost_requestData[requestId], _previousId);
   }
 
-  function handleCreateRequests(
-    uint256[] calldata _requestSeeds,
-    bytes32[] calldata _previousIds
-  ) external returns (bytes32[] memory) {
-    if (_requestSeeds.length != _previousIds.length) {
-      return new bytes32[](0);
-    }
-
-    IOracle.Request[] memory requests = new IOracle.Request[](_requestSeeds.length);
-    for (uint256 i = 0; i < _requestSeeds.length; i++) {
-      bytes32 requestId = _getRandomRequest(_requestSeeds[i]);
-      if (requestId == bytes32(0)) return new bytes32[](0);
-      requests[i] = _ghost_requestData[requestId];
-    }
-
-    return oracle.createRequests(requests, _previousIds);
-  }
-
   function handleProposeResponse(
     uint256 _requestSeed,
     uint256 _blockNumber,
@@ -131,6 +113,11 @@ contract HandlerOracle is BaseHandler {
     bytes32 disputeId = keccak256(abi.encode(dispute));
     _ghost_disputeStatuses[disputeId] = status;
 
+    // If dispute resolved with Lost status, mark response as finalized
+    if (status == IOracle.DisputeStatus.Lost) {
+      _ghost_finalizedResponses[response.requestId] = true;
+    }
+
     emit DisputeResolved(disputeId, status);
   }
 
@@ -144,7 +131,27 @@ contract HandlerOracle is BaseHandler {
     IOracle.Response memory response = _ghost_responseData[responseId];
     oracle.finalize(_ghost_requestData[requestId], response);
 
+    // Update ghost variables
     _ghost_finalizedResponses[responseId] = true;
+    delete _ghost_activeResponses[requestId]; // Clear active response
+    delete _ghost_disputeStatuses[responseId]; // Clear any dispute status
+    _ghost_validRequests[requestId] = false; // Mark request as no longer valid/active
+
+    // If there were any disputes, clear their state
+    bytes32[] storage disputes = _ghost_disputes[requestId];
+    for (uint256 i = 0; i < disputes.length; i++) {
+      bytes32 disputeId = disputes[i];
+      delete _ghost_disputeData[disputeId];
+      delete _ghost_disputeStatuses[disputeId];
+    }
+    delete _ghost_disputes[requestId];
+
+    // Update bonds and pledges
+    address proposer = response.proposer;
+    if (proposer != address(0)) {
+      delete _ghost_bonds[proposer][requestId];
+    }
+
     emit ResponseFinalized(requestId, responseId);
   }
 }

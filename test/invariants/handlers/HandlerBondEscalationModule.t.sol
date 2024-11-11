@@ -30,21 +30,10 @@ contract HandlerBondEscalationModule is BaseHandler {
     _ghost_disputeData[disputeId] = dispute;
     _ghost_bonds[disputer][requestId] = bond;
     _ghost_disputeStatuses[disputeId] = IOracle.DisputeStatus.Escalated;
+    _ghost_pledgesFor[disputer][disputeId] = 0;
+    _ghost_pledgesAgainst[disputer][disputeId] = 0;
 
     emit DisputeCreated(requestId, responseId, disputeId);
-  }
-
-  function handleOnDisputeStatusChange(uint256 _requestSeed, uint256 _disputeIndex) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
-
-    IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
-    if (dispute.requestId == bytes32(0)) return;
-
-    bytes32 disputeId = keccak256(abi.encode(dispute));
-    bondEscalationModule.onDisputeStatusChange(
-      disputeId, _ghost_requestData[requestId], _ghost_responseData[dispute.responseId], dispute
-    );
   }
 
   function handlePledgeForDispute(uint256 _requestSeed, uint256 _disputeIndex, uint256 _actorSeed) external {
@@ -60,7 +49,8 @@ contract HandlerBondEscalationModule is BaseHandler {
     bondEscalationModule.pledgeForDispute(_ghost_requestData[requestId], dispute);
 
     bytes32 disputeId = keccak256(abi.encode(dispute));
-    _ghost_pledgesFor[pledger][disputeId] += _boundAmount(1e18);
+    _ghost_pledgesFor[pledger][disputeId] += DISPUTE_BOND_SIZE;
+    _ghost_bonds[pledger][requestId] += DISPUTE_BOND_SIZE; // Track bond amount
   }
 
   function handlePledgeAgainstDispute(uint256 _requestSeed, uint256 _disputeIndex, uint256 _actorSeed) external {
@@ -76,7 +66,8 @@ contract HandlerBondEscalationModule is BaseHandler {
     bondEscalationModule.pledgeAgainstDispute(_ghost_requestData[requestId], dispute);
 
     bytes32 disputeId = keccak256(abi.encode(dispute));
-    _ghost_pledgesAgainst[pledger][disputeId] += _boundAmount(1e18);
+    _ghost_pledgesAgainst[pledger][disputeId] += DISPUTE_BOND_SIZE;
+    _ghost_bonds[pledger][requestId] += DISPUTE_BOND_SIZE; // Track bond amount
   }
 
   function handleSettleBondEscalation(uint256 _requestSeed, uint256 _disputeIndex) external {
@@ -88,5 +79,13 @@ contract HandlerBondEscalationModule is BaseHandler {
 
     IOracle.Response memory response = _ghost_responseData[dispute.responseId];
     bondEscalationModule.settleBondEscalation(_ghost_requestData[requestId], response, dispute);
+
+    // Update ghost variables
+    bytes32 disputeId = keccak256(abi.encode(dispute));
+    // Clear dispute pledges as they're now settled
+    delete _ghost_pledgesFor[dispute.disputer][disputeId];
+    delete _ghost_pledgesAgainst[dispute.disputer][disputeId];
+    // Update dispute status
+    _ghost_disputeStatuses[disputeId] = IOracle.DisputeStatus.NoResolution;
   }
 }

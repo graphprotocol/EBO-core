@@ -58,6 +58,9 @@ bonded dispute goes to resolution if: escalateDispute or tie
 
 | Id  | Properties | Type |
 | --- | ---------- | ---- |
+|    | requester can always create a request |  |
+|    | there can only be one active request per chainId/epoch at a time |  |
+
 
 ## Handler coverage
 
@@ -77,22 +80,22 @@ EBORequestCreator
 EBORequestModule
 | Function                                    | Handler |
 | ------------------------------------------- | ------- |
-| createRequest(bytes32,bytes,address)        | []      |
+| createRequest(bytes32,bytes,address)        | onlyOracle      |
 | addEBORequestCreator(IEBORequestCreator)    | []      |
 | removeEBORequestCreator(IEBORequestCreator) | []      |
 
 BondedResponseModule
 | Function                                                    | Handler |
 | ----------------------------------------------------------- | ------- |
-| propose(IOracle.Request,IOracle.Response,address)           | []      |
-| finalizeRequest(IOracle.Request,IOracle.Response,address)   | []      |
+| propose(IOracle.Request,IOracle.Response,address)           | onlyOracle      |
+| finalizeRequest(IOracle.Request,IOracle.Response,address)   | onlyOracle      |
 | releaseUnutilizedResponse(IOracle.Request,IOracle.Response) | []      |
 
 BondEscalationModule
 | Function                                                                        | Handler |
 | ------------------------------------------------------------------------------- | ------- |
-| disputeResponse(IOracle.Request,IOracle.Response,IOracle.Dispute)               | []      |
-| onDisputeStatusChange(bytes32,IOracle.Request,IOracle.Response,IOracle.Dispute) | []      |
+| disputeResponse(IOracle.Request,IOracle.Response,IOracle.Dispute)               | onlyOracle      |
+| onDisputeStatusChange(bytes32,IOracle.Request,IOracle.Response,IOracle.Dispute) | onlyOracle      |
 | pledgeForDispute(IOracle.Request, IOracle.Dispute)                              | []      |
 | pledgeAgainstDispute(IOracle.Request, IOracle.Dispute)                          | []      |
 | settleBondEscalation(IOracle.Request,IOracle.Response,IOracle.Dispute)          | []      |
@@ -100,13 +103,13 @@ BondEscalationModule
 CouncilArbitrator
 | Function                                                  | Handler |
 | --------------------------------------------------------- | ------- |
-| resolve(IOracle.Request,IOracle.Response,IOracle.Dispute) | []      |
+| resolve(IOracle.Request,IOracle.Response,IOracle.Dispute) | onlyArbitratorModule      |
 | arbitrateDispute(bytes32,IOracle.DisputeStatus)           | []      |
 
 EBOFinalityModule
 | Function                                                  | Handler |
 | --------------------------------------------------------- | ------- |
-| finalizeRequest(IOracle.Request,IOracle.Response,address) | []      |
+| finalizeRequest(IOracle.Request,IOracle.Response,address) | onlyOracle      |
 | amendEpoch(uint256,string[],uint256[])                    | []      |
 | addEBORequestCreator(IEBORequestCreator)                  | []      |
 | removeEBORequestCreator(IEBORequestCreator)               | []      |
@@ -119,20 +122,16 @@ HorizonAccountingExtension
 | pledge(address,IOracle.Request,IOracle.Dispute,IERC20,uint256)                 | []      |
 | onSettleBondEscalation(IOracle.Request,IOracle.Dispute,IERC20,uint256,uint256) | []      |
 | claimEscalationReward(bytes32,address)                                         | []      |
-| pay(bytes32,address,address,IERC20,uint256)                                    | []      |
-| bond(address,bytes32,IERC20,uint256)                                           | []      |
-| bond(address,bytes32,IERC20,uint256,address)                                   | []      |
-| release(address,bytes32,IERC20,uint256)                                        | []      |
+| pay(bytes32,address,address,IERC20,uint256)                                    | onlyAllowedModule      |
+| bond(address,bytes32,IERC20,uint256)                                           | onlyAllowedModule      |
+| bond(address,bytes32,IERC20,uint256,address)                                   | onlyAllowedModule      |
+| release(address,bytes32,IERC20,uint256)                                        | onlyAllowedModule      |
 | slash(bytes32,uint256,uint256)                                                 | []      |
 | setMaxUsersToCheck(uint128)                                                    | []      |
 
 Arbitrable
 | Function                    | Handler |
 | --------------------------- | ------- |
-| arbitrator()                | []      |
-| council()                   | []      |
-| pendingCouncil()            | []      |
-| validateArbitrator(address) | []      |
 | setArbitrator(address)      | []      |
 | setPendingCouncil(address)  | []      |
 | confirmCouncil()            | []      |

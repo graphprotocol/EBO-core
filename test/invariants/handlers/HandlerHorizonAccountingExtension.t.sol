@@ -55,51 +55,11 @@ contract HandlerHorizonAccountingExtension is BaseHandler {
     bytes32 disputeId = keccak256(abi.encode(dispute));
 
     horizonAccountingExtension.claimEscalationReward(disputeId, pledger);
-  }
 
-  function handlePay(uint256 _requestSeed, uint256 _payerSeed, uint256 _receiverSeed, uint256 _amount) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
-
-    address payer = _pickActor(_payerSeed);
-    address receiver = _pickActor(_receiverSeed);
-    _amount = _boundAmount(_amount);
-
-    horizonAccountingExtension.pay(requestId, payer, receiver, GRT, _amount);
-  }
-
-  function handleBond(uint256 _bonderSeed, uint256 _requestSeed, uint256 _amount) external {
-    address bonder = _pickActor(_bonderSeed);
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
-
-    _amount = _boundAmount(_amount);
-    horizonAccountingExtension.bond(bonder, requestId, GRT, _amount);
-  }
-
-  function handleBondWithSender(
-    uint256 _bonderSeed,
-    uint256 _requestSeed,
-    uint256 _amount,
-    uint256 _senderSeed
-  ) external {
-    address bonder = _pickActor(_bonderSeed);
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
-
-    _amount = _boundAmount(_amount);
-    address sender = _pickActor(_senderSeed);
-
-    horizonAccountingExtension.bond(bonder, requestId, GRT, _amount, sender);
-  }
-
-  function handleRelease(uint256 _bonderSeed, uint256 _requestSeed, uint256 _amount) external {
-    address bonder = _pickActor(_bonderSeed);
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
-
-    _amount = _boundAmount(_amount);
-    horizonAccountingExtension.release(bonder, requestId, GRT, _amount);
+    // Update ghost variables - clear claimed rewards
+    delete _ghost_pledgesFor[pledger][disputeId];
+    delete _ghost_pledgesAgainst[pledger][disputeId];
+    delete _ghost_bonds[pledger][requestId];
   }
 
   function handleSlash(
@@ -119,6 +79,9 @@ contract HandlerHorizonAccountingExtension is BaseHandler {
     _maxUsersToCheck = bound(_maxUsersToCheck, _usersToSlash, 20);
 
     horizonAccountingExtension.slash(disputeId, _usersToSlash, _maxUsersToCheck);
+
+    // Clear bonds for slashed users
+    delete _ghost_bonds[dispute.disputer][dispute.requestId];
   }
 
   function handleSetMaxUsersToCheck(uint256 _maxUsers) external {
