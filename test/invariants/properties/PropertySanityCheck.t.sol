@@ -6,6 +6,8 @@ import {HandlerParent} from '../handlers/HandlerParent.t.sol';
 import {IOracle} from '@defi-wonderland/prophet-core/solidity/contracts/Oracle.sol';
 
 contract PropertySanityCheck is HandlerParent {
+  /// @custom:property-id 0
+  /// @custom:property Check if eboRequestCreator has the correct properties, including the ones set after its initial deployment
   function property_sanityCheck() external {
     assertEq(address(eboRequestCreator.ORACLE()), address(oracle), 'prop-0: wrong oracle address');
 
