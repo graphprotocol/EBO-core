@@ -10,28 +10,28 @@ contract BaseHandler is Setup, Actors {
   bytes32[] internal _ghost_requests;
 
   // Track request details
-  mapping(bytes32 => IOracle.Request) internal _ghost_requestData;
+  mapping(bytes32 _requestId => IOracle.Request _data) internal _ghost_requestData;
 
   // Track responses for requests
-  mapping(bytes32 => bytes32) internal _ghost_activeResponses; // requestId => responseId
-  mapping(bytes32 => IOracle.Response) internal _ghost_responseData;
-  mapping(bytes32 => bool) internal _ghost_finalizedResponses;
+  mapping(bytes32 _requestId => bytes32 _responseId) internal _ghost_activeResponses; // requestId => responseId
+  mapping(bytes32 _responseId => IOracle.Response _data) internal _ghost_responseData;
+  mapping(bytes32 _responseId => bool _isFinalized) internal _ghost_finalizedResponses;
 
   // Track disputes
-  mapping(bytes32 => bytes32[]) internal _ghost_disputes; // requestId => disputeIds
-  mapping(bytes32 => IOracle.Dispute) internal _ghost_disputeData;
-  mapping(bytes32 => IOracle.DisputeStatus) internal _ghost_disputeStatuses;
+  mapping(bytes32 _requestId => bytes32[] _disputeIds) internal _ghost_disputes; // requestId => disputeIds
+  mapping(bytes32 _disputeId => IOracle.Dispute _data) internal _ghost_disputeData;
+  mapping(bytes32 _disputeId => IOracle.DisputeStatus _status) internal _ghost_disputeStatuses;
 
   // Track which requests came from EBORequestCreator
-  mapping(bytes32 => bool) internal _ghost_validRequests;
+  mapping(bytes32 _requestId => bool _isFromRequestCreator) internal _ghost_validRequests;
 
   // Track chain IDs used per epoch to prevent duplicates
-  mapping(uint256 => mapping(string => bool)) internal _ghost_epochChainIds;
+  mapping(uint256 _epoch => mapping(string _chainId => bool _isRequested)) internal _ghost_epochChainIds;
 
   // Track bonds and pledges
-  mapping(address => mapping(bytes32 => uint256)) internal _ghost_bonds;
-  mapping(address => mapping(bytes32 => uint256)) internal _ghost_pledgesFor;
-  mapping(address => mapping(bytes32 => uint256)) internal _ghost_pledgesAgainst;
+  mapping(address _owner => mapping(bytes32 _requestId => uint256 _boundedAmount)) internal _ghost_bonds;
+  mapping(address _pledger => mapping(bytes32 _disputeId => uint256 _pledgedAmount)) internal _ghost_pledgesFor;
+  mapping(address _pledger => mapping(bytes32 _disputeId => uint256 _pledgedAmount)) internal _ghost_pledgesAgainst;
 
   // Helper functions
   function _boundEpoch(uint256 _epoch) internal view returns (uint256) {

@@ -4,38 +4,6 @@ pragma solidity 0.8.26;
 import {BaseHandler, IOracle} from './BaseHandler.t.sol';
 
 contract HandlerBondEscalationModule is BaseHandler {
-  function handleDisputeResponseBondEscalationModule(uint256 _requestSeed, uint256 _actorSeed) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) return;
-
-    bytes32 responseId = _ghost_activeResponses[requestId];
-    if (responseId == bytes32(0)) return;
-
-    IOracle.Response memory response = _ghost_responseData[responseId];
-    if (_ghost_finalizedResponses[responseId]) return;
-
-    // Create dispute data
-    address disputer = _pickActor(_actorSeed);
-    uint256 bond = _boundAmount(1e18);
-
-    IOracle.Dispute memory dispute =
-      IOracle.Dispute({disputer: disputer, proposer: msg.sender, responseId: responseId, requestId: requestId});
-
-    // Submit dispute
-    bondEscalationModule.disputeResponse(_ghost_requestData[requestId], response, dispute);
-
-    // Track dispute
-    bytes32 disputeId = keccak256(abi.encode(dispute));
-    _ghost_disputes[requestId].push(disputeId);
-    _ghost_disputeData[disputeId] = dispute;
-    _ghost_bonds[disputer][requestId] = bond;
-    _ghost_disputeStatuses[disputeId] = IOracle.DisputeStatus.Escalated;
-    _ghost_pledgesFor[disputer][disputeId] = 0;
-    _ghost_pledgesAgainst[disputer][disputeId] = 0;
-
-    emit DisputeCreated(requestId, responseId, disputeId);
-  }
-
   function handlePledgeForDispute(uint256 _requestSeed, uint256 _disputeIndex, uint256 _actorSeed) external {
     bytes32 requestId = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
