@@ -11,7 +11,7 @@ contract HandlerBondEscalationModule is BaseHandler {
     IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
     if (dispute.requestId == bytes32(0)) return;
 
-    if (_ghost_disputeStatuses[keccak256(abi.encode(dispute))] != IOracle.DisputeStatus.Escalated) return;
+    if (oracle.disputeStatus(keccak256(abi.encode(dispute))) != IOracle.DisputeStatus.Escalated) return;
 
     address pledger = _pickActor(_actorSeed);
     bondEscalationModule.pledgeForDispute(_ghost_requestData[requestId], dispute);
@@ -28,7 +28,7 @@ contract HandlerBondEscalationModule is BaseHandler {
     IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
     if (dispute.requestId == bytes32(0)) return;
 
-    if (_ghost_disputeStatuses[keccak256(abi.encode(dispute))] != IOracle.DisputeStatus.Escalated) return;
+    if (oracle.disputeStatus(keccak256(abi.encode(dispute))) != IOracle.DisputeStatus.Escalated) return;
 
     address pledger = _pickActor(_actorSeed);
     bondEscalationModule.pledgeAgainstDispute(_ghost_requestData[requestId], dispute);
@@ -53,7 +53,5 @@ contract HandlerBondEscalationModule is BaseHandler {
     // Clear dispute pledges as they're now settled
     delete _ghost_pledgesFor[dispute.disputer][disputeId];
     delete _ghost_pledgesAgainst[dispute.disputer][disputeId];
-    // Update dispute status
-    _ghost_disputeStatuses[disputeId] = IOracle.DisputeStatus.NoResolution;
   }
 }

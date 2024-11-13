@@ -20,7 +20,6 @@ contract HandlerOracle is BaseHandler {
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) {
       return bytes32(0);
     }
-    if (_ghost_activeResponses[requestId] != bytes32(0)) return bytes32(0);
 
     address proposer = _pickActor(_actorSeed);
     _blockNumber = _boundBlockNumber(_blockNumber);
@@ -32,7 +31,7 @@ contract HandlerOracle is BaseHandler {
     bytes32 responseId = oracle.proposeResponse(request, response);
 
     // Track response
-    _ghost_activeResponses[requestId] = responseId;
+    _ghost_activeResponses[requestId].push(responseId);
     _ghost_responseData[responseId] = response;
 
     emit ResponseProposed(requestId, responseId);
@@ -46,8 +45,8 @@ contract HandlerOracle is BaseHandler {
       return bytes32(0);
     }
 
-    bytes32 responseId = _ghost_activeResponses[requestId];
-    if (responseId == bytes32(0)) return bytes32(0);
+    if (_ghost_activeResponses[requestId].length == 0) return (bytes32(0));
+    bytes32 responseId = _ghost_activeResponses[requestId][0];
 
     IOracle.Response memory response = _ghost_responseData[responseId];
     if (_ghost_finalizedResponses[responseId]) return bytes32(0);
@@ -64,7 +63,6 @@ contract HandlerOracle is BaseHandler {
     _ghost_disputes[requestId].push(disputeId);
     _ghost_disputeData[disputeId] = dispute;
     _ghost_bonds[disputer][requestId] = bond;
-    _ghost_disputeStatuses[disputeId] = IOracle.DisputeStatus.Escalated;
 
     emit DisputeCreated(requestId, responseId, disputeId);
 
@@ -78,7 +76,7 @@ contract HandlerOracle is BaseHandler {
     IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
     if (dispute.requestId == bytes32(0)) return;
 
-    if (_ghost_disputeStatuses[keccak256(abi.encode(dispute))] != IOracle.DisputeStatus.Escalated) return;
+    if (oracle.disputeStatus(keccak256(abi.encode(dispute))) != IOracle.DisputeStatus.Escalated) return;
 
     IOracle.Response memory response = _ghost_responseData[dispute.responseId];
     oracle.escalateDispute(_ghost_requestData[requestId], response, dispute);
@@ -95,38 +93,12 @@ contract HandlerOracle is BaseHandler {
     oracle.resolveDispute(_ghost_requestData[requestId], response, dispute);
   }
 
-  function handleUpdateDisputeStatus(uint256 _requestSeed, uint256 _disputeIndex, uint256 _statusSeed) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
-
-    IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
-    if (dispute.requestId == bytes32(0)) return;
-
-    // Generate a valid dispute status (NoResolution, Won, Lost)
-    IOracle.DisputeStatus status = IOracle.DisputeStatus(
-      bound(_statusSeed, uint8(IOracle.DisputeStatus.NoResolution), uint8(IOracle.DisputeStatus.Lost))
-    );
-
-    IOracle.Response memory response = _ghost_responseData[dispute.responseId];
-    oracle.updateDisputeStatus(_ghost_requestData[requestId], response, dispute, status);
-
-    bytes32 disputeId = keccak256(abi.encode(dispute));
-    _ghost_disputeStatuses[disputeId] = status;
-
-    // If dispute resolved with Lost status, mark response as finalized
-    if (status == IOracle.DisputeStatus.Lost) {
-      _ghost_finalizedResponses[response.requestId] = true;
-    }
-
-    emit DisputeResolved(disputeId, status);
-  }
-
   function handleFinalize(uint256 _requestSeed) external {
     bytes32 requestId = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
 
-    bytes32 responseId = _ghost_activeResponses[requestId];
-    if (responseId == bytes32(0)) return;
+    if (_ghost_activeResponses[requestId].length == 0) return;
+    bytes32 responseId = _ghost_activeResponses[requestId][0];
 
     IOracle.Response memory response = _ghost_responseData[responseId];
     oracle.finalize(_ghost_requestData[requestId], response);
@@ -134,7 +106,6 @@ contract HandlerOracle is BaseHandler {
     // Update ghost variables
     _ghost_finalizedResponses[responseId] = true;
     delete _ghost_activeResponses[requestId]; // Clear active response
-    delete _ghost_disputeStatuses[responseId]; // Clear any dispute status
     _ghost_validRequests[requestId] = false; // Mark request as no longer valid/active
 
     // If there were any disputes, clear their state
@@ -142,7 +113,6 @@ contract HandlerOracle is BaseHandler {
     for (uint256 i = 0; i < disputes.length; i++) {
       bytes32 disputeId = disputes[i];
       delete _ghost_disputeData[disputeId];
-      delete _ghost_disputeStatuses[disputeId];
     }
     delete _ghost_disputes[requestId];
 

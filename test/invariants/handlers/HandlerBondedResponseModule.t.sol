@@ -8,7 +8,7 @@ contract HandlerBondedResponseModule is BaseHandler {
     bytes32 requestId = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
 
-    IOracle.Response memory response = _getRandomActiveResponse(requestId);
+    IOracle.Response memory response = _getRandomActiveResponse(requestId, _requestSeed);
     if (response.requestId == bytes32(0)) return;
 
     bondedResponseModule.releaseUnutilizedResponse(_ghost_requestData[requestId], response);

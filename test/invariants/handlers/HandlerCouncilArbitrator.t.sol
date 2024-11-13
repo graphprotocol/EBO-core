@@ -19,8 +19,6 @@ contract HandlerCouncilArbitrator is BaseHandler {
     );
 
     councilArbitrator.arbitrateDispute(disputeId, status);
-    // Update ghost variables
-    _ghost_disputeStatuses[disputeId] = status;
 
     // If dispute lost, potentially update request finalization state
     if (status == IOracle.DisputeStatus.Lost) {

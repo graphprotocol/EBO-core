@@ -146,5 +146,4 @@ Oracle
 | disputeResponse(Request,Response,Dispute) external returns (bytes32) | []      |
 | escalateDispute(Request,Response,Dispute) external                   | []      |
 | resolveDispute(Request,Response,Dispute) external                    | []      |
-| updateDisputeStatus(Request,Response,Dispute,DisputeStatus) external | []      |
 | finalize(Request,Response) external                                  | []      |

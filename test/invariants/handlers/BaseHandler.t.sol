@@ -13,14 +13,13 @@ contract BaseHandler is Setup, Actors {
   mapping(bytes32 _requestId => IOracle.Request _data) internal _ghost_requestData;
 
   // Track responses for requests
-  mapping(bytes32 _requestId => bytes32 _responseId) internal _ghost_activeResponses; // requestId => responseId
+  mapping(bytes32 _requestId => bytes32[] _responsesId) internal _ghost_activeResponses; // requestId => responseId's
   mapping(bytes32 _responseId => IOracle.Response _data) internal _ghost_responseData;
   mapping(bytes32 _responseId => bool _isFinalized) internal _ghost_finalizedResponses;
 
   // Track disputes
   mapping(bytes32 _requestId => bytes32[] _disputeIds) internal _ghost_disputes; // requestId => disputeIds
   mapping(bytes32 _disputeId => IOracle.Dispute _data) internal _ghost_disputeData;
-  mapping(bytes32 _disputeId => IOracle.DisputeStatus _status) internal _ghost_disputeStatuses;
 
   // Track which requests came from EBORequestCreator
   mapping(bytes32 _requestId => bool _isFromRequestCreator) internal _ghost_validRequests;
@@ -56,8 +55,8 @@ contract BaseHandler is Setup, Actors {
     return _ghost_requests[_seed % _ghost_requests.length];
   }
 
-  function _getRandomActiveResponse(bytes32 _requestId) internal view returns (IOracle.Response memory) {
-    bytes32 responseId = _ghost_activeResponses[_requestId];
+  function _getRandomActiveResponse(bytes32 _requestId, uint256 _seed) internal view returns (IOracle.Response memory) {
+    bytes32 responseId = _ghost_activeResponses[_requestId][_seed % _ghost_activeResponses[_requestId].length];
     return _ghost_responseData[responseId];
   }
 
