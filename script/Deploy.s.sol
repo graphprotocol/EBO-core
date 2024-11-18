@@ -44,7 +44,7 @@ import {
 import 'forge-std/Script.sol';
 
 contract Deploy is Script {
-  uint256 public constant DEPLOYMENT_COUNT = 10;
+  uint256 public constant DEPLOYMENT_COUNT = 11;
   uint256 public constant OFFSET_EBO_REQUEST_CREATOR = DEPLOYMENT_COUNT - 1;
 
   // Oracle
