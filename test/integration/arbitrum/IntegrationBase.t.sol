@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 import {ValidatorLib} from '@defi-wonderland/prophet-core/solidity/libraries/ValidatorLib.sol';
 
 import {_ARBITRUM_SEPOLIA_GOVERNOR} from 'script/Constants.sol';
 
+import 'forge-std/Test.sol';
 import 'script/Deploy.s.sol';
 
-import 'forge-std/Test.sol';
+import '../../utils/Helpers.sol';
 
-contract IntegrationBase is Deploy, Test {
+contract IntegrationBase is Deploy, Test, Helpers {
   using ValidatorLib for IOracle.Request;
   using ValidatorLib for IOracle.Response;
   using ValidatorLib for IOracle.Dispute;
@@ -86,11 +88,10 @@ contract IntegrationBase is Deploy, Test {
 
   function _proposeResponse(bytes32 _requestId) internal returns (bytes32 _responseId) {
     IOracle.Request memory _requestData = _requests[_requestId];
-
     IOracle.Response memory _responseData = _instantiateResponseData(_requestId);
 
     vm.prank(_proposer);
-    oracle.proposeResponse(_requestData, _responseData);
+    oracle.proposeResponse(_requestData, _responseData, _createAccessControl());
 
     _responseId = _responseData._getId();
     _responses[_responseId] = _responseData;
@@ -99,11 +100,10 @@ contract IntegrationBase is Deploy, Test {
   function _disputeResponse(bytes32 _requestId, bytes32 _responseId) internal returns (bytes32 _disputeId) {
     IOracle.Request memory _requestData = _requests[_requestId];
     IOracle.Response memory _responseData = _responses[_responseId];
-
     IOracle.Dispute memory _disputeData = _instantiateDisputeData(_requestId, _responseId);
 
     vm.prank(_disputer);
-    oracle.disputeResponse(_requestData, _responseData, _disputeData);
+    oracle.disputeResponse(_requestData, _responseData, _disputeData, _createAccessControl());
 
     _disputeId = _disputeData._getId();
     _disputes[_disputeId] = _disputeData;
@@ -115,7 +115,7 @@ contract IntegrationBase is Deploy, Test {
 
   function _pledgeForDispute(address _sender, bytes32 _requestId, bytes32 _disputeId) internal {
     vm.prank(_sender);
-    bondEscalationModule.pledgeForDispute(_requests[_requestId], _disputes[_disputeId]);
+    bondEscalationModule.pledgeForDispute(_requests[_requestId], _disputes[_disputeId], _createAccessControl());
   }
 
   function _pledgeAgainstDispute(bytes32 _requestId, bytes32 _disputeId) internal {
@@ -124,7 +124,7 @@ contract IntegrationBase is Deploy, Test {
 
   function _pledgeAgainstDispute(address _sender, bytes32 _requestId, bytes32 _disputeId) internal {
     vm.prank(_sender);
-    bondEscalationModule.pledgeAgainstDispute(_requests[_requestId], _disputes[_disputeId]);
+    bondEscalationModule.pledgeAgainstDispute(_requests[_requestId], _disputes[_disputeId], _createAccessControl());
   }
 
   function _settleBondEscalation(bytes32 _requestId, bytes32 _responseId, bytes32 _disputeId) internal {
@@ -140,7 +140,7 @@ contract IntegrationBase is Deploy, Test {
     IOracle.Response memory _responseData = _responses[_responseId];
     IOracle.Dispute memory _disputeData = _disputes[_disputeId];
 
-    oracle.escalateDispute(_requestData, _responseData, _disputeData);
+    oracle.escalateDispute(_requestData, _responseData, _disputeData, _createAccessControl(address(this)));
   }
 
   function _resolveDispute(bytes32 _requestId, bytes32 _responseId, bytes32 _disputeId) internal {
@@ -148,7 +148,7 @@ contract IntegrationBase is Deploy, Test {
     IOracle.Response memory _responseData = _responses[_responseId];
     IOracle.Dispute memory _disputeData = _disputes[_disputeId];
 
-    oracle.resolveDispute(_requestData, _responseData, _disputeData);
+    oracle.resolveDispute(_requestData, _responseData, _disputeData, _createAccessControl(address(this)));
   }
 
   function _arbitrateDispute(bytes32 _disputeId, IOracle.DisputeStatus _award) internal {
@@ -160,7 +160,7 @@ contract IntegrationBase is Deploy, Test {
     IOracle.Request memory _requestData = _requests[_requestId];
     IOracle.Response memory _responseData = _responses[_responseId];
 
-    oracle.finalize(_requestData, _responseData);
+    oracle.finalize(_requestData, _responseData, _createAccessControl(address(this)));
   }
 
   function _releaseUnfinalizableResponseBond(bytes32 _requestId, bytes32 _responseId) internal {

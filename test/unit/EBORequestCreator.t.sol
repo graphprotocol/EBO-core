@@ -44,7 +44,7 @@ contract EBORequestCreatorForTest is EBORequestCreator {
   }
 }
 
-abstract contract EBORequestCreator_Unit_BaseTest is Test {
+contract EBORequestCreator_Unit_BaseTest is Test {
   /// Events
   event RequestCreated(
     bytes32 indexed _requestId, IOracle.Request _request, uint256 indexed _epoch, string indexed _chainId

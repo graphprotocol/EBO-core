@@ -2,6 +2,7 @@
 pragma solidity 0.8.26;
 
 import {IValidator} from '@defi-wonderland/prophet-core/solidity/interfaces/IValidator.sol';
+import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 
 import {Helpers} from 'test/utils/Helpers.sol';
 
@@ -207,7 +208,12 @@ contract CouncilArbitrator_Unit_ArbitrateDispute is CouncilArbitrator_Unit_BaseT
       address(oracle),
       abi.encodeCall(
         IOracle.resolveDispute,
-        (_params.resolutionParams.request, _params.resolutionParams.response, _params.resolutionParams.dispute)
+        (
+          _params.resolutionParams.request,
+          _params.resolutionParams.response,
+          _params.resolutionParams.dispute,
+          _createAccessControl(address(councilArbitrator))
+        )
       )
     );
     councilArbitrator.arbitrateDispute(_params.disputeId, IOracle.DisputeStatus(_params.award));
@@ -222,7 +228,14 @@ contract CouncilArbitrator_Unit_ArbitrateDispute is CouncilArbitrator_Unit_BaseT
 
     vm.expectCall(
       address(oracle),
-      abi.encodeCall(IOracle.finalize, (_params.resolutionParams.request, _params.resolutionParams.response))
+      abi.encodeCall(
+        IOracle.finalize,
+        (
+          _params.resolutionParams.request,
+          _params.resolutionParams.response,
+          _createAccessControl(address(councilArbitrator))
+        )
+      )
     );
     councilArbitrator.arbitrateDispute(_params.disputeId, IOracle.DisputeStatus(_params.award));
   }
@@ -237,7 +250,14 @@ contract CouncilArbitrator_Unit_ArbitrateDispute is CouncilArbitrator_Unit_BaseT
 
     vm.expectCall(
       address(oracle),
-      abi.encodeCall(IOracle.finalize, (_params.resolutionParams.request, _params.resolutionParams.response))
+      abi.encodeCall(
+        IOracle.finalize,
+        (
+          _params.resolutionParams.request,
+          _params.resolutionParams.response,
+          _createAccessControl(address(councilArbitrator))
+        )
+      )
     );
     councilArbitrator.arbitrateDispute(_params.disputeId, IOracle.DisputeStatus(_params.award));
   }

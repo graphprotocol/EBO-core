@@ -171,7 +171,10 @@ contract Deploy is Script {
     _requestData.nonce = 0;
 
     // Set requester and modules
+
     _requestData.requester = address(eboRequestCreator);
+    // todo : replace with HorizonOperatorAccessModule
+    _requestData.accessModule = address(0);
     _requestData.requestModule = address(eboRequestModule);
     _requestData.responseModule = address(bondedResponseModule);
     _requestData.disputeModule = address(bondEscalationModule);

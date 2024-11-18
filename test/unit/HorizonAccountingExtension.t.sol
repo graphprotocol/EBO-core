@@ -564,11 +564,16 @@ contract HorizonAccountingExtension_Unit_OnSettleBondEscalation is HorizonAccoun
 
 contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccountingExtension_Unit_BaseTest {
   modifier happyPath(uint256 _pledgesForDispute, uint256 _pledgesAgainstDispute, uint256 _bondSize, uint256 _amount) {
-    vm.assume(_pledgesForDispute > 0 && _pledgesForDispute < type(uint64).max);
-    vm.assume(_pledgesAgainstDispute > 0 && _pledgesAgainstDispute < type(uint64).max);
-    vm.assume(_amount > type(uint16).max && _amount < type(uint64).max);
-    vm.assume(_bondSize > 0 && _bondSize < type(uint16).max);
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
+    _;
+  }
 
+  function _setUpHappyPath(
+    uint256 _pledgesForDispute,
+    uint256 _pledgesAgainstDispute,
+    uint256 _bondSize,
+    uint256 _amount
+  ) internal {
     horizonAccountingExtension.setDisputeBalanceForTest(
       _mockDisputeId, _amount * (_pledgesForDispute + _pledgesAgainstDispute)
     );
@@ -576,8 +581,6 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     horizonAccountingExtension.setEscalationResultForTest(
       _mockDisputeId, _mockRequestId, _amount, _bondSize, bondEscalationModule
     );
-
-    _;
   }
 
   function test_revertIfNoEscalationResult(address _pledger) public {
@@ -591,7 +594,15 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize,
     uint256 _amount
-  ) public happyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount) {
+  ) public {
+    // bound input parameters
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max);
+    _amount = bound(_amount, type(uint16).max, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
+
     horizonAccountingExtension.setPledgerClaimedForTest(_mockRequestId, _pledger, true);
 
     vm.expectRevert(IHorizonAccountingExtension.HorizonAccountingExtension_AlreadyClaimed.selector);
@@ -604,7 +615,15 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize,
     uint256 _amount
-  ) public happyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount) {
+  ) public {
+    // bound input parameters
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max);
+    _amount = bound(_amount, type(uint16).max, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
+
     // Mock and expect the call to oracle checking the dispute status
     _mockAndExpect(
       address(oracle),
@@ -634,7 +653,15 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize,
     uint256 _amount
-  ) public happyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount) {
+  ) public {
+    // bound input parameters
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max);
+    _amount = bound(_amount, type(uint16).max, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
+
     // Mock and expect the call to oracle checking the dispute status
     _mockAndExpect(
       address(oracle),
@@ -687,7 +714,15 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize,
     uint256 _amount
-  ) public happyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount) {
+  ) public {
+    // bound input parameters
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max);
+    _amount = bound(_amount, type(uint16).max, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
+
     // Mock and expect the call to oracle checking the dispute status
     _mockAndExpect(
       address(oracle),
@@ -734,7 +769,15 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize,
     uint256 _amount
-  ) public happyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount) {
+  ) public {
+    // bound input parameters
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max);
+    _amount = bound(_amount, type(uint16).max, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
+
     // Mock and expect the call to oracle checking the dispute status
     _mockAndExpect(
       address(oracle),
@@ -782,9 +825,17 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize,
     uint256 _amount
-  ) public happyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount) {
+  ) public {
     vm.assume(_pledger != _slashedUser);
     vm.assume(_slashedUser != _notSlashedUser);
+
+    // bound input parameters
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max - 1);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max - 1);
+    _amount = bound(_amount, type(uint16).max, type(uint64).max - 1);
+    _bondSize = bound(_bondSize, 1, type(uint16).max - 1);
+
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
 
     _pledgesAgainstDispute = _pledgesForDispute * _amount / _bondSize + 1;
 
@@ -853,9 +904,16 @@ contract HorizonAccountingExtension_Unit_ClaimEscalationReward is HorizonAccount
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize,
     uint256 _amount
-  ) public happyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount) {
+  ) public {
     vm.assume(_pledger != _slashedUser);
     vm.assume(_slashedUser != _notSlashedUser);
+    // bound input parameters
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max - 1);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max - 1);
+    _amount = bound(_amount, type(uint16).max, type(uint64).max - 1);
+    _bondSize = bound(_bondSize, 1, type(uint16).max - 1);
+
+    _setUpHappyPath(_pledgesForDispute, _pledgesAgainstDispute, _bondSize, _amount);
 
     _pledgesForDispute = _pledgesAgainstDispute * _amount / _bondSize + 1;
 
@@ -1478,11 +1536,12 @@ contract HorizonAccountingExtension_Unit_Slash is HorizonAccountingExtension_Uni
     uint256 _pledgesForDispute,
     uint256 _bondSize
   ) {
-    vm.assume(_usersToSlash > 0 && _usersToSlash < type(uint16).max);
-    vm.assume(_maxUsersToCheck > 0 && _maxUsersToCheck < type(uint16).max);
+    _setUpHappyPath(_users, _pledgesForDispute, _bondSize);
+    _;
+  }
+
+  function _setUpHappyPath(address[] memory _users, uint256 _pledgesForDispute, uint256 _bondSize) internal {
     vm.assume(_users.length > 0 && _users.length < type(uint16).max);
-    vm.assume(_pledgesForDispute > 0 && _pledgesForDispute < type(uint16).max);
-    vm.assume(_bondSize > 0 && _bondSize < type(uint16).max);
 
     uint256 _slashAmount = _pledgesForDispute * _bondSize;
 
@@ -1499,7 +1558,6 @@ contract HorizonAccountingExtension_Unit_Slash is HorizonAccountingExtension_Uni
     horizonAccountingExtension.setEscalationResultForTest(
       _mockDisputeId, _mockRequestId, 1, _bondSize, bondEscalationModule
     );
-    _;
   }
 
   function test_revertIfNoEscalationResult(uint256 _usersToSlash, uint256 _maxUsersToCheck, address _pledger) public {
@@ -1518,7 +1576,15 @@ contract HorizonAccountingExtension_Unit_Slash is HorizonAccountingExtension_Uni
     address[] memory _users,
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize
-  ) public happyPath(_usersToSlash, _maxUsersToCheck, _users, _pledgesAgainstDispute, _bondSize) {
+  ) public {
+    // bound input parameters
+    _usersToSlash = bound(_usersToSlash, 1, type(uint16).max);
+    _maxUsersToCheck = bound(_maxUsersToCheck, 1, type(uint16).max);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_users, _pledgesAgainstDispute, _bondSize);
+
     horizonAccountingExtension.setBondedTokensForTest(_cleanPledgers.at(0), 0);
 
     // Mock and expect the call to oracle checking the dispute status
@@ -1554,7 +1620,15 @@ contract HorizonAccountingExtension_Unit_Slash is HorizonAccountingExtension_Uni
     address[] memory _users,
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize
-  ) public happyPath(_usersToSlash, _maxUsersToCheck, _users, _pledgesAgainstDispute, _bondSize) {
+  ) public {
+    // bound input parameters
+    _usersToSlash = bound(_usersToSlash, 1, type(uint16).max);
+    _maxUsersToCheck = bound(_maxUsersToCheck, 1, type(uint16).max);
+    _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_users, _pledgesAgainstDispute, _bondSize);
+
     // Mock and expect the call to oracle checking the dispute status
     _mockAndExpect(
       address(oracle),
@@ -1599,7 +1673,15 @@ contract HorizonAccountingExtension_Unit_Slash is HorizonAccountingExtension_Uni
     address[] memory _users,
     uint256 _pledgesForDispute,
     uint256 _bondSize
-  ) public happyPath(_usersToSlash, _maxUsersToCheck, _users, _pledgesForDispute, _bondSize) {
+  ) public {
+    // bound input parameters
+    _usersToSlash = bound(_usersToSlash, 1, type(uint16).max);
+    _maxUsersToCheck = bound(_maxUsersToCheck, 1, type(uint16).max);
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_users, _pledgesForDispute, _bondSize);
+
     // Mock and expect the call to oracle checking the dispute status
     _mockAndExpect(
       address(oracle),
@@ -1644,7 +1726,15 @@ contract HorizonAccountingExtension_Unit_Slash is HorizonAccountingExtension_Uni
     address[] memory _users,
     uint256 _pledgesForDispute,
     uint256 _bondSize
-  ) public happyPath(_usersToSlash, _maxUsersToCheck, _users, _pledgesForDispute, _bondSize) {
+  ) public {
+    // bound input parameters
+    _usersToSlash = bound(_usersToSlash, 1, type(uint16).max);
+    _maxUsersToCheck = bound(_maxUsersToCheck, 1, type(uint16).max);
+    _pledgesForDispute = bound(_pledgesForDispute, 1, type(uint64).max);
+    _bondSize = bound(_bondSize, 1, type(uint16).max);
+
+    _setUpHappyPath(_users, _pledgesForDispute, _bondSize);
+
     // Mock and expect the call to oracle checking the dispute status
     _mockAndExpect(
       address(oracle),
