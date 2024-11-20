@@ -165,8 +165,7 @@ contract Deploy is Script {
 
     // Deploy `HorizonAccountingExtension`
     address[] memory _authorizedCallers = _instantiateAuthorizedCallers();
-    _authorizedCallers[1] = deployer;
-    _authorizedCallers[2] = address(bondedResponseModule);
+    _authorizedCallers[0] = address(bondedResponseModule);
 
     horizonAccountingExtension = new HorizonAccountingExtension({
       _horizonStaking: horizonStaking,
@@ -270,17 +269,18 @@ contract Deploy is Script {
 
   function _loadContracts() internal returns (bool) {
     // deploy();
-    oracle = IOracle(vm.envAddress('SETUP_ADDRESS_Oracle'));
-    arbitrable = IArbitrable(vm.envAddress('SETUP_ADDRESS_Arbitrable'));
-    eboRequestModule = IEBORequestModule(vm.envAddress('SETUP_ADDRESS_EBORequestModule'));
-    bondedResponseModule = IBondedResponseModule(vm.envAddress('SETUP_ADDRESS_BondedResponseModule'));
-    bondEscalationModule = IBondEscalationModule(vm.envAddress('SETUP_ADDRESS_BondEscalationModule'));
-    arbitratorModule = IArbitratorModule(vm.envAddress('SETUP_ADDRESS_ArbitratorModule'));
-    eboFinalityModule = IEBOFinalityModule(vm.envAddress('SETUP_ADDRESS_EBOFinalityModule'));
-    horizonAccountingExtension = IHorizonAccountingExtension(vm.envAddress('SETUP_ADDRESS_HorizonAccountingExtension'));
-    councilArbitrator = ICouncilArbitrator(vm.envAddress('SETUP_ADDRESS_CouncilArbitrator'));
-    eboAccessModule = IEBOAccessModule(vm.envAddress('SETUP_ADDRESS_EBOAccessModule'));
-    eboRequestCreator = IEBORequestCreator(vm.envAddress('SETUP_ADDRESS_EBORequestCreator'));
+    oracle = IOracle(vm.envOr('SETUP_ADDRESS_Oracle', address(0)));
+    arbitrable = IArbitrable(vm.envOr('SETUP_ADDRESS_Arbitrable', address(0)));
+    eboRequestModule = IEBORequestModule(vm.envOr('SETUP_ADDRESS_EBORequestModule', address(0)));
+    bondedResponseModule = IBondedResponseModule(vm.envOr('SETUP_ADDRESS_BondedResponseModule', address(0)));
+    bondEscalationModule = IBondEscalationModule(vm.envOr('SETUP_ADDRESS_BondEscalationModule', address(0)));
+    arbitratorModule = IArbitratorModule(vm.envOr('SETUP_ADDRESS_ArbitratorModule', address(0)));
+    eboFinalityModule = IEBOFinalityModule(vm.envOr('SETUP_ADDRESS_EBOFinalityModule', address(0)));
+    horizonAccountingExtension =
+      IHorizonAccountingExtension(vm.envOr('SETUP_ADDRESS_HorizonAccountingExtension', address(0)));
+    councilArbitrator = ICouncilArbitrator(vm.envOr('SETUP_ADDRESS_CouncilArbitrator', address(0)));
+    eboAccessModule = IEBOAccessModule(vm.envOr('SETUP_ADDRESS_EBOAccessModule', address(0)));
+    eboRequestCreator = IEBORequestCreator(vm.envOr('SETUP_ADDRESS_EBORequestCreator', address(0)));
     if (address(eboRequestCreator) == address(0)) {
       return false;
     }
