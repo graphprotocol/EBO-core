@@ -43,7 +43,7 @@ contract IntegrationBase is Deploy, Test, Helpers {
 
     // Run deployment script
     super.setUp();
-    run();
+    deploy();
 
     // Define The Graph accounts
     _governor = _ARBITRUM_SEPOLIA_GOVERNOR;

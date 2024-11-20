@@ -66,7 +66,7 @@ contract UnitDeploy is Test {
   function test_RunRevertWhen_TheGraphAccountsAreNotSetUp() public {
     // it should revert
     vm.expectRevert();
-    deploy.run();
+    deploy.deploy();
   }
 
   modifier givenTheGraphAccountsAreSetUp() {
@@ -90,12 +90,12 @@ contract UnitDeploy is Test {
 
     // it should revert
     vm.expectRevert(Deploy.Deploy_InvalidPrecomputedAddress.selector);
-    deploy.run();
+    deploy.deploy();
   }
 
   function test_RunWhenPrecomputedAddressIsCorrect() public givenTheGraphAccountsAreSetUp {
     uint256 _nonceBefore = vm.getNonce(tx.origin);
-    deploy.run();
+    deploy.deploy();
     uint256 _nonceAfter = vm.getNonce(tx.origin);
 
     // it should deploy all contracts using a single EOA
