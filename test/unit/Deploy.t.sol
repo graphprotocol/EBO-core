@@ -181,6 +181,7 @@ contract UnitDeploy is Test {
     _requestData.nonce = 0;
 
     _requestData.requester = address(deploy.eboRequestCreator());
+    _requestData.accessModule = address(deploy.eboAccessModule());
     _requestData.requestModule = address(deploy.eboRequestModule());
     _requestData.responseModule = address(deploy.bondedResponseModule());
     _requestData.disputeModule = address(deploy.bondEscalationModule());
