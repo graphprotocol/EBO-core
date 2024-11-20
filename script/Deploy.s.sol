@@ -2,6 +2,8 @@
 pragma solidity 0.8.26;
 
 import {IOracle, Oracle} from '@defi-wonderland/prophet-core/solidity/contracts/Oracle.sol';
+
+import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 import {
   BondEscalationModule,
   IBondEscalationModule
@@ -40,6 +42,8 @@ import {
   _MAX_USERS_TO_CHECK,
   _MIN_THAWING_PERIOD
 } from 'script/Constants.sol';
+
+import {Vm} from 'forge-std/Vm.sol';
 
 import 'forge-std/Script.sol';
 
@@ -84,7 +88,14 @@ contract Deploy is Script {
   uint256 public tyingBuffer;
   uint256 public disputeDisputeWindow;
 
+  //
+  uint256 public constant ENOUGH_BALANCE = 33e18;
+
   error Deploy_InvalidPrecomputedAddress();
+  error Deploy_DeployerNotEnoughBalance();
+
+  address deployer;
+  address agent;
 
   function setUp() public virtual {
     // Define The Graph accounts
@@ -110,10 +121,15 @@ contract Deploy is Script {
     disputeDeadline = 10 days;
     tyingBuffer = 3 days;
     disputeDisputeWindow = 2 weeks;
+
+    deployer = vm.rememberKey(vm.envUint('DEPLOYER_PRIVATE_KEY'));
+    agent = vm.rememberKey(vm.envUint('AGENT_PRIVATE_KEY'));
+    vm.label(deployer, 'deployer');
+    vm.label(agent, 'agent');
   }
 
-  function run() public {
-    vm.startBroadcast();
+  function deploy() public {
+    vm.startBroadcast(deployer);
 
     // Precompute address of `EBORequestCreator`
     IEBORequestCreator _precomputedEBORequestCreator =
@@ -149,9 +165,19 @@ contract Deploy is Script {
 
     // Deploy `HorizonAccountingExtension`
     address[] memory _authorizedCallers = _instantiateAuthorizedCallers();
-    horizonAccountingExtension = new HorizonAccountingExtension(
-      horizonStaking, oracle, graphToken, arbitrable, _MIN_THAWING_PERIOD, _MAX_USERS_TO_CHECK, _authorizedCallers
-    );
+    _authorizedCallers[1] = deployer;
+    _authorizedCallers[2] = address(bondedResponseModule);
+
+    horizonAccountingExtension = new HorizonAccountingExtension({
+      _horizonStaking: horizonStaking,
+      _oracle: oracle,
+      _grt: graphToken,
+      _arbitrable: arbitrable,
+      _minThawingPeriod: _MIN_THAWING_PERIOD,
+      _maxUsersToCheck: _MAX_USERS_TO_CHECK,
+      _authorizedCallers: _authorizedCallers
+    });
+    // vm.label(address(horizonAccountingExtension), 'horizonAccountingExtension');
     console.log('`HorizonAccountingExtension` deployed at:', address(horizonAccountingExtension));
 
     // Deploy `CouncilArbitrator`
@@ -171,6 +197,161 @@ contract Deploy is Script {
     if (eboRequestCreator != _precomputedEBORequestCreator) revert Deploy_InvalidPrecomputedAddress();
 
     vm.stopBroadcast();
+    _labelContracts();
+  }
+
+  function setupBalances() public {
+    // checks chain id
+    // check grt balance
+    // check ether balance
+    uint256 _balanceD = address(deployer).balance;
+    uint256 _balanceA = address(agent).balance;
+    console.log('deployer balance', _balanceD / 1e18);
+    console.log('agent balance', _balanceA / 1e18);
+    if (_balanceD < 1e18) {
+      revert Deploy_DeployerNotEnoughBalance();
+    }
+
+    if (_balanceA < 1 ether) {
+      agent.call{value: ENOUGH_BALANCE}('');
+      console.log('update agent balance', address(agent).balance);
+    }
+  }
+
+  function setupEBO() public {
+    string memory chainId = string.concat('eip155:421614');
+
+    vm.startBroadcast(deployer);
+
+    eboRequestModule.addEBORequestCreator(eboRequestCreator);
+    eboRequestCreator.addChain(chainId);
+
+    vm.stopBroadcast();
+  }
+
+  function setupAgent() public {
+    vm.startBroadcast(deployer);
+    if (graphToken.balanceOf(agent) < 1e18) {
+      horizonAccountingExtension.GRT().transfer(agent, ENOUGH_BALANCE);
+    }
+    vm.stopBroadcast();
+    ///
+    vm.startBroadcast(agent);
+
+    /// agent setup
+    graphToken.approve(address(horizonAccountingExtension.HORIZON_STAKING()), 30e18);
+    horizonAccountingExtension.HORIZON_STAKING().stake(10e18);
+    horizonAccountingExtension.approveModule(address(bondEscalationModule));
+    horizonAccountingExtension.approveModule(address(bondedResponseModule));
+    horizonAccountingExtension.HORIZON_STAKING().provision(
+      agent,
+      address(horizonAccountingExtension),
+      4e18,
+      horizonAccountingExtension.MAX_VERIFIER_CUT(),
+      horizonAccountingExtension.MIN_THAWING_PERIOD()
+    );
+    // horizonAccountingExtension.HORIZON_STAKING().addToProvision(agent, address(horizonAccountingExtension), 0.5e18);
+
+    vm.stopBroadcast();
+  }
+
+  function _labelContracts() internal {
+    vm.label(address(oracle), 'Oracle');
+    vm.label(address(eboAccessModule), 'eboAccessModule');
+    vm.label(address(eboRequestModule), 'RequestModule');
+    vm.label(address(bondedResponseModule), 'bondedResponseModule');
+    vm.label(address(bondEscalationModule), 'bondEscalationModule');
+    vm.label(address(eboRequestCreator), 'EBORequestCreator');
+    //
+    vm.label(address(graphToken), 'GraphToken');
+    vm.label(address(horizonStaking), 'HorizonStaking');
+    vm.label(address(epochManager), 'EpochManager');
+  }
+
+  function _loadContracts() internal returns (bool) {
+    // deploy();
+    oracle = IOracle(vm.envAddress('SETUP_ADDRESS_Oracle'));
+    arbitrable = IArbitrable(vm.envAddress('SETUP_ADDRESS_Arbitrable'));
+    eboRequestModule = IEBORequestModule(vm.envAddress('SETUP_ADDRESS_EBORequestModule'));
+    bondedResponseModule = IBondedResponseModule(vm.envAddress('SETUP_ADDRESS_BondedResponseModule'));
+    bondEscalationModule = IBondEscalationModule(vm.envAddress('SETUP_ADDRESS_BondEscalationModule'));
+    arbitratorModule = IArbitratorModule(vm.envAddress('SETUP_ADDRESS_ArbitratorModule'));
+    eboFinalityModule = IEBOFinalityModule(vm.envAddress('SETUP_ADDRESS_EBOFinalityModule'));
+    horizonAccountingExtension = IHorizonAccountingExtension(vm.envAddress('SETUP_ADDRESS_HorizonAccountingExtension'));
+    councilArbitrator = ICouncilArbitrator(vm.envAddress('SETUP_ADDRESS_CouncilArbitrator'));
+    eboAccessModule = IEBOAccessModule(vm.envAddress('SETUP_ADDRESS_EBOAccessModule'));
+    eboRequestCreator = IEBORequestCreator(vm.envAddress('SETUP_ADDRESS_EBORequestCreator'));
+    if (address(eboRequestCreator) == address(0)) {
+      return false;
+    }
+    _labelContracts();
+    return true;
+  }
+
+  function demo2() public {
+    uint256 epoch;
+    string memory chainId = string.concat('eip155:421614');
+    console.log('chainId', chainId);
+
+    if (_loadContracts()) {} else {
+      deploy();
+      setupEBO();
+    }
+    setupBalances();
+    setupAgent();
+
+    vm.startBroadcast(agent);
+
+    (IOracle.Request memory _request, bytes32 _requestId) = _create();
+
+    IAccessController.AccessControl memory _selfAC = IAccessController.AccessControl({user: agent, data: bytes('')});
+
+    IOracle.Response memory _goodResponse =
+      IOracle.Response({proposer: agent, requestId: _requestId, response: bytes('good-data')});
+    IOracle.Response memory _badResponse =
+      IOracle.Response({proposer: agent, requestId: _requestId, response: bytes('bad-data')});
+    oracle.proposeResponse(_request, _badResponse, _selfAC);
+
+    IOracle.Dispute memory _dispute = IOracle.Dispute({
+      disputer: agent,
+      proposer: agent,
+      requestId: _requestId,
+      responseId: keccak256(abi.encode(_badResponse))
+    });
+    oracle.disputeResponse(_request, _badResponse, _dispute, _selfAC);
+
+    vm.stopBroadcast();
+  }
+
+  function _create() internal returns (IOracle.Request memory, bytes32) {
+    string memory chainId = string.concat('eip155:421614');
+    uint256 epoch = epochManager.currentEpoch();
+    console.log('current epoch', epoch);
+    vm.recordLogs();
+
+    eboRequestCreator.createRequest(epoch, chainId);
+
+    Vm.Log[] memory entries = vm.getRecordedLogs();
+    assert(entries.length == 2);
+    assert(entries[1].emitter == address(eboRequestCreator));
+
+    bytes32 _requestId = entries[1].topics[1];
+    (IOracle.Request memory _request) = abi.decode(entries[1].data, (IOracle.Request));
+    assert(_requestId == keccak256(abi.encode(_request)));
+
+    console.log('request id');
+    console.logBytes32(_requestId);
+
+    return (_request, _requestId);
+  }
+
+  function _proposeResponse(
+    IOracle.Request memory _request,
+    IOracle.Response memory _response,
+    IAccessController.AccessControl memory _ac
+  ) internal returns (IOracle.Response memory, bytes32) {
+    console.log('Proposing bad response');
+    return (_response, oracle.proposeResponse(_request, _response, _ac));
   }
 
   function _instantiateRequestData() internal view returns (IOracle.Request memory _requestData) {
@@ -189,6 +370,7 @@ contract Deploy is Script {
 
     // Set modules data
     IEBORequestModule.RequestParameters memory _requestParams = _instantiateRequestParams();
+    console.logBytes(abi.encode(_requestParams));
     IBondedResponseModule.RequestParameters memory _responseParams = _instantiateResponseParams();
     IBondEscalationModule.RequestParameters memory _disputeParams = _instantiateDisputeParams();
     IArbitratorModule.RequestParameters memory _resolutionParams = _instantiateResolutionParams();
@@ -242,7 +424,7 @@ contract Deploy is Script {
   }
 
   function _instantiateAuthorizedCallers() internal view returns (address[] memory _authorizedCallers) {
-    _authorizedCallers = new address[](1);
+    _authorizedCallers = new address[](2);
     _authorizedCallers[0] = address(bondEscalationModule);
   }
 
