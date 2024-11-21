@@ -23,6 +23,7 @@ interface IHorizonStaking {
    * @param tokens Amount of tokens to stake
    */
   function stake(uint256 tokens) external;
+  function deposit(address _token, uint256 tokens) external;
 
   /**
    * @notice Provision stake to a verifier. The tokens will be locked with a thawing period
@@ -141,4 +142,6 @@ interface IHorizonStaking {
    * @return Whether the operator is authorized or not
    */
   function isAuthorized(address serviceProvider, address verifier, address operator) external view returns (bool);
+
+  function minimumIndexerStake() external view returns (uint256);
 }
