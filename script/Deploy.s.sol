@@ -125,7 +125,6 @@ contract Deploy is Script {
 
     // Deploy `Oracle`
     oracle = new Oracle();
-
     console.log('`Oracle` deployed at:', address(oracle));
 
     // Deploy `Arbitrable`
@@ -154,7 +153,6 @@ contract Deploy is Script {
 
     // Deploy `HorizonAccountingExtension`
     address[] memory _authorizedCallers = _instantiateAuthorizedCallers();
-
     horizonAccountingExtension = new HorizonAccountingExtension({
       _horizonStaking: horizonStaking,
       _oracle: oracle,
