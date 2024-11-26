@@ -162,7 +162,6 @@ contract Deploy is Script {
       _maxUsersToCheck: _MAX_USERS_TO_CHECK,
       _authorizedCallers: _authorizedCallers
     });
-    // vm.label(address(horizonAccountingExtension), 'horizonAccountingExtension');
     console.log('`HorizonAccountingExtension` deployed at:', address(horizonAccountingExtension));
 
     // Deploy `CouncilArbitrator`
