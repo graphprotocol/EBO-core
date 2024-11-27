@@ -4,8 +4,6 @@ pragma solidity 0.8.26;
 import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 import {ValidatorLib} from '@defi-wonderland/prophet-core/solidity/libraries/ValidatorLib.sol';
 
-import {_ARBITRUM_SEPOLIA_GOVERNOR} from 'script/Constants.sol';
-
 import 'forge-std/Test.sol';
 import 'script/Deploy.s.sol';
 
@@ -18,9 +16,6 @@ contract IntegrationBase is Deploy, Test, Helpers {
 
   uint256 internal constant _ARBITRUM_MAINNET_FORK_BLOCK = 240_000_000;
   uint256 internal constant _ARBITRUM_SEPOLIA_FORK_BLOCK = 83_750_000;
-
-  // The Graph
-  address internal _governor; // TODO: Remove if unused
 
   // Users
   address internal _requester;
@@ -44,9 +39,6 @@ contract IntegrationBase is Deploy, Test, Helpers {
     // Run deployment script
     super.setUp();
     run();
-
-    // Define The Graph accounts
-    _governor = _ARBITRUM_SEPOLIA_GOVERNOR;
 
     // Set user accounts
     _requester = makeAddr('requester');
