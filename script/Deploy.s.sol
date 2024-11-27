@@ -125,30 +125,37 @@ contract Deploy is Script {
 
     // Deploy `Oracle`
     oracle = new Oracle();
+    vm.label(address(oracle), 'Oracle');
     console.log('`Oracle` deployed at:', address(oracle));
 
     // Deploy `Arbitrable`
     arbitrable = new Arbitrable(arbitrator, council);
+    vm.label(address(arbitrable), 'Arbitrable');
     console.log('`Arbitrable` deployed at:', address(arbitrable));
 
     // Deploy `EBORequestModule`
     eboRequestModule = new EBORequestModule(oracle, _precomputedEBORequestCreator, arbitrable);
+    vm.label(address(eboRequestModule), 'EBORequestModule');
     console.log('`EBORequestModule` deployed at:', address(eboRequestModule));
 
     // Deploy `BondedResponseModule`
     bondedResponseModule = new BondedResponseModule(oracle);
+    vm.label(address(bondedResponseModule), 'BondedResponseModule');
     console.log('`BondedResponseModule` deployed at:', address(bondedResponseModule));
 
     // Deploy `BondEscalationModule`
     bondEscalationModule = new BondEscalationModule(oracle);
+    vm.label(address(bondEscalationModule), 'BondEscalationModule');
     console.log('`BondEscalationModule` deployed at:', address(bondEscalationModule));
 
     // Deploy `ArbitratorModule`
     arbitratorModule = new ArbitratorModule(oracle);
+    vm.label(address(arbitratorModule), 'ArbitratorModule');
     console.log('`ArbitratorModule` deployed at:', address(arbitratorModule));
 
     // Deploy `EBOFinalityModule`
     eboFinalityModule = new EBOFinalityModule(oracle, _precomputedEBORequestCreator, arbitrable);
+    vm.label(address(eboFinalityModule), 'EBOFinalityModule');
     console.log('`EBOFinalityModule` deployed at:', address(eboFinalityModule));
 
     // Deploy `HorizonAccountingExtension`
@@ -162,27 +169,29 @@ contract Deploy is Script {
       _maxUsersToCheck: _MAX_USERS_TO_CHECK,
       _authorizedCallers: _authorizedCallers
     });
+    vm.label(address(horizonAccountingExtension), 'HorizonAccountingExtension');
     console.log('`HorizonAccountingExtension` deployed at:', address(horizonAccountingExtension));
 
     // Deploy `CouncilArbitrator`
     councilArbitrator = new CouncilArbitrator(arbitratorModule, arbitrable);
+    vm.label(address(councilArbitrator), 'CouncilArbitrator');
     console.log('`CouncilArbitrator` deployed at:', address(councilArbitrator));
 
     // Deploy `EBOAccessModule`
     eboAccessModule = new EBOAccessModule(oracle, arbitrable, horizonAccountingExtension);
+    vm.label(address(eboAccessModule), 'EBOAccessModule');
     console.log('`EBOAccessModule` deployed at:', address(eboAccessModule));
 
     // Deploy `EBORequestCreator`
     IOracle.Request memory _requestData = _instantiateRequestData();
     eboRequestCreator = new EBORequestCreator(oracle, epochManager, arbitrable, _requestData);
+    vm.label(address(eboRequestCreator), 'EBORequestCreator');
     console.log('`EBORequestCreator` deployed at:', address(eboRequestCreator));
 
     // Assert that `EBORequestCreator` was deployed at the precomputed address
     if (eboRequestCreator != _precomputedEBORequestCreator) revert Deploy_InvalidPrecomputedAddress();
 
     vm.stopBroadcast();
-
-    _labelContracts();
   }
 
   function _instantiateRequestData() internal view returns (IOracle.Request memory _requestData) {
@@ -262,18 +271,5 @@ contract Deploy is Script {
     uint256 _targetNonce = vm.getNonce(tx.origin) + _deploymentOffset;
     // Precompute address of the target deployment
     _targetAddress = vm.computeCreateAddress(tx.origin, _targetNonce);
-  }
-
-  function _labelContracts() internal {
-    // convert to a loop?
-    vm.label(address(oracle), 'Oracle');
-    vm.label(address(eboAccessModule), 'eboAccessModule');
-    vm.label(address(eboRequestModule), 'RequestModule');
-    vm.label(address(bondedResponseModule), 'bondedResponseModule');
-    vm.label(address(bondEscalationModule), 'bondEscalationModule');
-    vm.label(address(eboRequestCreator), 'EBORequestCreator');
-    vm.label(address(graphToken), 'GraphToken');
-    vm.label(address(horizonStaking), 'HorizonStaking');
-    vm.label(address(epochManager), 'EpochManager');
   }
 }
