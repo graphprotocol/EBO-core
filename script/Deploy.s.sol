@@ -3,7 +3,6 @@ pragma solidity 0.8.26;
 
 import {IOracle, Oracle} from '@defi-wonderland/prophet-core/solidity/contracts/Oracle.sol';
 
-import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 import {
   BondEscalationModule,
   IBondEscalationModule
@@ -42,8 +41,6 @@ import {
   _MAX_USERS_TO_CHECK,
   _MIN_THAWING_PERIOD
 } from 'script/Constants.sol';
-
-import {Vm} from 'forge-std/Vm.sol';
 
 import 'forge-std/Script.sol';
 
