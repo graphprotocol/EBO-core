@@ -94,6 +94,9 @@ contract HandlerHorizonAccountingExtension is BaseHandler {
     horizonAccountingExtension.approveModule(address(bondEscalationModule));
 
     vm.prank(msg.sender);
+    horizonAccountingExtension.approveModule(address(bondedResponseModule));
+
+    vm.prank(msg.sender);
     horizonStaking.stake(_amount);
   }
 
