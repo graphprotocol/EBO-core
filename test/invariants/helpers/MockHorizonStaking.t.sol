@@ -7,6 +7,7 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 contract MockHorizonStaking {
   IERC20 public immutable GRT;
   mapping(address => mapping(address => IHorizonStaking.Provision)) public provisions;
+  mapping(address => uint256) public stakes;
 
   constructor(IERC20 _grt) {
     GRT = _grt;
@@ -36,9 +37,21 @@ contract MockHorizonStaking {
       maxVerifierCutPending: 0,
       thawingPeriodPending: 0
     });
+
+    stakes[_serviceProvider] -= _tokens;
   }
 
-  function slash(address, uint256, uint256 _tokensVerifier, address _verifierDestination) external {
-    GRT.transfer(_verifierDestination, _tokensVerifier);
+  function thaw(address _serviceProvider, address _verifier, uint256 tokens) external {
+    provisions[_serviceProvider][_verifier].tokensThawing += tokens;
+  }
+
+  function stake(uint256 _amount) external {
+    stakes[msg.sender] += _amount;
+    GRT.transferFrom(msg.sender, address(this), _amount);
+  }
+
+  function slash(address _serviceProvider, uint256 _tokens, uint256 _tokensVerifier, address _verifier) external {
+    provisions[_serviceProvider][_verifier].tokensThawing -= _tokens;
+    GRT.transfer(_verifier, _tokensVerifier);
   }
 }

@@ -71,7 +71,7 @@ contract Setup is Utils {
   IEpochManager internal epochManager;
 
   // Constants
-  uint256 internal constant START_EPOCH = 1000;
+  uint256 internal immutable START_EPOCH = block.timestamp;
   uint64 internal constant MIN_THAWING_PERIOD = 1 days;
   uint128 internal constant INITIAL_MAX_USERS_TO_CHECK = 10;
   uint32 internal constant MAX_VERIFIER_CUT = 1_000_000;
@@ -88,10 +88,12 @@ contract Setup is Utils {
   uint256 internal constant TYING_BUFFER = 3 days;
   uint256 internal constant DISPUTE_DISPUTE_WINDOW = 2 weeks;
 
+  string[] internal INITIAL_CHAINS = ['mainnet', 'optimism', 'arbitrum'];
+
   constructor() {
     // Deploy mock contracts
     GRT = IERC20(address(new FuzzERC20()));
-    epochManager = IEpochManager(address(new MockEpochManager(START_EPOCH)));
+    epochManager = IEpochManager(address(new MockEpochManager()));
     horizonStaking = IHorizonStaking(address(new MockHorizonStaking(GRT)));
 
     // Deploy core contracts
@@ -157,12 +159,15 @@ contract Setup is Utils {
     horizonAccountingExtension.approveModule(address(bondEscalationModule));
 
     // Set up initial chain IDs
-    eboRequestCreator.addChain('mainnet');
-    eboRequestCreator.addChain('optimism');
-    eboRequestCreator.addChain('arbitrum');
+    for (uint256 i; i < INITIAL_CHAINS.length; i++) {
+      eboRequestCreator.addChain(INITIAL_CHAINS[i]);
+    }
 
     // Set up initial module parameters
     _setupModuleParameters();
+
+    // System health check
+    _sanityCheck();
   }
 
   function _setupModuleParameters() internal {
@@ -204,5 +209,98 @@ contract Setup is Utils {
 
     // Set finality module
     eboRequestCreator.setFinalityModuleData(address(eboFinalityModule));
+  }
+
+  /// @custom:property-id 0
+  /// @custom:property Check if eboRequestCreator has the correct properties, including the ones set after its initial deployment
+  function _sanityCheck() internal {
+    assertEq(address(eboRequestCreator.ORACLE()), address(oracle), 'prop-0: wrong oracle address');
+
+    assertEq(address(eboRequestCreator.ARBITRABLE()), address(arbitrable), 'prop-0: wrong arbitrable address');
+
+    assertEq(eboRequestCreator.START_EPOCH(), START_EPOCH, 'prop-0: wrong start epoch');
+
+    assertEq(address(eboRequestCreator.epochManager()), address(epochManager), 'prop-0: wrong epoch manager address');
+
+    IOracle.Request memory initialRequestStored = eboRequestCreator.getRequestData();
+
+    assertEq(
+      initialRequestStored.requestModule, address(eboRequestModule), 'prop-0: wrong request module in initialRequest'
+    );
+
+    assertEq(
+      initialRequestStored.responseModule,
+      address(bondedResponseModule),
+      'prop-0: wrong response module in initialRequest'
+    );
+
+    assertEq(
+      initialRequestStored.disputeModule, address(bondEscalationModule), 'prop-0: wrong disputeModule in initialRequest'
+    );
+
+    assertEq(
+      initialRequestStored.resolutionModule,
+      address(arbitratorModule),
+      'prop-0: wrong resolutionModule in initialRequest'
+    );
+
+    assertEq(
+      initialRequestStored.finalityModule, address(eboFinalityModule), 'prop-0: wrong finalityModule in initialRequest'
+    );
+
+    assertEq(initialRequestStored.requester, address(eboRequestCreator), 'prop-0: wrong requester in initialRequest');
+
+    assertEq(
+      initialRequestStored.requestModuleData,
+      abi.encode(
+        IEBORequestModule.RequestParameters({
+          epoch: START_EPOCH,
+          chainId: 'mainnet',
+          accountingExtension: IAccountingExtension(address(horizonAccountingExtension)),
+          paymentAmount: PAYMENT_AMOUNT
+        })
+      ),
+      'prop-0: wrong requestModuleData in initialRequest'
+    );
+
+    assertEq(
+      initialRequestStored.responseModuleData,
+      abi.encode(
+        IBondedResponseModule.RequestParameters({
+          accountingExtension: IAccountingExtension(address(horizonAccountingExtension)),
+          bondToken: GRT,
+          bondSize: RESPONSE_BOND_SIZE,
+          deadline: RESPONSE_DEADLINE,
+          disputeWindow: RESPONSE_DISPUTE_WINDOW
+        })
+      ),
+      'prop-0: wrong responseModuleData module data in initialRequest'
+    );
+
+    assertEq(
+      initialRequestStored.disputeModuleData,
+      abi.encode(
+        IBondEscalationModule.RequestParameters({
+          accountingExtension: IBondEscalationAccounting(address(horizonAccountingExtension)),
+          bondToken: GRT,
+          bondSize: DISPUTE_BOND_SIZE,
+          maxNumberOfEscalations: MAX_NB_ESCALATION,
+          bondEscalationDeadline: DISPUTE_DEADLINE,
+          tyingBuffer: TYING_BUFFER,
+          disputeWindow: DISPUTE_DISPUTE_WINDOW
+        })
+      ),
+      'prop-0: wrong disputeModuleData in initialRequest'
+    );
+
+    assertEq(
+      initialRequestStored.resolutionModuleData,
+      abi.encode(IArbitratorModule.RequestParameters({arbitrator: address(councilArbitrator)})),
+      'prop-0: wrong resolutionModuleData in initialRequest'
+    );
+
+    assertEq(initialRequestStored.finalityModuleData, bytes(''), 'prop-0: wrong finality module data in initialRequest');
+
+    assertEq(initialRequestStored.nonce, 0, 'prop-0: wrong nonce in initialRequest');
   }
 }

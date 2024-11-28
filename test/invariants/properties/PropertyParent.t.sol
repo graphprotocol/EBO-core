@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {PropertyEbo} from './PropertyEbo.t.sol';
-import {PropertySanityCheck} from './PropertySanityCheck.t.sol';
+import {PropertyDispute} from './PropertyDispute.t.sol';
 
-contract PropertyParent is PropertyEbo, PropertySanityCheck {
-  //solhint-disable no-empty-blocks
-  constructor() {}
+import {PropertyFinalize} from './PropertyFinalize.t.sol';
+import {PropertyProposer} from './PropertyProposer.t.sol';
+import {PropertyRequester} from './PropertyRequester.t.sol';
+
+contract PropertyParent is PropertyRequester, PropertyProposer, PropertyDispute, PropertyFinalize {
+// | 11  | bonded token can never be used on behalf of someone else, unless allowed by the Horizon staking contract                              |      | [ ]    |
 }

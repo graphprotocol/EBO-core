@@ -6,18 +6,18 @@ import {BaseHandler, IEBORequestCreator, IOracle} from './BaseHandler.t.sol';
 contract HandlerEBOFinalityModule is BaseHandler {
   function handleAmendEpoch(
     uint256 _epoch,
+    uint256 _blockNumber,
     uint256[] calldata _chainIdSeeds,
     uint256[] calldata _blockNumbers
   ) external {
     if (_chainIdSeeds.length != _blockNumbers.length) return;
 
-    _epoch = _boundEpoch(_epoch);
     string[] memory chainIds = new string[](_chainIdSeeds.length);
     uint256[] memory blockNums = new uint256[](_blockNumbers.length);
 
     for (uint256 i = 0; i < _chainIdSeeds.length; i++) {
-      chainIds[i] = _generateChainId(_chainIdSeeds[i]);
-      blockNums[i] = _boundBlockNumber(_blockNumbers[i]);
+      chainIds[i] = _getRandomChain(_chainIdSeeds[i]);
+      blockNums[i] = _blockNumber;
     }
 
     eboFinalityModule.amendEpoch(_epoch, chainIds, blockNums);

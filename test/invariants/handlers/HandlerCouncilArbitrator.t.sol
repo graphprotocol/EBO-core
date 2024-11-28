@@ -5,13 +5,11 @@ import {BaseHandler, IOracle} from './BaseHandler.t.sol';
 
 contract HandlerCouncilArbitrator is BaseHandler {
   function handleArbitrateDispute(uint256 _requestSeed, uint256 _disputeIndex, uint256 _statusSeed) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
+    (bytes32 requestId,) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
 
-    IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
+    (bytes32 disputeId, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeIndex);
     if (dispute.requestId == bytes32(0)) return;
-
-    bytes32 disputeId = keccak256(abi.encode(dispute));
 
     // Generate a valid dispute status (NoResolution, Won, Lost)
     IOracle.DisputeStatus status = IOracle.DisputeStatus(

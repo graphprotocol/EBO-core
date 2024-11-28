@@ -21,10 +21,9 @@ contract Utils {
     return genAddress;
   }
 
-  // same as forge-std
+  // same as forge-std, except for min/max validation (we swap)
   function bound(uint256 x, uint256 min, uint256 max) internal pure returns (uint256 result) {
-    //solhint-disable custom-errors
-    require(min <= max, 'StdUtils bound(uint256,uint256,uint256): Max is less than min.');
+    if (min > max) (min, max) = (max, min);
 
     uint256 UINT256_MAX = 2 ** 256 - 1;
 
@@ -68,12 +67,56 @@ contract Utils {
     }
   }
 
+  function assertNotEq(uint256 a, uint256 b) internal {
+    assertNotEq(a, b, 'assertNotEq: a == b');
+  }
+
+  function assertNotEq(uint256 a, uint256 b, string memory reason) internal {
+    if (a == b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
   function assertEq(address a, address b) internal {
     assertEq(a, b, 'assertEq: a != b');
   }
 
   function assertEq(address a, address b, string memory reason) internal {
     if (a != b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertNotEq(address a, address b) internal {
+    assertNotEq(a, b, 'assertNotEq: a == b');
+  }
+
+  function assertNotEq(address a, address b, string memory reason) internal {
+    if (a == b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertEq(bytes32 a, bytes32 b) internal {
+    assertEq(a, b, 'assertEq: a != b');
+  }
+
+  function assertEq(bytes32 a, bytes32 b, string memory reason) internal {
+    if (a != b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertNotEq(bytes32 a, bytes32 b) internal {
+    assertNotEq(a, b, 'assertNotEq: a == b');
+  }
+
+  function assertNotEq(bytes32 a, bytes32 b, string memory reason) internal {
+    if (a == b) {
       emit TestFailure(reason);
       assert(false);
     }
@@ -96,12 +139,83 @@ contract Utils {
     }
   }
 
+  function assertNotEq(bytes memory a, bytes memory b) internal {
+    assertNotEq(a, b, 'assertNotEq: a == b');
+  }
+
+  function assertNotEq(bytes memory a, bytes memory b, string memory reason) internal {
+    if (a.length == b.length) {
+      for (uint256 i = 0; i < a.length; i++) {
+        if (a[i] != b[i]) {
+          return;
+        }
+      }
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertLt(uint256 a, uint256 b) internal {
+    assertLt(a, b, 'assertLt: a >= b');
+  }
+
+  function assertLt(uint256 a, uint256 b, string memory reason) internal {
+    if (a >= b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertLte(uint256 a, uint256 b) internal {
+    assertLte(a, b, 'assertLte: a > b');
+  }
+
+  function assertLte(uint256 a, uint256 b, string memory reason) internal {
+    if (a > b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertGt(uint256 a, uint256 b) internal {
+    assertGt(a, b, 'assertGt: a <= b');
+  }
+
+  function assertGt(uint256 a, uint256 b, string memory reason) internal {
+    if (a <= b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertGte(uint256 a, uint256 b) internal {
+    assertGte(a, b, 'assertGte: a < b');
+  }
+
+  function assertGte(uint256 a, uint256 b, string memory reason) internal {
+    if (a < b) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
   function assertTrue(bool a) internal {
     assertTrue(a, 'assertTrue: !a');
   }
 
   function assertTrue(bool a, string memory reason) internal {
     if (!a) {
+      emit TestFailure(reason);
+      assert(false);
+    }
+  }
+
+  function assertFalse(bool a) internal {
+    assertFalse(a, 'assertFalse: a');
+  }
+
+  function assertFalse(bool a, string memory reason) internal {
+    if (a) {
       emit TestFailure(reason);
       assert(false);
     }

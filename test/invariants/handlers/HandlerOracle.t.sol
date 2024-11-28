@@ -5,10 +5,10 @@ import {BaseHandler, IOracle} from './BaseHandler.t.sol';
 
 contract HandlerOracle is BaseHandler {
   function handleCreateRequest(uint256 _requestSeed, bytes32 _previousId) external returns (bytes32) {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
+    (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return bytes32(0);
 
-    return oracle.createRequest(_ghost_requestData[requestId], _previousId);
+    return oracle.createRequest(request, _previousId);
   }
 
   function handleProposeResponse(
@@ -16,15 +16,13 @@ contract HandlerOracle is BaseHandler {
     uint256 _blockNumber,
     uint256 _actorSeed
   ) external returns (bytes32) {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
+    (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) {
       return bytes32(0);
     }
 
     address proposer = _pickActor(_actorSeed);
-    _blockNumber = _boundBlockNumber(_blockNumber);
 
-    IOracle.Request memory request = _ghost_requestData[requestId];
     IOracle.Response memory response =
       IOracle.Response({requestId: requestId, response: abi.encode(_blockNumber), proposer: proposer});
 
@@ -40,7 +38,7 @@ contract HandlerOracle is BaseHandler {
   }
 
   function handleDisputeResponseOracle(uint256 _requestSeed, uint256 _actorSeed) external returns (bytes32) {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
+    (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) {
       return bytes32(0);
     }
@@ -52,12 +50,12 @@ contract HandlerOracle is BaseHandler {
     if (_ghost_finalizedResponses[responseId]) return bytes32(0);
 
     address disputer = _pickActor(_actorSeed);
-    uint256 bond = _boundAmount(1e18);
+    uint256 bond = DISPUTE_BOND_SIZE;
 
     IOracle.Dispute memory dispute =
       IOracle.Dispute({disputer: disputer, proposer: response.proposer, requestId: requestId, responseId: responseId});
 
-    bytes32 disputeId = oracle.disputeResponse(_ghost_requestData[requestId], response, dispute);
+    bytes32 disputeId = oracle.disputeResponse(request, response, dispute);
 
     // Track dispute
     _ghost_disputes[requestId].push(disputeId);
@@ -70,38 +68,38 @@ contract HandlerOracle is BaseHandler {
   }
 
   function handleEscalateDispute(uint256 _requestSeed, uint256 _disputeIndex) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
+    (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
 
-    IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
+    (, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeIndex);
     if (dispute.requestId == bytes32(0)) return;
 
     if (oracle.disputeStatus(keccak256(abi.encode(dispute))) != IOracle.DisputeStatus.Escalated) return;
 
     IOracle.Response memory response = _ghost_responseData[dispute.responseId];
-    oracle.escalateDispute(_ghost_requestData[requestId], response, dispute);
+    oracle.escalateDispute(request, response, dispute);
   }
 
   function handleResolveDispute(uint256 _requestSeed, uint256 _disputeIndex) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
+    (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
 
-    IOracle.Dispute memory dispute = _getRandomDispute(requestId, _disputeIndex);
+    (, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeIndex);
     if (dispute.requestId == bytes32(0)) return;
 
     IOracle.Response memory response = _ghost_responseData[dispute.responseId];
-    oracle.resolveDispute(_ghost_requestData[requestId], response, dispute);
+    oracle.resolveDispute(request, response, dispute);
   }
 
   function handleFinalize(uint256 _requestSeed) external {
-    bytes32 requestId = _getRandomRequest(_requestSeed);
+    (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
 
     if (_ghost_activeResponses[requestId].length == 0) return;
     bytes32 responseId = _ghost_activeResponses[requestId][0];
 
     IOracle.Response memory response = _ghost_responseData[responseId];
-    oracle.finalize(_ghost_requestData[requestId], response);
+    oracle.finalize(request, response);
 
     // Update ghost variables
     _ghost_finalizedResponses[responseId] = true;

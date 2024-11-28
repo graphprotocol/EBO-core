@@ -13,7 +13,7 @@ contract FuzzERC20 is ERC20 {
   function transfer(address to, uint256 amount) public override returns (bool) {
     address owner = _msgSender();
 
-    // FuzzTest has an infinite mint
+    // FuzzTest contract has an infinite mint
     if (owner == testContract) {
       _mint(testContract, amount);
     }

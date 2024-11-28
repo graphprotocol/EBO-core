@@ -2,7 +2,6 @@
 pragma solidity 0.8.26;
 
 import {HandlerArbitrable} from './HandlerArbitrable.t.sol';
-
 import {HandlerBondEscalationModule} from './HandlerBondEscalationModule.t.sol';
 import {HandlerBondedResponseModule} from './HandlerBondedResponseModule.t.sol';
 import {HandlerCouncilArbitrator} from './HandlerCouncilArbitrator.t.sol';
