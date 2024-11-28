@@ -14,8 +14,6 @@ contract PropertyProposer is HandlerParent {
     (bytes32 requestId, IOracle.Request memory requestData) = _getRandomRequest(_requestIdSeed);
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) return;
 
-    // address proposer = _pickActor(_actorSeed);
-
     // Build response data
     IOracle.Response memory responseData = IOracle.Response(msg.sender, requestId, _response); // abi.encode(_blockNumber)?
 

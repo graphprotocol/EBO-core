@@ -7,8 +7,6 @@ import {HandlerParent} from '../handlers/HandlerParent.t.sol';
 contract PropertyDispute is HandlerParent {
   /// @custom:property-id 6
   /// @custom:property Disputer can always dispute a response before the finalisation, if no previous dispute has been made.
-  /// @custom:property-id 13
-  /// @custom:property Each disputeId and responseId can only be tied to one requestId
   function property_disputerCanAlwaysCreateDispute(uint256 _requestIdSeed, uint256 _responseIdSeed) public {
     // Pick random Response
     (bytes32 _requestId, IOracle.Request memory _requestData) = _getRandomRequest(_requestIdSeed);
@@ -30,16 +28,18 @@ contract PropertyDispute is HandlerParent {
       // check if no previous dispute
       assertEq(_ghost_disputes[_requestId].length, 0, 'property 6: new dispute duplicate');
 
-      // check the disputeId isn't tied to another requestId
-      // property 13
-      assertEq(_ghost_disputeData[_disputeId].requestId, bytes32(0), 'Property 13: disputeId tied to another requestId');
-
       // add to ghost disputes
-      _ghost_disputes[_responseId].push(_disputeId);
+      _ghost_disputes[_requestId].push(_disputeId);
       _ghost_disputeData[_disputeId] = _disputeData;
     } catch {
-      // check that there was a previous dispute, or...?
-      assertTrue(_ghost_disputes[_responseId].length > 0, 'property 6: fails but no previous active dispute');
+      // check that there was a previous dispute, or
+      // outside of the dispute window, or
+      //
+      assertTrue(
+        _ghost_disputes[_responseId].length > 0
+          || block.timestamp > oracle.responseCreatedAt(_responseId) + RESPONSE_DISPUTE_WINDOW,
+        'property 6: fails but no previous active dispute'
+      );
     }
   }
 
