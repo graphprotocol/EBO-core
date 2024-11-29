@@ -27,8 +27,10 @@ contract MockHorizonStaking {
     uint32 _maxVerifierCut,
     uint64 _thawingPeriod
   ) external {
+    IHorizonStaking.Provision storage prov = provisions[_serviceProvider][_verifier];
+
     provisions[_serviceProvider][_verifier] = IHorizonStaking.Provision({
-      tokens: _tokens,
+      tokens: prov.tokens + _tokens,
       tokensThawing: 0,
       sharesThawing: 0,
       maxVerifierCut: _maxVerifierCut,

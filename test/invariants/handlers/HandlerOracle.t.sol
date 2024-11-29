@@ -62,30 +62,37 @@ contract HandlerOracle is BaseHandler {
     _ghost_disputes[requestId].push(disputeId);
     _ghost_disputeData[disputeId] = dispute;
     _ghost_bonds[disputer][requestId] += DISPUTE_BOND_SIZE;
+    if (_ghost_disputes[requestId].length > 1) {
+      _ghost_escalatedDisputes[disputeId] = true;
+    }
 
     emit DisputeCreated(requestId, responseId, disputeId);
 
     return disputeId;
   }
 
-  function handleEscalateDispute(uint256 _requestSeed, uint256 _disputeIndex) external {
+  function handleEscalateDispute(uint256 _requestSeed, uint256 _disputeSeed) external {
     (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
-    if (requestId == bytes32(0)) return;
+    if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) return;
 
-    (, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeIndex);
-    if (dispute.requestId == bytes32(0)) return;
+    (bytes32 disputeId, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeSeed);
+    if (disputeId == bytes32(0)) return;
 
-    if (oracle.disputeStatus(keccak256(abi.encode(dispute))) != IOracle.DisputeStatus.Escalated) return;
+    if (oracle.disputeStatus(disputeId) != IOracle.DisputeStatus.Active) return;
 
     IOracle.Response memory response = _ghost_responseData[dispute.responseId];
+
     oracle.escalateDispute(request, response, dispute);
+
+    // Track escalated dispute
+    _ghost_escalatedDisputes[disputeId] = true;
   }
 
-  function handleResolveDispute(uint256 _requestSeed, uint256 _disputeIndex) external {
+  function handleResolveDispute(uint256 _requestSeed, uint256 _disputeSeed) external {
     (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0)) return;
 
-    (, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeIndex);
+    (, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeSeed);
     if (dispute.requestId == bytes32(0)) return;
 
     IOracle.Response memory response = _ghost_responseData[dispute.responseId];

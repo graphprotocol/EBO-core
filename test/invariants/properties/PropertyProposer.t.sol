@@ -9,9 +9,9 @@ contract PropertyProposer is HandlerParent {
   /// @custom:property A proposer can always propose an answer before the deadline, if no response has been submitted
   /// @custom:property-id 4
   /// @custom:property A proposer can always propose an answer before the deadline, if previous response is disputed and has staked
-  function property_proposerProposeBeforeDeadlineAndNoAnswer(uint256 _requestIdSeed, bytes calldata _response) public {
+  function property_proposerProposeBeforeDeadlineAndNoAnswer(uint256 _requestSeed, bytes calldata _response) public {
     // Pick random request
-    (bytes32 requestId, IOracle.Request memory requestData) = _getRandomRequest(_requestIdSeed);
+    (bytes32 requestId, IOracle.Request memory requestData) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) return;
 
     // Build response data

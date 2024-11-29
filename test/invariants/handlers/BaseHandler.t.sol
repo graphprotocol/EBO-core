@@ -82,7 +82,7 @@ contract BaseHandler is Setup, Actors {
   function _getRandomDispute(bytes32 _requestId, uint256 _seed) internal view returns (bytes32, IOracle.Dispute memory) {
     bytes32[] storage disputes = _ghost_disputes[_requestId];
     if (disputes.length == 0) {
-      return (bytes32(0), IOracle.Dispute(address(0), address(0), bytes32(0), 0));
+      return (bytes32(0), IOracle.Dispute(address(0), address(0), bytes32(0), bytes32(0)));
     }
     bytes32 disputeId = disputes[_seed % disputes.length];
     return (disputeId, _ghost_disputeData[disputeId]);
