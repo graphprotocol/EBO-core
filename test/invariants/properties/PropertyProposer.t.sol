@@ -24,9 +24,6 @@ contract PropertyProposer is HandlerParent {
     _stakeGRT(RESPONSE_BOND_SIZE);
     // Provision some GRT in Horizon
     _provisionGRT(RESPONSE_BOND_SIZE);
-    // Approve response module
-    vm.prank(msg.sender);
-    horizonAccountingExtension.approveModule(address(bondedResponseModule));
 
     // Propose response
     vm.prank(msg.sender);

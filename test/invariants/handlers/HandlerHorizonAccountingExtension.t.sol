@@ -91,12 +91,6 @@ contract HandlerHorizonAccountingExtension is BaseHandler {
     GRT.approve(address(horizonStaking), _amount);
 
     vm.prank(msg.sender);
-    horizonAccountingExtension.approveModule(address(bondEscalationModule));
-
-    vm.prank(msg.sender);
-    horizonAccountingExtension.approveModule(address(bondedResponseModule));
-
-    vm.prank(msg.sender);
     horizonStaking.stake(_amount);
   }
 
@@ -109,5 +103,10 @@ contract HandlerHorizonAccountingExtension is BaseHandler {
       horizonAccountingExtension.MAX_VERIFIER_CUT(),
       horizonAccountingExtension.MIN_THAWING_PERIOD()
     );
+
+    vm.prank(msg.sender);
+    horizonAccountingExtension.approveModule(address(bondedResponseModule));
+    vm.prank(msg.sender);
+    horizonAccountingExtension.approveModule(address(bondEscalationModule));
   }
 }

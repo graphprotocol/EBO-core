@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {IEBORequestModule, IOracle} from '../Setup.t.sol';
+import {IOracle} from '../Setup.t.sol';
 import {HandlerParent} from '../handlers/HandlerParent.t.sol';
 
-contract PropertyDispute is HandlerParent {
+contract PropertyDisputer is HandlerParent {
   /// @custom:property-id 6
-  /// @custom:property Disputer can always dispute a response before the finalisation, if no previous dispute has been made.
+  /// @custom:property A disputer can always dispute a response before the finalisation, if no previous dispute has been made
   function property_disputerCanAlwaysCreateDispute(uint256 _requestIdSeed, uint256 _responseIdSeed) public {
     // Pick random Response
     (bytes32 _requestId, IOracle.Request memory _requestData) = _getRandomRequest(_requestIdSeed);
@@ -73,7 +73,7 @@ contract PropertyDispute is HandlerParent {
   }
 
   /// @custom:property-id 8a
-  /// @custom:property A pledger can only pledge for the correct side for an active dispure or resolution, during the tying buffer or before the deadline
+  /// @custom:property A pledger can only pledge for the correct side for an active dispute or resolution, during the tying buffer or before the deadline
   function prop_pledgerCanPledgeFor(uint256 _requestIdSeed, uint256 _disputeSeed) public {
     _stakeGRT(DISPUTE_BOND_SIZE);
 
@@ -93,7 +93,7 @@ contract PropertyDispute is HandlerParent {
   }
 
   /// @custom:property-id 8b
-  /// @custom:property A pledger can only pledge for the correct side for an active dispure or resolution, during the tying buffer or before the deadline
+  /// @custom:property A pledger can only pledge for the correct side for an active dispute or resolution, during the tying buffer or before the deadline
   function prop_pledgerCanPledgeAgainst(uint256 _requestIdSeed, uint256 _disputeSeed) public {
     _stakeGRT(DISPUTE_BOND_SIZE);
 
