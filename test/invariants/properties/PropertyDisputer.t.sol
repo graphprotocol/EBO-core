@@ -8,9 +8,13 @@ contract PropertyDisputer is HandlerParent {
   /// @custom:property-id 6
   /// @custom:property A disputer can always dispute a response before the finalisation, if no previous dispute has been made
   function property_disputerCanAlwaysCreateDispute(uint256 _requestIdSeed, uint256 _responseIdSeed) public {
-    // Pick random Response
+    // Pick random request
     (bytes32 _requestId, IOracle.Request memory _requestData) = _getRandomRequest(_requestIdSeed);
+    if (_requestId == bytes32(0) || !_ghost_validRequests[_requestId]) return;
+
+    // Pick random response
     (bytes32 _responseId, IOracle.Response memory _responseData) = _getRandomActiveResponse(_requestId, _responseIdSeed);
+    if (_responseId == bytes32(0)) return;
 
     IOracle.Dispute memory _disputeData = IOracle.Dispute({
       disputer: msg.sender,
@@ -23,21 +27,27 @@ contract PropertyDisputer is HandlerParent {
     _stakeGRT(DISPUTE_BOND_SIZE);
     _provisionGRT(DISPUTE_BOND_SIZE);
 
+    bytes32 _prevDisputeId = oracle.disputeOf(_responseId);
+
     vm.prank(msg.sender);
     try oracle.disputeResponse(_requestData, _responseData, _disputeData) returns (bytes32 _disputeId) {
       // check if no previous dispute
-      assertEq(_ghost_disputes[_requestId].length, 0, 'property 6: new dispute duplicate');
+      assertEq(_prevDisputeId, 0, 'property 6: new dispute duplicate');
 
       // add to ghost disputes
       _ghost_disputes[_requestId].push(_disputeId);
       _ghost_disputeData[_disputeId] = _disputeData;
+      _ghost_bonds[msg.sender][_requestId] += DISPUTE_BOND_SIZE;
+
+      emit DisputeCreated(_requestId, _responseId, _disputeId);
     } catch {
       // check that there was a previous dispute, or
       // outside of the dispute window, or
-      //
+      // request already finalized
       assertTrue(
-        _ghost_disputes[_responseId].length > 0
-          || block.timestamp > oracle.responseCreatedAt(_responseId) + RESPONSE_DISPUTE_WINDOW,
+        _prevDisputeId != bytes32(0)
+          || block.timestamp > oracle.responseCreatedAt(_responseId) + RESPONSE_DISPUTE_WINDOW
+          || oracle.finalizedAt(_requestId) != 0,
         'property 6: fails but no previous active dispute'
       );
     }

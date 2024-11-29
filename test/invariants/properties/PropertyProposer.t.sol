@@ -9,16 +9,13 @@ contract PropertyProposer is HandlerParent {
   /// @custom:property A proposer can always propose an answer before the deadline, if no response has been submitted
   /// @custom:property-id 4
   /// @custom:property A proposer can always propose an answer before the deadline, if previous response is disputed and has staked
-  function property_proposeBeforeDeadlineAndNoAnswer(uint256 _requestIdSeed, bytes calldata _response) public {
+  function property_proposerProposeBeforeDeadlineAndNoAnswer(uint256 _requestIdSeed, bytes calldata _response) public {
     // Pick random request
     (bytes32 requestId, IOracle.Request memory requestData) = _getRandomRequest(_requestIdSeed);
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) return;
 
     // Build response data
     IOracle.Response memory responseData = IOracle.Response(msg.sender, requestId, _response); // abi.encode(_blockNumber)?
-
-    // Calculate response ID using same logic as Oracle
-    bytes32 responseId = keccak256(abi.encode(responseData));
 
     // Stake some GRT in Horizon
     _stakeGRT(RESPONSE_BOND_SIZE);
@@ -27,10 +24,11 @@ contract PropertyProposer is HandlerParent {
 
     // Propose response
     vm.prank(msg.sender);
-    try oracle.proposeResponse(requestData, responseData) {
+    try oracle.proposeResponse(requestData, responseData) returns (bytes32 responseId) {
       // Track response
       _ghost_activeResponses[requestId].push(responseId);
       _ghost_responseData[responseId] = responseData;
+      _ghost_bonds[msg.sender][requestId] += RESPONSE_BOND_SIZE;
 
       emit ResponseProposed(requestId, responseId);
     } catch {

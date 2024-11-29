@@ -71,8 +71,11 @@ contract BaseHandler is Setup, Actors {
     bytes32 _requestId,
     uint256 _seed
   ) internal view returns (bytes32, IOracle.Response memory) {
-    bytes32 responseId = _ghost_activeResponses[_requestId][_seed % _ghost_activeResponses[_requestId].length];
-
+    bytes32[] storage responses = _ghost_activeResponses[_requestId];
+    if (responses.length == 0) {
+      return (bytes32(0), IOracle.Response(address(0), bytes32(0), bytes('')));
+    }
+    bytes32 responseId = responses[_seed % responses.length];
     return (responseId, _ghost_responseData[responseId]);
   }
 

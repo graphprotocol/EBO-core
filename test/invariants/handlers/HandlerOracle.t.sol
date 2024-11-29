@@ -31,26 +31,27 @@ contract HandlerOracle is BaseHandler {
     // Track response
     _ghost_activeResponses[requestId].push(responseId);
     _ghost_responseData[responseId] = response;
+    _ghost_bonds[proposer][requestId] += RESPONSE_BOND_SIZE;
 
     emit ResponseProposed(requestId, responseId);
 
     return responseId;
   }
 
-  function handleDisputeResponseOracle(uint256 _requestSeed, uint256 _actorSeed) external returns (bytes32) {
+  function handleDisputeResponseOracle(
+    uint256 _requestSeed,
+    uint256 _responseSeed,
+    uint256 _actorSeed
+  ) external returns (bytes32) {
     (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) {
       return bytes32(0);
     }
 
-    if (_ghost_activeResponses[requestId].length == 0) return (bytes32(0));
-    bytes32 responseId = _ghost_activeResponses[requestId][0];
-
-    IOracle.Response memory response = _ghost_responseData[responseId];
-    if (_ghost_finalizedResponses[responseId]) return bytes32(0);
+    (bytes32 responseId, IOracle.Response memory response) = _getRandomActiveResponse(requestId, _responseSeed);
+    if (responseId == bytes32(0) || _ghost_finalizedResponses[responseId]) return bytes32(0);
 
     address disputer = _pickActor(_actorSeed);
-    uint256 bond = DISPUTE_BOND_SIZE;
 
     IOracle.Dispute memory dispute =
       IOracle.Dispute({disputer: disputer, proposer: response.proposer, requestId: requestId, responseId: responseId});
@@ -60,7 +61,7 @@ contract HandlerOracle is BaseHandler {
     // Track dispute
     _ghost_disputes[requestId].push(disputeId);
     _ghost_disputeData[disputeId] = dispute;
-    _ghost_bonds[disputer][requestId] = bond;
+    _ghost_bonds[disputer][requestId] += DISPUTE_BOND_SIZE;
 
     emit DisputeCreated(requestId, responseId, disputeId);
 

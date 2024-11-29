@@ -12,7 +12,7 @@ contract PropertyRequester is HandlerParent {
   /// @custom:property Requester can always create a request as long as the same chainId/epoch isn't already finalized with response
   /// @custom:property-id 2
   /// @custom:property Requester can always create a request as long as there is no other active request per the same chainId/epoch
-  function property_canAlwaysCreateRequest(uint256 _epoch, uint256 _chainIdSeed) external {
+  function property_requesterCanAlwaysCreateRequest(uint256 _epoch, uint256 _chainIdSeed) external {
     _epoch = bound(_epoch, START_EPOCH, block.timestamp);
 
     string memory chainId = _getRandomChain(_chainIdSeed);
