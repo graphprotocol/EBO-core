@@ -10,7 +10,9 @@ contract PropertyDisputer is HandlerParent {
   function property_disputerCanAlwaysCreateDispute(uint256 _requestSeed, uint256 _responseSeed) public {
     // Pick random request
     (bytes32 _requestId, IOracle.Request memory _requestData) = _getRandomRequest(_requestSeed);
-    if (_requestId == bytes32(0) || !_ghost_validRequests[_requestId]) return;
+    if (_requestId == bytes32(0) || !_ghost_validRequests[_requestId]) {
+      return;
+    }
 
     // Pick random response
     (bytes32 _responseId, IOracle.Response memory _responseData) = _getRandomActiveResponse(_requestId, _responseSeed);
@@ -62,7 +64,9 @@ contract PropertyDisputer is HandlerParent {
   function property_disputerEscalateFirstDisputedResponse(uint256 _requestSeed, uint256 _disputeSeed) public {
     // Pick random request
     (bytes32 _requestId, IOracle.Request memory _requestData) = _getRandomRequest(_requestSeed);
-    if (_requestId == bytes32(0) || !_ghost_validRequests[_requestId]) return;
+    if (_requestId == bytes32(0) || !_ghost_validRequests[_requestId]) {
+      return;
+    }
 
     // Pick random dispute
     (bytes32 _disputeId, IOracle.Dispute memory _disputeData) = _getRandomDispute(_requestId, _disputeSeed);

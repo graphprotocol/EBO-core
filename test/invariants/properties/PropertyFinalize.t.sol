@@ -25,5 +25,5 @@ contract PropertyFinalize is HandlerParent {
     }
   }
 
-  // TODO: consider adding property for releasing unfinazible ones?
+  // TODO: consider adding property for releasing unfinalizible ones?
 }

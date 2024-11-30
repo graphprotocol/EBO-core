@@ -16,19 +16,19 @@ operator for `caller`)
 
 | Id  | Properties                                                                                                                            | Type | Tested |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------ |
-| 1   | requester can always create a request                                                                                                 |      | [ ]    |
-| 2   | there can only be one active request per chainId/epoch at a time                                                                      |      | [ ]    |
-| 3   | a proposer can always propose an answer before the deadline, if no response has been submitted                                        |      | [ ]    |
-| 4   | a proposer can always propose an answer before the deadline, if previous response is disputted and has staked                         |      | [ ]    |
+| 1   | requester can always create a request                                                                                                 |      | [x]    |
+| 2   | there can only be one active request per chainId/epoch at a time                                                                      |      | [x]    |
+| 3   | a proposer can always propose an answer before the deadline, if no response has been submitted                                        |      | [x]    |
+| 4   | a proposer can always propose an answer before the deadline, if previous response is disputted and has staked                         |      | [x]    |
 | 5   | a proposer or a disputer can escalate max MAX_ESCALATION times, each time creating a new tying buffer                                 |      | [ ]    |
-| 6   | a disputer can always dispute a response before the finalisation, if no previous dispute has been made                                |      | [ ]    |
-| 7   | a disputer can only escalate the first disputed response                                                                              |      | [ ]    |
-| 8   | a pledger can only pledge for the correct side for an active dispure or resolution, during the tying buffer or before the deadline    |      | [ ]    |
-| 9   | an arbitrator can always settle a dispute if it has not been finalised yet                                                            |      | [ ]    |
-| 10  | an answer can only be finalized after the deadline                                                                                    |      | [ ]    |
+| 6   | a disputer can always dispute a response before the finalisation, if no previous dispute has been made                                |      | [x]    |
+| 7   | a disputer can only escalate the first disputed response                                                                              |      | [x]    |
+| 8   | a pledger can only pledge for the correct side for an active dispure or resolution, during the tying buffer or before the deadline    |      | [x]    |
+| 9   | an arbitrator can always settle a dispute if it has not been finalised yet                                                            |      | [x]    |
+| 10  | an answer can only be finalized after the deadline                                                                                    |      | [x]    |
 | 11  | bonded token can never be used on behalf of someone else, unless allowed by the Horizon staking contract                              |      | [ ]    |
 | 12  | each bonded amount can only be tied to one requestId                                                                                  |      | [ ]    |
-| 13  | each disputeId and responseId can only be tied to one requestId                                                                       |      | [ ]    |
+| 13  | each disputeId and responseId can only be tied to one requestId                                                                       |      | [x]    |
 
 ## Handler coverage
 

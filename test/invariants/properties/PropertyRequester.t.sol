@@ -8,6 +8,8 @@ contract PropertyRequester is HandlerParent {
   //solhint-disable no-empty-blocks
   constructor() {}
 
+  event Test(bool);
+
   /// @custom:property-id 1
   /// @custom:property Requester can always create a request as long as the same chainId/epoch isn't already finalized with response
   /// @custom:property-id 2
@@ -64,14 +66,17 @@ contract PropertyRequester is HandlerParent {
       // Check if there are active requests and a request finalized with response
       for (uint256 i; i < requestsPerEpochChainId; ++i) {
         requestId = _ghost_requestsPerEpochChainId[_epoch][chainId][i];
-        if (oracle.finalizedAt(requestId) == 0) ++activeRequests;
-        if (oracle.finalizedResponseId(requestId) != 0) {
+        if (requestId != bytes32(0) && oracle.finalizedAt(requestId) == 0) ++activeRequests;
+        if (requestId != bytes32(0) && oracle.finalizedResponseId(requestId) != 0) {
           isFinalizedWithResponse = true;
           break;
         }
       }
 
       // property 1 and 2
+      emit RequestCreated(requestId, _epoch, chainId);
+      emit Test(isFinalizedWithResponse);
+      emit Test(activeRequests > 0);
       assertTrue(isFinalizedWithResponse || activeRequests > 0, 'prop-1-2: create request reverted');
     }
   }
