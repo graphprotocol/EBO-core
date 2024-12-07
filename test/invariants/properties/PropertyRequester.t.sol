@@ -9,6 +9,7 @@ contract PropertyRequester is HandlerParent {
   constructor() {}
 
   event Test(bool);
+  event TestUint(uint256);
 
   /// @custom:property-id 1
   /// @custom:property Requester can always create a request as long as the same chainId/epoch isn't already finalized with response
@@ -21,17 +22,26 @@ contract PropertyRequester is HandlerParent {
     if (bytes(chainId).length == 0) return;
 
     uint256 requestsPerEpochChainId = _ghost_requestsPerEpochChainId[_epoch][chainId].length;
-    bytes32 requestId;
     uint256 activeRequests;
     bool isFinalizedWithResponse;
 
+    // Calculate request ID using same logic as Oracle
+    // Get current request data
+    IOracle.Request memory requestData = eboRequestCreator.getRequestData();
+    IEBORequestModule.RequestParameters memory requestParams =
+      abi.decode(requestData.requestModuleData, (IEBORequestModule.RequestParameters));
+    requestParams.epoch = _epoch;
+    requestParams.chainId = chainId;
+    requestData.requestModuleData = abi.encode(requestParams);
+    bytes32 requestId = keccak256(abi.encode(requestData));
+    emit TestUint(_epoch);
     // Create request via EBORequestCreator
     try eboRequestCreator.createRequest(_epoch, chainId) {
       // Check if there are active requests and a request finalized with response
       for (uint256 i; i < requestsPerEpochChainId; ++i) {
-        requestId = _ghost_requestsPerEpochChainId[_epoch][chainId][i];
-        if (oracle.finalizedAt(requestId) == 0) ++activeRequests;
-        if (oracle.finalizedResponseId(requestId) != 0) {
+        bytes32 _currRequestId = _ghost_requestsPerEpochChainId[_epoch][chainId][i];
+        if (oracle.finalizedAt(_currRequestId) == 0) ++activeRequests;
+        if (oracle.finalizedResponseId(_currRequestId) != 0) {
           isFinalizedWithResponse = true;
           break;
         }
@@ -41,19 +51,6 @@ contract PropertyRequester is HandlerParent {
       assertFalse(isFinalizedWithResponse, 'prop-1: same chainId/epoch request finalized with response');
       // property 2
       assertEq(activeRequests, 0, 'prop-2: same chainId/epoch active request');
-
-      // Get current request data
-      IOracle.Request memory requestData = eboRequestCreator.getRequestData();
-
-      // Build request module parameters
-      IEBORequestModule.RequestParameters memory requestParams =
-        abi.decode(requestData.requestModuleData, (IEBORequestModule.RequestParameters));
-      requestParams.epoch = _epoch;
-      requestParams.chainId = chainId;
-      requestData.requestModuleData = abi.encode(requestParams);
-
-      // Calculate request ID using same logic as Oracle
-      bytes32 requestId = keccak256(abi.encode(requestData));
 
       // Track the request
       _ghost_requests.push(requestId);
@@ -65,16 +62,24 @@ contract PropertyRequester is HandlerParent {
     } catch {
       // Check if there are active requests and a request finalized with response
       for (uint256 i; i < requestsPerEpochChainId; ++i) {
-        requestId = _ghost_requestsPerEpochChainId[_epoch][chainId][i];
-        if (requestId != bytes32(0) && oracle.finalizedAt(requestId) == 0) ++activeRequests;
-        if (requestId != bytes32(0) && oracle.finalizedResponseId(requestId) != 0) {
+        bytes32 currRequestId = _ghost_requestsPerEpochChainId[_epoch][chainId][i];
+
+        // active because not finalized
+        if (oracle.finalizedAt(currRequestId) == 0) ++activeRequests;
+
+        // active because finalized without answer
+        if ((oracle.finalizedAt(currRequestId) != 0 && oracle.finalizedResponseId(currRequestId) == 0)) {
+          ++activeRequests;
+        }
+
+        // not active
+        if (oracle.finalizedResponseId(currRequestId) != 0) {
           isFinalizedWithResponse = true;
           break;
         }
       }
 
       // property 1 and 2
-      emit RequestCreated(requestId, _epoch, chainId);
       emit Test(isFinalizedWithResponse);
       emit Test(activeRequests > 0);
       assertTrue(isFinalizedWithResponse || activeRequests > 0, 'prop-1-2: create request reverted');

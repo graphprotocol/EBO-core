@@ -73,7 +73,4 @@ contract FuzzTest is PropertyParent {
       }
     }
   }
-
-  //solhint-disable no-empty-blocks
-  function test_debug() public {}
 }
