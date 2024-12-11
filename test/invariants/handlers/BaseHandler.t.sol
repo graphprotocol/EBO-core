@@ -38,14 +38,14 @@ contract BaseHandler is Setup, Actors {
   // Aggregators
 
   function _totalPledgesFor(bytes32 _disputeId) internal view returns (uint256) {
-    return _aggregateSum(_ghost_pledgesFor, _disputeId);
+    return _reduceSum(_ghost_pledgesFor, _disputeId);
   }
 
   function _totalPledgesAgainst(bytes32 _disputeId) internal view returns (uint256) {
-    return _aggregateSum(_ghost_pledgesAgainst, _disputeId);
+    return _reduceSum(_ghost_pledgesAgainst, _disputeId);
   }
 
-  function _aggregateSum(
+  function _reduceSum(
     mapping(address => mapping(bytes32 => uint256)) storage _data,
     bytes32 _id
   ) internal view returns (uint256) {

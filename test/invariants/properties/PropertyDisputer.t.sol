@@ -138,13 +138,19 @@ contract PropertyDisputer is HandlerParent {
     (bytes32 _disputeId, IOracle.Dispute memory _disputeData) = _getRandomDispute(_requestId, _disputeSeed);
 
     vm.prank(msg.sender);
-    try bondEscalationModule.pledgeAgainstDispute(_requestData, _disputeData) {
-      assertTrue(_ghost_escalatedDisputes[_disputeId], 'property 8a: pledging for a dispute not escalated');
+    try bondEscalationModule.pledgeForDispute(_requestData, _disputeData) {
+      assertTrue(
+        _totalPledgesFor(_disputeId) >= _totalPledgesAgainst(_disputeId), 'property 8b: pledging for the wrong side'
+      );
     } catch {
-      // !_ghost_escalatedDisputes or
-      // past deadline/tying buffer or
-      // already pledged this turn or
-      //
+      // add tying buffer to deadline
+
+      assertTrue(
+        !_ghost_escalatedDisputes[_disputeId]
+          || block.timestamp > oracle.disputeCreatedAt(_disputeId) + DISPUTE_DEADLINE
+          || _totalPledgesFor(_disputeId) < _totalPledgesAgainst(_disputeId),
+        'property 8b: fails on pledging for the correct side'
+      );
     }
   }
 
