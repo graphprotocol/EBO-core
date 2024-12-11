@@ -35,6 +35,33 @@ contract BaseHandler is Setup, Actors {
   mapping(address _pledger => mapping(bytes32 _disputeId => uint256 _pledgedAmount)) internal _ghost_pledgesFor;
   mapping(address _pledger => mapping(bytes32 _disputeId => uint256 _pledgedAmount)) internal _ghost_pledgesAgainst;
 
+  // Aggregators
+
+  function _totalPledgesFor(bytes32 _disputeId) internal view returns (uint256) {
+    return _aggregateSum(_ghost_pledgesFor, _disputeId);
+  }
+
+  function _totalPledgesAgainst(bytes32 _disputeId) internal view returns (uint256) {
+    return _aggregateSum(_ghost_pledgesAgainst, _disputeId);
+  }
+
+  function _aggregateSum(
+    mapping(address => mapping(bytes32 => uint256)) storage _data,
+    bytes32 _id
+  ) internal view returns (uint256) {
+    uint256 sum;
+    for (uint256 i; i < _ghost_actors.length; i++) {
+      sum += _data[_ghost_actors[i]][_id];
+    }
+    return sum;
+  }
+
+  function _forEach(bytes32[] storage _arr, function (bytes32) _fn) internal {
+    for (uint256 i; i < _arr.length; i++) {
+      _fn(_arr[i]);
+    }
+  }
+
   // Helper functions
   function _getRandomChain(uint256 _seed) internal view returns (string memory) {
     bytes32[] memory chainIds = eboRequestCreator.getAllowedChainIds();

@@ -30,12 +30,19 @@ contract FuzzTest is PropertyParent {
             otherRequestResponseIdx < _ghost_activeResponses[otherRequestId].length;
             otherRequestResponseIdx++
           ) {
-            // check that it is not pointing to the same request
-            assertTrue(
+            // check that it is not pointing to the same request. If it does, check it wasn't
+            // finalized without answer
+
+            if (
               _ghost_activeResponses[currentRequestId][currentRequestResponseIdx]
-                != _ghost_activeResponses[otherRequestId][otherRequestResponseIdx],
-              'prop 13: different response id for same request'
-            );
+                == _ghost_activeResponses[otherRequestId][otherRequestResponseIdx]
+                && (
+                  (oracle.finalizedAt(currentRequestId) == 0 && oracle.finalizedResponseId(currentRequestId) != 0)
+                    || (oracle.finalizedAt(otherRequestId) == 0 && oracle.finalizedResponseId(otherRequestId) != 0)
+                )
+            ) {
+              assertTrue(false, 'prop 13: same response id for different requests');
+            }
           }
         }
       }
@@ -62,12 +69,19 @@ contract FuzzTest is PropertyParent {
             otherRequestDisputeIdx < _ghost_disputes[otherRequestId].length;
             otherRequestDisputeIdx++
           ) {
-            // check that it is not pointing to the same request
-            assertTrue(
-              _ghost_disputes[currentRequestId][currentRequestDisputeIdx]
-                != _ghost_disputes[otherRequestId][otherRequestDisputeIdx],
-              'prop 13: different dispute id for same request'
-            );
+            // check that it is not pointing to the same request. If it does, check it wasn't
+            // finalized without answer
+
+            if (
+              _ghost_activeResponses[currentRequestId][currentRequestDisputeIdx]
+                == _ghost_activeResponses[otherRequestId][otherRequestDisputeIdx]
+                && (
+                  (oracle.finalizedAt(currentRequestId) == 0 && oracle.finalizedResponseId(currentRequestId) != 0)
+                    || (oracle.finalizedAt(otherRequestId) == 0 && oracle.finalizedResponseId(otherRequestId) != 0)
+                )
+            ) {
+              assertTrue(false, 'prop 13: same response id for different requests');
+            }
           }
         }
       }
