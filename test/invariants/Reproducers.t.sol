@@ -18,8 +18,8 @@ contract Reproducers is FuzzTest {
     vm.roll(29_920);
     vm.warp(191_126);
     vm.prank(0x0000000000000000000000000000000000020000);
-    this.property_proposerProposeBeforeDeadlineAndNoAnswer(
-      3_533_694_129_556_768_659_166_594_920_800_430_618_073_929_656_453_786_986_859_439_806_182_558_244, ''
+    this.property_proposerProposeBeforeDeadline(
+      3_533_694_129_556_768_659_166_594_920_800_430_618_073_929_656_453_786_986_859_439_806_182_558_244
     );
 
     vm.roll(41_973);
@@ -81,9 +81,7 @@ contract Reproducers is FuzzTest {
     vm.roll(86_763);
     vm.warp(575_158);
     vm.prank(0x0000000000000000000000000000000000030000);
-    this.property_proposerProposeBeforeDeadlineAndNoAnswer(
-      631_432_499_075_532_304_456_395_701_379_901_335_158_300_516, ''
-    );
+    this.property_proposerProposeBeforeDeadline(631_432_499_075_532_304_456_395_701_379_901_335_158_300_516);
 
     vm.roll(108_137);
     vm.warp(650_339);

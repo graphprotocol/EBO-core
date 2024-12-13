@@ -11,11 +11,7 @@ contract HandlerOracle is BaseHandler {
     return oracle.createRequest(request, _previousId);
   }
 
-  function handleProposeResponse(
-    uint256 _requestSeed,
-    uint256 _blockNumber,
-    uint256 _actorSeed
-  ) external returns (bytes32) {
+  function handleProposeResponse(uint256 _requestSeed, uint256 _actorSeed) external returns (bytes32) {
     (bytes32 requestId, IOracle.Request memory request) = _getRandomRequest(_requestSeed);
     if (requestId == bytes32(0) || !_ghost_validRequests[requestId]) {
       return bytes32(0);
@@ -24,7 +20,7 @@ contract HandlerOracle is BaseHandler {
     address proposer = _pickActor(_actorSeed);
 
     IOracle.Response memory response =
-      IOracle.Response({requestId: requestId, response: abi.encode(_blockNumber), proposer: proposer});
+      IOracle.Response({requestId: requestId, response: abi.encode(block.number), proposer: proposer});
 
     bytes32 responseId = oracle.proposeResponse(request, response);
 

@@ -18,6 +18,7 @@ contract PropertyDisputer is HandlerParent {
     (bytes32 _responseId, IOracle.Response memory _responseData) = _getRandomActiveResponse(_requestId, _responseSeed);
     if (_responseId == bytes32(0)) return;
 
+    // Build dispute data
     IOracle.Dispute memory _disputeData = IOracle.Dispute({
       disputer: msg.sender,
       proposer: _responseData.proposer,
