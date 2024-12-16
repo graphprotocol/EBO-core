@@ -11,6 +11,8 @@ contract HandlerCouncilArbitrator is BaseHandler {
     (bytes32 disputeId, IOracle.Dispute memory dispute) = _getRandomDispute(requestId, _disputeIndex);
     if (dispute.requestId == bytes32(0)) return;
 
+    if (!_ghost_escalatedDisputes[disputeId]) return;
+
     // Generate a valid dispute status (NoResolution, Won, Lost)
     IOracle.DisputeStatus status = IOracle.DisputeStatus(
       bound(_statusSeed, uint8(IOracle.DisputeStatus.NoResolution), uint8(IOracle.DisputeStatus.Lost))

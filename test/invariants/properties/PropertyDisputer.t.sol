@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {IOracle} from '../Setup.t.sol';
+import {IBondEscalationModule, IOracle} from '../Setup.t.sol';
 import {HandlerParent} from '../handlers/HandlerParent.t.sol';
 
 contract PropertyDisputer is HandlerParent {
@@ -89,14 +89,19 @@ contract PropertyDisputer is HandlerParent {
       // add to ghost escalated disputes
       _ghost_escalatedDisputes[_disputeId] = true;
     } catch {
+      IBondEscalationModule.BondEscalation memory _escalation = bondEscalationModule.getEscalation(_disputeId);
+
       // not first dispute, or
       // not past the bond escalation deadline, or
-      // already escalated, or
+      // already escalated/not active anymore (status none, or finalized, etc)
       // bond not tied
       assertTrue(
         _ghost_activeResponses[_requestId][0] != _disputeData.responseId
           || block.timestamp <= oracle.disputeCreatedAt(_disputeId) + DISPUTE_DEADLINE
-          || _ghost_escalatedDisputes[_disputeId],
+          || _ghost_escalatedDisputes[_disputeId]
+          || _escalation.status != IBondEscalationModule.BondEscalationStatus.Active
+          || _totalPledgesFor(_disputeId) != _totalPledgesAgainst(_disputeId),
+        // || _escalation.amountOfPledgesForDispute != _escalation.amountOfPledgesAgainstDispute,
         'property 7: fails on first disputed response'
       );
     }
@@ -144,10 +149,12 @@ contract PropertyDisputer is HandlerParent {
       );
     } catch {
       // add tying buffer to deadline
+      IBondEscalationModule.BondEscalation memory _escalation = bondEscalationModule.getEscalation(_disputeId);
 
       assertTrue(
         !_ghost_escalatedDisputes[_disputeId]
           || block.timestamp > oracle.disputeCreatedAt(_disputeId) + DISPUTE_DEADLINE
+          || _escalation.status != IBondEscalationModule.BondEscalationStatus.Active
           || _totalPledgesFor(_disputeId) < _totalPledgesAgainst(_disputeId),
         'property 8b: fails on pledging for the correct side'
       );
