@@ -124,9 +124,12 @@ contract PropertyDisputer is HandlerParent {
     } catch {
       // add tying buffer to deadline
 
+      IBondEscalationModule.BondEscalation memory _escalation = bondEscalationModule.getEscalation(_disputeId);
+
       assertTrue(
         !_ghost_escalatedDisputes[_disputeId]
           || block.timestamp > oracle.disputeCreatedAt(_disputeId) + DISPUTE_DEADLINE
+          || _escalation.status != IBondEscalationModule.BondEscalationStatus.Active
           || _totalPledgesFor(_disputeId) > _totalPledgesAgainst(_disputeId),
         'property 8a: fails on pledging for the correct side'
       );

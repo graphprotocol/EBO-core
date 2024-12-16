@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {IOracle} from '../Setup.t.sol';
+import {IOracle, ValidatorLib} from '../Setup.t.sol';
 import {HandlerParent} from '../handlers/HandlerParent.t.sol';
 
 contract PropertyProposer is HandlerParent {
@@ -47,9 +47,11 @@ contract PropertyProposer is HandlerParent {
 
       emit ResponseProposed(requestId, responseId);
     } catch {
-      // property 3 and 4
+      // property 3 and 4 + cannot propose the same response twice
+      bytes32 responseId = ValidatorLib._validateResponse(requestData, responseData);
+
       assertTrue(
-        activeResponses && (prevDisputeId == 0 || status == IOracle.DisputeStatus.Lost)
+        prevResponseId == responseId || activeResponses && (prevDisputeId == 0 || status == IOracle.DisputeStatus.Lost)
           || block.timestamp >= oracle.requestCreatedAt(requestId) + RESPONSE_DEADLINE,
         'prop-3-4: fails but no active response disputed or with lost dispute'
       );
