@@ -105,6 +105,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
 
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
+
     // Revert if the request is finalized without response when a response without dispute exists
     vm.expectRevert(abi.encodeWithSelector(IOracle.Oracle_FinalizableResponseExists.selector, _responseId));
     _finalizeRequest(_requestId, 0);
@@ -153,6 +155,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
   function test_FinalizeRequest_BondEscalation_DisputerLost() public {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
+
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
 
     // Revert if the request is finalized without response when a response without dispute exists
     vm.expectRevert(abi.encodeWithSelector(IOracle.Oracle_FinalizableResponseExists.selector, _responseId));
@@ -205,6 +209,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
   function test_FinalizeRequest_Arbitration_Won() public {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
+
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
 
     // Revert if the request is finalized without response when a response without dispute exists
     vm.expectRevert(abi.encodeWithSelector(IOracle.Oracle_FinalizableResponseExists.selector, _responseId));
@@ -299,6 +305,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
 
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
+
     // Revert if the request is finalized without response when a response without dispute exists
     vm.expectRevert(abi.encodeWithSelector(IOracle.Oracle_FinalizableResponseExists.selector, _responseId));
     _finalizeRequest(_requestId, 0);
@@ -341,6 +349,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
   function test_ReleaseUnutilizedResponse_BondEscalation_DisputerWon() public {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
+
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
 
     // Revert if the request has not been finalized
     vm.expectRevert(IBondedResponseModule.BondedResponseModule_InvalidReleaseParameters.selector);
@@ -394,6 +404,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
 
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
+
     // Revert if the request has not been finalized
     vm.expectRevert(IBondedResponseModule.BondedResponseModule_InvalidReleaseParameters.selector);
     _releaseUnfinalizableResponseBond(_requestId, _responseId);
@@ -444,6 +456,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
   function test_ReleaseUnutilizedResponse_Arbitration_Won() public {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
+
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
 
     // Revert if the request has not been finalized
     vm.expectRevert(IBondedResponseModule.BondedResponseModule_InvalidReleaseParameters.selector);
@@ -555,6 +569,8 @@ contract IntegrationFinalizeRequest is IntegrationBase {
   function test_ReleaseUnutilizedResponse_Arbitration_NoResolution() public {
     // Propose the response
     bytes32 _responseId = _proposeResponse(_requestId);
+
+    uint256 _responseCreatedAt = oracle.responseCreatedAt(_responseId);
 
     // Revert if the request has not been finalized
     vm.expectRevert(IBondedResponseModule.BondedResponseModule_InvalidReleaseParameters.selector);

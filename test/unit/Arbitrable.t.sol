@@ -206,7 +206,7 @@ contract Arbitrable_Unit_ValidateArbitrator is Arbitrable_Unit_BaseTest {
     arbitrable.validateArbitrator(_caller);
   }
 
-  function test_validateArbitrator() public view {
+  function test_validateArbitrator() public {
     arbitrable.validateArbitrator(arbitrator);
   }
 }

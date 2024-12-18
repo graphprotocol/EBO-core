@@ -177,7 +177,7 @@ The deployments are stored in ./broadcast
 See the [Foundry Book for available options](https://book.getfoundry.sh/reference/forge/forge-create.html).
 
 ## Licensing
-The primary license for EBO contracts is GPL-3.0, see [`LICENSE`](./LICENSE).
+TODO
 
 ## Contributors
 

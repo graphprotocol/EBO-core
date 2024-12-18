@@ -19,10 +19,9 @@ contract IntegrationCreateRequest is IntegrationBase {
 
     // Should revert if the requester is not the EBORequestCreator
     vm.expectRevert(IEBORequestModule.EBORequestModule_InvalidRequester.selector);
-    _requestData.requester = _requester;
-
     vm.prank(_requester);
-    oracle.createRequest(_requestData, '', _createAccessControl());
+    _requestData.requester = _requester;
+    oracle.createRequest(_requestData, '');
 
     // Should revert if the epoch is invalid
     vm.expectRevert(IEBORequestCreator.EBORequestCreator_InvalidEpoch.selector);
@@ -45,12 +44,7 @@ contract IntegrationCreateRequest is IntegrationBase {
     _requestData.requester = address(eboRequestCreator);
 
     // Expect the oracle to create the request
-    vm.expectCall(
-      address(oracle),
-      abi.encodeWithSelector(
-        IOracle.createRequest.selector, _requestData, bytes32(0), _createAccessControl(address(eboRequestCreator))
-      )
-    );
+    vm.expectCall(address(oracle), abi.encodeWithSelector(IOracle.createRequest.selector, _requestData, bytes32(0)));
 
     vm.prank(_requester);
     eboRequestCreator.createRequest(_currentEpoch, _chainId);

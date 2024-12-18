@@ -1,21 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
-import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 import {ValidatorLib} from '@defi-wonderland/prophet-core/solidity/libraries/ValidatorLib.sol';
 
-import 'forge-std/Test.sol';
+import {_ARBITRUM_SEPOLIA_GOVERNOR} from 'script/Constants.sol';
+
 import 'script/Deploy.s.sol';
 
-import '../../utils/Helpers.sol';
+import 'forge-std/Test.sol';
 
-contract IntegrationBase is Deploy, Test, Helpers {
+contract IntegrationBase is Deploy, Test {
   using ValidatorLib for IOracle.Request;
   using ValidatorLib for IOracle.Response;
   using ValidatorLib for IOracle.Dispute;
 
   uint256 internal constant _ARBITRUM_MAINNET_FORK_BLOCK = 240_000_000;
   uint256 internal constant _ARBITRUM_SEPOLIA_FORK_BLOCK = 83_750_000;
+
+  // The Graph
+  address internal _governor; // TODO: Remove if unused
 
   // Users
   address internal _requester;
@@ -39,6 +42,9 @@ contract IntegrationBase is Deploy, Test, Helpers {
     // Run deployment script
     super.setUp();
     run();
+
+    // Define The Graph accounts
+    _governor = _ARBITRUM_SEPOLIA_GOVERNOR;
 
     // Set user accounts
     _requester = makeAddr('requester');
@@ -80,10 +86,11 @@ contract IntegrationBase is Deploy, Test, Helpers {
 
   function _proposeResponse(bytes32 _requestId) internal returns (bytes32 _responseId) {
     IOracle.Request memory _requestData = _requests[_requestId];
+
     IOracle.Response memory _responseData = _instantiateResponseData(_requestId);
 
     vm.prank(_proposer);
-    oracle.proposeResponse(_requestData, _responseData, _createAccessControl());
+    oracle.proposeResponse(_requestData, _responseData);
 
     _responseId = _responseData._getId();
     _responses[_responseId] = _responseData;
@@ -92,10 +99,11 @@ contract IntegrationBase is Deploy, Test, Helpers {
   function _disputeResponse(bytes32 _requestId, bytes32 _responseId) internal returns (bytes32 _disputeId) {
     IOracle.Request memory _requestData = _requests[_requestId];
     IOracle.Response memory _responseData = _responses[_responseId];
+
     IOracle.Dispute memory _disputeData = _instantiateDisputeData(_requestId, _responseId);
 
     vm.prank(_disputer);
-    oracle.disputeResponse(_requestData, _responseData, _disputeData, _createAccessControl());
+    oracle.disputeResponse(_requestData, _responseData, _disputeData);
 
     _disputeId = _disputeData._getId();
     _disputes[_disputeId] = _disputeData;
@@ -107,7 +115,7 @@ contract IntegrationBase is Deploy, Test, Helpers {
 
   function _pledgeForDispute(address _sender, bytes32 _requestId, bytes32 _disputeId) internal {
     vm.prank(_sender);
-    bondEscalationModule.pledgeForDispute(_requests[_requestId], _disputes[_disputeId], _createAccessControl());
+    bondEscalationModule.pledgeForDispute(_requests[_requestId], _disputes[_disputeId]);
   }
 
   function _pledgeAgainstDispute(bytes32 _requestId, bytes32 _disputeId) internal {
@@ -116,7 +124,7 @@ contract IntegrationBase is Deploy, Test, Helpers {
 
   function _pledgeAgainstDispute(address _sender, bytes32 _requestId, bytes32 _disputeId) internal {
     vm.prank(_sender);
-    bondEscalationModule.pledgeAgainstDispute(_requests[_requestId], _disputes[_disputeId], _createAccessControl());
+    bondEscalationModule.pledgeAgainstDispute(_requests[_requestId], _disputes[_disputeId]);
   }
 
   function _settleBondEscalation(bytes32 _requestId, bytes32 _responseId, bytes32 _disputeId) internal {
@@ -132,7 +140,7 @@ contract IntegrationBase is Deploy, Test, Helpers {
     IOracle.Response memory _responseData = _responses[_responseId];
     IOracle.Dispute memory _disputeData = _disputes[_disputeId];
 
-    oracle.escalateDispute(_requestData, _responseData, _disputeData, _createAccessControl(address(this)));
+    oracle.escalateDispute(_requestData, _responseData, _disputeData);
   }
 
   function _resolveDispute(bytes32 _requestId, bytes32 _responseId, bytes32 _disputeId) internal {
@@ -140,7 +148,7 @@ contract IntegrationBase is Deploy, Test, Helpers {
     IOracle.Response memory _responseData = _responses[_responseId];
     IOracle.Dispute memory _disputeData = _disputes[_disputeId];
 
-    oracle.resolveDispute(_requestData, _responseData, _disputeData, _createAccessControl(address(this)));
+    oracle.resolveDispute(_requestData, _responseData, _disputeData);
   }
 
   function _arbitrateDispute(bytes32 _disputeId, IOracle.DisputeStatus _award) internal {
@@ -152,7 +160,7 @@ contract IntegrationBase is Deploy, Test, Helpers {
     IOracle.Request memory _requestData = _requests[_requestId];
     IOracle.Response memory _responseData = _responses[_responseId];
 
-    oracle.finalize(_requestData, _responseData, _createAccessControl(address(this)));
+    oracle.finalize(_requestData, _responseData);
   }
 
   function _releaseUnfinalizableResponseBond(bytes32 _requestId, bytes32 _responseId) internal {
@@ -235,14 +243,6 @@ contract IntegrationBase is Deploy, Test, Helpers {
     vm.stopPrank();
   }
 
-  function _stakeGRT(address _sender, uint256 _amount) internal {
-    vm.startPrank(_sender);
-    deal(address(graphToken), _sender, _amount, true);
-    graphToken.approve(address(horizonStaking), _amount);
-    horizonStaking.stake(_amount);
-    vm.stopPrank();
-  }
-
   function _createProvisions() internal {
     vm.startPrank(_proposer);
     horizonStaking.provision(
@@ -304,18 +304,6 @@ contract IntegrationBase is Deploy, Test, Helpers {
   function _addToProvision(address _sender, uint256 _amount) internal {
     vm.prank(_sender);
     horizonStaking.addToProvision(_sender, address(horizonAccountingExtension), _amount);
-  }
-
-  function _createProvision(address _sender, uint256 _amount) internal {
-    vm.startPrank(_sender);
-    horizonStaking.provision(
-      _sender,
-      address(horizonAccountingExtension),
-      _amount,
-      horizonAccountingExtension.MAX_VERIFIER_CUT(),
-      horizonAccountingExtension.MIN_THAWING_PERIOD()
-    );
-    vm.stopPrank();
   }
 
   function _thaw(address _sender, uint256 _amount) internal {

@@ -19,13 +19,11 @@ import {
   IBondEscalationAccounting
 } from '@defi-wonderland/prophet-modules/solidity/interfaces/extensions/IBondEscalationAccounting.sol';
 import {IERC20} from '@openzeppelin/contracts/interfaces/IERC20.sol';
-
-import {Arbitrable, IArbitrable} from 'contracts/Arbitrable.sol';
-import {CouncilArbitrator, ICouncilArbitrator} from 'contracts/CouncilArbitrator.sol';
 import {IEpochManager} from 'interfaces/external/IEpochManager.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
-import {EBOAccessModule, IEBOAccessModule} from 'contracts/EBOAccessModule.sol';
+import {Arbitrable, IArbitrable} from 'contracts/Arbitrable.sol';
+import {CouncilArbitrator, ICouncilArbitrator} from 'contracts/CouncilArbitrator.sol';
 import {EBOFinalityModule, IEBOFinalityModule} from 'contracts/EBOFinalityModule.sol';
 import {EBORequestCreator, IEBORequestCreator} from 'contracts/EBORequestCreator.sol';
 import {EBORequestModule, IEBORequestModule} from 'contracts/EBORequestModule.sol';
@@ -44,7 +42,7 @@ import {
 import 'forge-std/Script.sol';
 
 contract Deploy is Script {
-  uint256 public constant DEPLOYMENT_COUNT = 11;
+  uint256 public constant DEPLOYMENT_COUNT = 10;
   uint256 public constant OFFSET_EBO_REQUEST_CREATOR = DEPLOYMENT_COUNT - 1;
 
   // Oracle
@@ -56,7 +54,6 @@ contract Deploy is Script {
   IBondEscalationModule public bondEscalationModule;
   IArbitratorModule public arbitratorModule;
   IEBOFinalityModule public eboFinalityModule;
-  IEBOAccessModule public eboAccessModule;
 
   // Extensions
   IHorizonAccountingExtension public horizonAccountingExtension;
@@ -158,10 +155,6 @@ contract Deploy is Script {
     councilArbitrator = new CouncilArbitrator(arbitratorModule, arbitrable);
     console.log('`CouncilArbitrator` deployed at:', address(councilArbitrator));
 
-    // Deploy `EBOAccessModule`
-    eboAccessModule = new EBOAccessModule(oracle, arbitrable, horizonAccountingExtension);
-    console.log('`EBOAccessModule` deployed at:', address(eboAccessModule));
-
     // Deploy `EBORequestCreator`
     IOracle.Request memory _requestData = _instantiateRequestData();
     eboRequestCreator = new EBORequestCreator(oracle, epochManager, arbitrable, _requestData);
@@ -178,9 +171,7 @@ contract Deploy is Script {
     _requestData.nonce = 0;
 
     // Set requester and modules
-
     _requestData.requester = address(eboRequestCreator);
-    _requestData.accessModule = address(eboAccessModule);
     _requestData.requestModule = address(eboRequestModule);
     _requestData.responseModule = address(bondedResponseModule);
     _requestData.disputeModule = address(bondEscalationModule);
