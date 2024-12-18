@@ -2,6 +2,7 @@
 pragma solidity ^0.8.19;
 
 import {IOracle} from '@defi-wonderland/prophet-core/solidity/interfaces/IOracle.sol';
+import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 
 import 'forge-std/Test.sol';
 
@@ -12,6 +13,7 @@ contract Helpers is Test {
 
   // Mock objects
   IOracle.Request public mockRequest = IOracle.Request({
+    accessModule: address(0),
     requestModule: address(0),
     responseModule: address(0),
     disputeModule: address(0),
@@ -148,5 +150,18 @@ contract Helpers is Test {
    */
   function _expectEmit(address _contract) internal {
     vm.expectEmit(true, true, true, true, _contract);
+  }
+
+  function _createAccessControl() internal returns (IAccessController.AccessControl memory _accessControl) {
+    (, address _msgSender,) = vm.readCallers();
+    _accessControl = _createAccessControl(_msgSender);
+  }
+
+  function _createAccessControl(address _user)
+    internal
+    pure
+    returns (IAccessController.AccessControl memory _accessControl)
+  {
+    _accessControl = IAccessController.AccessControl({user: _user, data: bytes('')});
   }
 }

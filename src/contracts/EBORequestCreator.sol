@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {IAccessController} from '@defi-wonderland/prophet-core/solidity/interfaces/access/IAccessController.sol';
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
 import {
@@ -81,10 +82,11 @@ contract EBORequestCreator is IEBORequestCreator {
     ) revert EBORequestCreator_RequestAlreadyCreated();
 
     _requestModuleData.chainId = _chainId;
-
     _requestData.requestModuleData = abi.encode(_requestModuleData);
 
-    _requestId = ORACLE.createRequest(_requestData, bytes32(0));
+    IAccessController.AccessControl memory _accessControl =
+      IAccessController.AccessControl({user: address(this), data: bytes('')});
+    _requestId = ORACLE.createRequest(_requestData, bytes32(0), _accessControl);
 
     requestIdPerChainAndEpoch[_chainId][_epoch] = _requestId;
 
