@@ -3,11 +3,11 @@ pragma solidity 0.8.26;
 
 import {IEBOCore} from 'interfaces/modules/IEBOCore.sol';
 
-import {Disputer} from 'contracts/common/Disputer.sol';
-import {OperatorAccess} from 'contracts/common/OperatorAccess.sol';
+import {AccessManager} from 'contracts/common/AccessManager.sol';
+import {DisputeManager} from 'contracts/common/DisputeManager.sol';
 
 /**
  * @title EBOCore contract module
  * @notice Contains the core logic for EBO
  */
-contract EBOCore is OperatorAccess, Disputer, IEBOCore {}
+contract EBOCore is AccessManager, DisputeManager, IEBOCore {}

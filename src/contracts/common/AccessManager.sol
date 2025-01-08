@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 import {EBOStorage} from 'contracts/common/EBOStorage.sol';
 
 /**
- * @title OperatorAccess contract
+ * @title AccessManager contract
  * @notice Provides reusable logic for operator access control
  */
-abstract contract OperatorAccess is EBOStorage {}
+abstract contract AccessManager is EBOStorage {}
