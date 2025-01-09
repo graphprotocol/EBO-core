@@ -63,4 +63,44 @@ contract StorageHelper is EBOStorage {
   function setPendingCouncilForTest(address _pendingCouncil) external {
     pendingCouncil = _pendingCouncil;
   }
+
+  /**
+   * @notice Sets the min thawing period
+   *
+   * @param _minThawingPeriod The min thawing period
+   */
+  function setMinThawingPeriodForTest(uint64 _minThawingPeriod) external {
+    minThawingPeriod = _minThawingPeriod;
+  }
+
+  /**
+   * @notice Sets the module address
+   *
+   * @param _moduleHash The module hash
+   * @param _module The module address
+   */
+  function setModuleForTest(bytes32 _moduleHash, address _module) external {
+    modules[_moduleHash] = _module;
+  }
+
+  /**
+   * @notice Sets the bonded amount for the proposal
+   *
+   * @param _bonder The bonder address
+   * @param _proposalId The proposal ID
+   * @param _amount The amount
+   */
+  function setBondedForProposalForTest(address _bonder, uint256 _proposalId, uint256 _amount) external {
+    bondedForProposal[_bonder][_proposalId] = _amount;
+  }
+
+  /**
+   * @notice Sets the total bonded amount
+   *
+   * @param _bonder The bonder address
+   * @param _totalBonded The total bonded amount
+   */
+  function setTotalBondedForTest(address _bonder, uint256 _totalBonded) external {
+    totalBonded[_bonder] = _totalBonded;
+  }
 }
