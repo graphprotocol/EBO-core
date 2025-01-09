@@ -37,7 +37,7 @@ contract AccessManager_Unit_BaseTest is Helpers {
   /// Contracts
   AccessManagerForTest public accessManager;
 
-  function setUp() public virtual override {
+  function setUp() public override {
     accessManager = new AccessManagerForTest();
 
     // Set up the contract storage
