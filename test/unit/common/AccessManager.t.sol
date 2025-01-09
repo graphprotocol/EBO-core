@@ -35,22 +35,12 @@ contract AccessManagerForTest is AccessManager, StorageHelper {
  */
 contract AccessManager_Unit_BaseTest is Helpers {
   /// Contracts
-  AccessManagerForTest accessManager;
+  AccessManagerForTest public accessManager;
 
-  /// EOAs
-  address public arbitrator;
-  address public council;
-  address public pendingCouncil;
-  address public horizonStaking;
-
-  function setUp() public {
+  function setUp() public virtual override {
     accessManager = new AccessManagerForTest();
 
-    arbitrator = makeAddr('arbitrator');
-    council = makeAddr('council');
-    pendingCouncil = makeAddr('pendingCouncil');
-    horizonStaking = makeAddr('horizonStaking');
-
+    // Set up the contract storage
     accessManager.setAllStorageForTest(IHorizonStaking(horizonStaking), arbitrator, council, pendingCouncil);
   }
 }
@@ -83,7 +73,7 @@ contract AccessManager_Unit_OnlyOperatorTest is AccessManager_Unit_BaseTest {
    */
   function test_serviceProviderIsSender(address _serviceProvider) public {
     vm.prank(_serviceProvider);
-    accessManager.onlyOperatorForTest(_serviceProvider);
+    assertEq(accessManager.onlyOperatorForTest(_serviceProvider), true);
   }
 
   /**
@@ -101,7 +91,7 @@ contract AccessManager_Unit_OnlyOperatorTest is AccessManager_Unit_BaseTest {
     );
 
     vm.prank(_operator);
-    accessManager.onlyOperatorForTest(_serviceProvider);
+    assertEq(accessManager.onlyOperatorForTest(_serviceProvider), true);
   }
 }
 
@@ -123,7 +113,7 @@ contract AccessManager_Unit_OnlyArbitratorTest is AccessManager_Unit_BaseTest {
    */
   function test_arbitratorIsSender() public {
     vm.prank(arbitrator);
-    accessManager.onlyArbitratorForTest();
+    assertEq(accessManager.onlyArbitratorForTest(), true);
   }
 }
 
@@ -145,14 +135,14 @@ contract AccessManager_Unit_OnlyCouncilTest is AccessManager_Unit_BaseTest {
    */
   function test_councilIsSender() public {
     vm.prank(council);
-    accessManager.onlyCouncilForTest();
+    assertEq(accessManager.onlyCouncilForTest(), true);
   }
 }
 
 contract AccessManager_Unit_OnlyPendingCouncilTest is AccessManager_Unit_BaseTest {
   /**
    * @notice Tests that onlyPendingCouncil reverts if the caller is not the pending council
-   *   @param _badCaller The address of the caller
+   * @param _badCaller The address of the caller
    */
   function test_onlyPendingCouncilRevertsIfNotPendingCouncil(address _badCaller) public {
     vm.assume(pendingCouncil != _badCaller);
@@ -167,6 +157,6 @@ contract AccessManager_Unit_OnlyPendingCouncilTest is AccessManager_Unit_BaseTes
    */
   function test_pendingCouncilIsSender() public {
     vm.prank(pendingCouncil);
-    accessManager.onlyPendingCouncilForTest();
+    assertEq(accessManager.onlyPendingCouncilForTest(), true);
   }
 }

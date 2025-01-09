@@ -8,6 +8,21 @@ import {Test} from 'forge-std/Test.sol';
  * @notice Contains helper functions for tests
  */
 contract Helpers is Test {
+  address public arbitrator;
+  address public council;
+  address public pendingCouncil;
+  address public horizonStaking;
+
+  /**
+   * @notice Sets up the contract state
+   */
+  function setUp() public virtual {
+    arbitrator = makeAddr('arbitrator');
+    council = makeAddr('council');
+    pendingCouncil = makeAddr('pendingCouncil');
+    horizonStaking = makeAddr('horizonStaking');
+  }
+
   /**
    * @notice Ensures that a fuzzed address can be used for deployment and calls
    *
