@@ -61,6 +61,7 @@ abstract contract BondManager is EBOStorage, IBondManager {
    * @param _amount The amount of tokens to release
    */
   function _release(address _bonder, uint256 _proposalId, uint256 _amount) internal {
+    if (_amount > bondedForProposal[_bonder][_proposalId]) revert BondManager_InsufficientBondedTokens();
     // Release the bond amount for the request for the user
     bondedForProposal[_bonder][_proposalId] -= _amount;
 
@@ -78,6 +79,8 @@ abstract contract BondManager is EBOStorage, IBondManager {
    * @param _amount The amount of tokens to pay
    */
   function _pay(uint256 _proposalId, address _payer, address _receiver, uint256 _amount) internal {
+    if (_amount > bondedForProposal[_payer][_proposalId]) revert BondManager_InsufficientBondedTokens();
+
     // Discount the payer bondedForProposal
     bondedForProposal[_payer][_proposalId] -= _amount;
 

@@ -40,9 +40,9 @@ interface IEBOStorage {
 
   /**
    * @notice Returns the maximum verifier cut
-   * @return _MAX_VERIFIER_CUT The maximum verifier cut
+   * @return _maxVerifierCut The maximum verifier cut
    */
-  function MAX_VERIFIER_CUT() external view returns (uint32 _MAX_VERIFIER_CUT);
+  function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
 
   /**
    * @notice Returns the address of the module with the given hash

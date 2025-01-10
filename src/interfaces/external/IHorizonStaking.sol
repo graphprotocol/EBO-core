@@ -27,20 +27,20 @@ interface IHorizonStaking {
 
   /**
    * @notice Gets the details of a provision.
-   * @param serviceProvider The address of the service provider.
-   * @param verifier The address of the verifier.
+   * @param _serviceProvider The address of the service provider.
+   * @param _verifier The address of the verifier.
    * @return The provision details.
    */
-  function getProvision(address serviceProvider, address verifier) external view returns (Provision memory);
+  function getProvision(address _serviceProvider, address _verifier) external view returns (Provision memory);
 
   /**
    * @notice Check if an operator is authorized for the caller on a specific verifier / data service.
-   * @param serviceProvider The service provider on behalf of whom they're claiming to act
-   * @param verifier The verifier / data service on which they're claiming to act
-   * @param operator The address to check for auth
+   * @param _serviceProvider The service provider on behalf of whom they're claiming to act
+   * @param _verifier The verifier / data service on which they're claiming to act
+   * @param _operator The address to check for auth
    * @return Whether the operator is authorized or not
    */
-  function isAuthorized(address serviceProvider, address verifier, address operator) external view returns (bool);
+  function isAuthorized(address _serviceProvider, address _verifier, address _operator) external view returns (bool);
 
   /**
    * @notice Slash a service provider. This can only be called by a verifier to which
@@ -58,10 +58,15 @@ interface IHorizonStaking {
    * Emits a {DelegationSlashed} or {DelegationSlashingSkipped} event depending on the global delegation slashing
    * flag.
    *
-   * @param serviceProvider The service provider to slash
-   * @param tokens The amount of tokens to slash
-   * @param tokensVerifier The amount of tokens to transfer instead of burning
-   * @param verifierDestination The address to transfer the verifier cut to
+   * @param _serviceProvider The service provider to slash
+   * @param _tokens The amount of tokens to slash
+   * @param _tokensVerifier The amount of tokens to transfer instead of burning
+   * @param _verifierDestination The address to transfer the verifier cut to
    */
-  function slash(address serviceProvider, uint256 tokens, uint256 tokensVerifier, address verifierDestination) external;
+  function slash(
+    address _serviceProvider,
+    uint256 _tokens,
+    uint256 _tokensVerifier,
+    address _verifierDestination
+  ) external;
 }

@@ -8,23 +8,23 @@ import {Helpers} from 'test/utils/Helpers.t.sol';
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
 contract BondManagerForTest is BondManager, StorageHelper {
-  function bondForTest(address _bonder, uint256 _proposalId, uint256 _amount) external {
+  function bond(address _bonder, uint256 _proposalId, uint256 _amount) external {
     _bond(_bonder, _proposalId, _amount);
   }
 
-  function unbondForTest(address _bonder, uint256 _amount) external {
+  function unbond(address _bonder, uint256 _amount) external {
     _unbond(_bonder, _amount);
   }
 
-  function horizonBondForTest(address _bonder, uint256 _amount) external {
+  function horizonBond(address _bonder, uint256 _amount) external {
     _horizonBond(_bonder, _amount);
   }
 
-  function releaseForTest(address _bonder, uint256 _proposalId, uint256 _amount) external {
+  function release(address _bonder, uint256 _proposalId, uint256 _amount) external {
     _release(_bonder, _proposalId, _amount);
   }
 
-  function payForTest(uint256 _proposalId, address _payer, address _receiver, uint256 _amount) external {
+  function pay(uint256 _proposalId, address _payer, address _receiver, uint256 _amount) external {
     _pay(_proposalId, _payer, _receiver, _amount);
   }
 }
@@ -54,40 +54,7 @@ contract BondManager_Unit_BaseTest is Helpers {
   }
 }
 
-contract BondManager_Unit_BondTest is BondManager_Unit_BaseTest {
-  /**
-   * @notice Tests that _bond increases the total bonded tokens
-   * @dev The logic inside _bondHorizon is mocked because is going to be tested in another test
-   * @param _proposalId The ID of the proposal
-   * @param _tokens The amount of tokens in the provision
-   * @param _amountToBond The amount of tokens to bond
-   * @param _minThawingPeriod The minimum thawing period
-   */
-  function test_increasesTotalBondedTokens(
-    uint256 _proposalId,
-    uint256 _tokens,
-    uint256 _amountToBond,
-    uint64 _minThawingPeriod
-  ) public {
-    _tokens = bound(_tokens, 1, type(uint256).max - 1);
-    _amountToBond = bound(_amountToBond, 1, _tokens);
-
-    bondManager.setMinThawingPeriodForTest(_minThawingPeriod);
-
-    IHorizonStaking.Provision memory _provision =
-      IHorizonStaking.Provision(_tokens, 0, 0, bondManager.MAX_VERIFIER_CUT(), _minThawingPeriod, 0, 0, 0);
-
-    vm.mockCall(
-      horizonStaking,
-      abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
-      abi.encode(_provision)
-    );
-
-    bondManager.bondForTest(bonder, _proposalId, _amountToBond);
-
-    assertEq(bondManager.totalBonded(bonder), _amountToBond);
-  }
-
+contract BondManager_Unit_Bond is BondManager_Unit_BaseTest {
   /**
    * @notice Tests that _bond emits a Bonded event
    * @dev The logic inside _bondHorizon is mocked because is going to be tested in another test
@@ -118,24 +85,27 @@ contract BondManager_Unit_BondTest is BondManager_Unit_BaseTest {
 
     vm.expectEmit();
     emit Bonded(_proposalId, bonder, _amountToBond);
-    bondManager.bondForTest(bonder, _proposalId, _amountToBond);
+    bondManager.bond(bonder, _proposalId, _amountToBond);
+
+    assertEq(bondManager.totalBonded(bonder), _amountToBond);
+    assertEq(bondManager.bondedForProposal(bonder, _proposalId), _amountToBond);
   }
 }
 
-contract BondManager_Unit_UnbondTest is BondManager_Unit_BaseTest {
+contract BondManager_Unit_Unbond is BondManager_Unit_BaseTest {
   /**
    * @notice Tests that _unbond reverts if the amount is greater than the total bonded tokens
    * @param _totalBonded The amount of tokens bonded
    * @param _amountToUnbound The amount of tokens to unbond
    */
-  function test_revertsIfAmountGreaterThanTotalBondedTokens(uint256 _totalBonded, uint256 _amountToUnbound) public {
+  function test_revertIfAmountGreaterThanTotalBondedTokens(uint256 _totalBonded, uint256 _amountToUnbound) public {
     _totalBonded = bound(_totalBonded, 1, type(uint256).max - 1);
     _amountToUnbound = bound(_amountToUnbound, _totalBonded + 1, type(uint256).max);
 
     bondManager.setTotalBondedForTest(bonder, _totalBonded);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
-    bondManager.unbondForTest(bonder, _amountToUnbound);
+    bondManager.unbond(bonder, _amountToUnbound);
   }
 
   /**
@@ -149,13 +119,13 @@ contract BondManager_Unit_UnbondTest is BondManager_Unit_BaseTest {
 
     bondManager.setTotalBondedForTest(bonder, _totalBonded);
 
-    bondManager.unbondForTest(bonder, _amountToUnbound);
+    bondManager.unbond(bonder, _amountToUnbound);
 
     assertEq(bondManager.totalBonded(bonder), _totalBonded - _amountToUnbound);
   }
 }
 
-contract BondManager_Unit_HorizonBondForTest is BondManager_Unit_BaseTest {
+contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
   IHorizonStaking.Provision internal _provisionData;
 
   /**
@@ -172,7 +142,7 @@ contract BondManager_Unit_HorizonBondForTest is BondManager_Unit_BaseTest {
     );
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidMaxVerifierCut.selector));
-    bondManager.horizonBondForTest(bonder, 1);
+    bondManager.horizonBond(bonder, 1);
   }
 
   /**
@@ -195,7 +165,7 @@ contract BondManager_Unit_HorizonBondForTest is BondManager_Unit_BaseTest {
     bondManager.setMinThawingPeriodForTest(_minThawingPeriod);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidThawingPeriod.selector));
-    bondManager.horizonBondForTest(bonder, 1);
+    bondManager.horizonBond(bonder, 1);
   }
 
   /**
@@ -222,7 +192,7 @@ contract BondManager_Unit_HorizonBondForTest is BondManager_Unit_BaseTest {
     );
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientTokens.selector));
-    bondManager.horizonBondForTest(bonder, _amountToBond);
+    bondManager.horizonBond(bonder, _amountToBond);
   }
 
   function test_revertIfTotalBondedGreaterThanAvailableTokens(
@@ -247,7 +217,7 @@ contract BondManager_Unit_HorizonBondForTest is BondManager_Unit_BaseTest {
     bondManager.setTotalBondedForTest(bonder, _totalBonded);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
-    bondManager.horizonBondForTest(bonder, _amountToBond);
+    bondManager.horizonBond(bonder, _amountToBond);
   }
 
   /**
@@ -269,39 +239,31 @@ contract BondManager_Unit_HorizonBondForTest is BondManager_Unit_BaseTest {
       abi.encode(_provisionData)
     );
 
-    bondManager.horizonBondForTest(bonder, _amountToBond);
+    bondManager.horizonBond(bonder, _amountToBond);
 
     assertEq(bondManager.totalBonded(bonder), _amountToBond);
   }
 }
 
-contract BondManager_Unit_ReleaseForTest is BondManager_Unit_BaseTest {
+contract BondManager_Unit_Release is BondManager_Unit_BaseTest {
   /**
-   * @notice Tests that _release decreases the total bonded tokens
-   * @dev The logic inside _unbond is mocked because is going to be tested in another test
-   * @param _totalBonded The amount of tokens bonded
+   * @notice Tests that _release reverts if the amount is greater than the bonded tokens for the proposal
    * @param _bondedForProposal The amount of tokens bonded for the proposal
    * @param _amountToRelease The amount of tokens to release
    * @param _proposalId The ID of the proposal
    */
-  function test_decreasesTotalBondedTokens(
-    uint256 _totalBonded,
+  function test_revertIfAmountGreaterThanBondedForProposal(
     uint256 _bondedForProposal,
     uint256 _amountToRelease,
     uint256 _proposalId
   ) public {
-    _totalBonded = bound(_totalBonded, 1, type(uint256).max);
-    _bondedForProposal = _totalBonded;
-    _amountToRelease = bound(_amountToRelease, 1, _totalBonded);
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
+    _bondedForProposal = bound(_bondedForProposal, 1, type(uint256).max - 1);
+    _amountToRelease = bound(_amountToRelease, _bondedForProposal + 1, type(uint256).max);
 
-    bondManager.setTotalBondedForTest(bonder, _totalBonded);
     bondManager.setBondedForProposalForTest(bonder, _proposalId, _bondedForProposal);
 
-    bondManager.releaseForTest(bonder, _proposalId, _amountToRelease);
-
-    assertEq(bondManager.totalBonded(bonder), _totalBonded - _amountToRelease);
-    assertEq(bondManager.bondedForProposal(bonder, _proposalId), _bondedForProposal - _amountToRelease);
+    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
+    bondManager.release(bonder, _proposalId, _amountToRelease);
   }
 
   /**
@@ -328,48 +290,29 @@ contract BondManager_Unit_ReleaseForTest is BondManager_Unit_BaseTest {
 
     vm.expectEmit();
     emit Released(_proposalId, bonder, _amountToRelease);
-    bondManager.releaseForTest(bonder, _proposalId, _amountToRelease);
+    bondManager.release(bonder, _proposalId, _amountToRelease);
+
+    assertEq(bondManager.totalBonded(bonder), _totalBonded - _amountToRelease);
+    assertEq(bondManager.bondedForProposal(bonder, _proposalId), _bondedForProposal - _amountToRelease);
   }
 }
 
-contract BondManager_Unit_PayForTest is BondManager_Unit_BaseTest {
-  /**
-   * @notice Tests that _pay decreases the bonded tokens for the proposal
-   * @dev The logic inside _unbond is mocked because is going to be tested in another test
-   * @param _totalBonded The amount of tokens bonded
-   * @param _bondedForProposal The amount of tokens bonded for the proposal
-   * @param _proposalId The ID of the proposal
-   * @param _payer The address of the payer
-   * @param _receiver The address of the receiver
-   * @param _amount The amount of tokens to pay
-   */
-  function test_decreasesBondedTokensForProposal(
-    uint256 _totalBonded,
+contract BondManager_Unit_Pay is BondManager_Unit_BaseTest {
+  function test_revertIfAmountGreaterThanBondedForProposal(
     uint256 _bondedForProposal,
-    uint256 _proposalId,
-    address _payer,
-    address _receiver,
-    uint256 _amount
+    uint256 _amount,
+    uint256 _proposalId
   ) public {
+    _bondedForProposal = bound(_bondedForProposal, 1, type(uint256).max - 1);
+    _amount = bound(_amount, _bondedForProposal + 1, type(uint256).max);
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _totalBonded = bound(_bondedForProposal, 1, type(uint256).max);
-    _bondedForProposal = _totalBonded;
-    _amount = bound(_amount, 1, _bondedForProposal);
 
-    bondManager.setTotalBondedForTest(_payer, _totalBonded);
-    bondManager.setBondedForProposalForTest(_payer, _proposalId, _bondedForProposal);
+    bondManager.setBondedForProposalForTest(bonder, _proposalId, _bondedForProposal);
 
-    vm.mockCall(
-      horizonStaking,
-      abi.encodeWithSelector(IHorizonStaking.slash.selector, _payer, _amount, _amount, _receiver),
-      abi.encode(true)
-    );
-
-    bondManager.payForTest(_proposalId, _payer, _receiver, _amount);
-
-    assertEq(bondManager.totalBonded(_payer), _totalBonded - _amount);
-    assertEq(bondManager.bondedForProposal(_payer, _proposalId), _bondedForProposal - _amount);
+    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
+    bondManager.pay(_proposalId, bonder, bonder, _amount);
   }
+
   /**
    * @notice Tests that _pay emits a Paid event
    * @dev The logic inside _unbond is mocked because is going to be tested in another test
@@ -380,7 +323,6 @@ contract BondManager_Unit_PayForTest is BondManager_Unit_BaseTest {
    * @param _receiver The address of the receiver
    * @param _amount The amount of tokens to pay
    */
-
   function test_emitsPaidEvent(
     uint256 _totalBonded,
     uint256 _bondedForProposal,
@@ -405,6 +347,9 @@ contract BondManager_Unit_PayForTest is BondManager_Unit_BaseTest {
 
     vm.expectEmit();
     emit Paid(_proposalId, _receiver, _payer, _amount);
-    bondManager.payForTest(_proposalId, _payer, _receiver, _amount);
+    bondManager.pay(_proposalId, _payer, _receiver, _amount);
+
+    assertEq(bondManager.totalBonded(_payer), _totalBonded - _amount);
+    assertEq(bondManager.bondedForProposal(_payer, _proposalId), _bondedForProposal - _amount);
   }
 }
