@@ -45,13 +45,13 @@ contract AccessManager_Unit_BaseTest is Helpers {
   }
 }
 
-contract AccessManager_Unit_OnlyOperatorTest is AccessManager_Unit_BaseTest {
+contract AccessManager_Unit_OnlyOperator is AccessManager_Unit_BaseTest {
   /**
    * @notice Tests that onlyOperator reverts if the caller is not authorized and the service provider is not the sender
    * @param _serviceProvider The service provider address
    * @param _badCaller The address of the caller
    */
-  function test_onlyOperatorRevertsIfNotAuthorized(address _serviceProvider, address _badCaller) public {
+  function test_revertIfNotAuthorized(address _serviceProvider, address _badCaller) public {
     vm.assume(_serviceProvider != _badCaller);
 
     _mockAndExpect(
@@ -95,12 +95,12 @@ contract AccessManager_Unit_OnlyOperatorTest is AccessManager_Unit_BaseTest {
   }
 }
 
-contract AccessManager_Unit_OnlyArbitratorTest is AccessManager_Unit_BaseTest {
+contract AccessManager_Unit_OnlyArbitrator is AccessManager_Unit_BaseTest {
   /**
    * @notice Tests that onlyArbitrator reverts if the caller is not the arbitrator
    * @param _badCaller The address of the caller
    */
-  function test_onlyArbitratorRevertsIfNotArbitrator(address _badCaller) public {
+  function test_revertIfNotArbitrator(address _badCaller) public {
     vm.assume(arbitrator != _badCaller);
 
     vm.prank(_badCaller);
@@ -117,12 +117,12 @@ contract AccessManager_Unit_OnlyArbitratorTest is AccessManager_Unit_BaseTest {
   }
 }
 
-contract AccessManager_Unit_OnlyCouncilTest is AccessManager_Unit_BaseTest {
+contract AccessManager_Unit_OnlyCouncil is AccessManager_Unit_BaseTest {
   /**
    * @notice Tests that onlyCouncil reverts if the caller is not the council
    * @param _badCaller The address of the caller
    */
-  function test_onlyCouncilRevertsIfNotCouncil(address _badCaller) public {
+  function test_revertIfNotCouncil(address _badCaller) public {
     vm.assume(council != _badCaller);
 
     vm.prank(_badCaller);
@@ -139,12 +139,12 @@ contract AccessManager_Unit_OnlyCouncilTest is AccessManager_Unit_BaseTest {
   }
 }
 
-contract AccessManager_Unit_OnlyPendingCouncilTest is AccessManager_Unit_BaseTest {
+contract AccessManager_Unit_OnlyPendingCouncil is AccessManager_Unit_BaseTest {
   /**
    * @notice Tests that onlyPendingCouncil reverts if the caller is not the pending council
    * @param _badCaller The address of the caller
    */
-  function test_onlyPendingCouncilRevertsIfNotPendingCouncil(address _badCaller) public {
+  function test_revertIfNotPendingCouncil(address _badCaller) public {
     vm.assume(pendingCouncil != _badCaller);
 
     vm.prank(_badCaller);

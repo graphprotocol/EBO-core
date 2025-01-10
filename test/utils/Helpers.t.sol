@@ -8,6 +8,7 @@ import {Test} from 'forge-std/Test.sol';
  * @notice Contains helper functions for tests
  */
 contract Helpers is Test {
+  /// EOAs
   address public arbitrator;
   address public council;
   address public pendingCouncil;
