@@ -8,6 +8,86 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
  * @notice Interface for the EBOStorage abstract contract
  */
 interface IEBOStorage {
+  /*///////////////////////////////////////////////////////////////
+                              ENUMS
+  //////////////////////////////////////////////////////////////*/
+  enum Status {
+    // No proposal
+    None,
+    // Proposal active, not disputed
+    Active,
+    // Proposal disputed
+    Disputed,
+    // Escalation done. Resolution module active
+    Escalated,
+    // Disputer won
+    DisputerWon,
+    // Disputer Lost
+    DisputerLost,
+    // No resolution. Return funds
+    NoResolution,
+    // Finalized.
+    Finalized
+  }
+  /*///////////////////////////////////////////////////////////////
+                              STRUCTS
+  //////////////////////////////////////////////////////////////*/
+
+  struct Proposal {
+    uint256 epoch;
+    string chainId;
+    uint256 value;
+    address proposer;
+    uint256 createdAt;
+    ProposalParameters proposalParameters;
+    DisputeParameters disputeParameters;
+    Status status;
+  }
+
+  struct ProposalParameters {
+    uint256 proposalBond;
+  }
+
+  struct Dispute {
+    address disputer;
+    uint256 createdAt;
+  }
+
+  struct DisputeParameters {
+    uint256 bondSize;
+    uint256 bondEscalationWindow;
+    uint256 tyingBuffer;
+    uint256 maxNumberOfEscalations;
+    uint256 bondEscalationDeadline;
+    uint256 disputeWindow;
+  }
+
+  /**
+   * @notice Contains the data of the result of an escalation. Is used by users to claim their pledges
+   * @param amountPerPledge  The amount of token paid to each of the winning pledgers
+   * @param bondSize             The size of the bond required for bond escalation
+   * @param proposalId           The ID of the dispute
+   */
+  struct EscalationResult {
+    uint256 amountPerPledge;
+    uint256 bondSize;
+    uint256 proposalId;
+  }
+
+  /**
+   * @notice Data of a dispute going through the bond escalation.
+   *
+   * @param amountOfPledgesForDispute       The amount of pledges made in favor of the dispute.
+   * @param amountOfPledgesAgainstDispute   The amount of pledges made against the dispute.
+   */
+  struct BondEscalation {
+    uint256 amountOfPledgesForDispute;
+    uint256 amountOfPledgesAgainstDispute;
+  }
+
+  /*///////////////////////////////////////////////////////////////
+                              VARIABLES
+  //////////////////////////////////////////////////////////////*/
   /**
    * @notice Returns the address of the HorizonStaking contract
    * @return _horizonStaking The address of the HorizonStaking contract
@@ -65,4 +145,84 @@ interface IEBOStorage {
    * @return _totalBonded The total amount bonded
    */
   function totalBonded(address _bonder) external view returns (uint256 _totalBonded);
+
+  /**
+   * @notice Returns the data of the proposal
+   * @param _proposalId The ID of the proposal
+   * @return _epoch The epoch of the proposal
+   * @return _chainId The chain ID of the proposal
+   * @return _value The value of the proposal
+   * @return _proposer The address of the proposer
+   * @return _createdAt The creation time of the proposal
+   * @return _proposalParameters The parameters of the proposal
+   * @return _disputeParameters The parameters of the dispute
+   * @return _status The status of the proposal
+   */
+  function proposals(uint256 _proposalId)
+    external
+    view
+    returns (
+      uint256 _epoch,
+      string memory _chainId,
+      uint256 _value,
+      address _proposer,
+      uint256 _createdAt,
+      ProposalParameters memory _proposalParameters,
+      DisputeParameters memory _disputeParameters,
+      Status _status
+    );
+
+  /**
+   * @notice The escalation result of a dispute
+   * @param __proposalId The ID of the dispute
+   * @return _amountPerPledge The amount of token paid to each of the winning pledgers
+   * @return _bondSize             The size of the bond required for bond escalation
+   * @return _proposalId           The ID of the dispute
+   */
+  function escalationResults(uint256 __proposalId)
+    external
+    view
+    returns (uint256 _amountPerPledge, uint256 _bondSize, uint256 _proposalId);
+
+  /**
+   * @notice Returns the amount of pledges that a particular pledger has made for a given dispute.
+   * @param _proposalId The id of the request to get the pledges for.
+   * @param _pledger The address of the pledger to get the pledges for.
+   * @return _numPledges The number of pledges made by the pledger for the dispute.
+   */
+  function pledgesForDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _numPledges);
+
+  /**
+   * @notice Returns the amount of pledges that a particular pledger has made against a given dispute.
+   * @param _proposalId The id of the request to get the pledges for.
+   * @param _pledger The address of the pledger to get the pledges for.
+   * @return _numPledges The number of pledges made by the pledger against the dispute.
+   */
+  function pledgesAgainstDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _numPledges);
+
+  /**
+   * @notice Returns the total amount of pledges made for a given dispute.
+   * @param _proposalId The id of the request to get the pledges for.
+   * @return _numPledges The number of pledges made for the dispute.
+   */
+  function pledges(uint256 _proposalId) external view returns (uint256 _numPledges);
+
+  /**
+   * @notice Returns the data of the dispute
+   * @param _proposalId The ID of the dispute
+   * @return _disputer The address of the disputer
+   * @return _createdAt The creation time of the dispute
+   */
+  function disputes(uint256 _proposalId) external view returns (address _disputer, uint256 _createdAt);
+
+  /**
+   * @notice Returns the data of the bond escalation
+   * @param _proposalId The ID of the dispute
+   * @return _amountOfPledgesForDispute The amount of pledges made in favor of the dispute
+   * @return _amountOfPledgesAgainstDispute The amount of pledges made against the dispute
+   */
+  function escalations(uint256 _proposalId)
+    external
+    view
+    returns (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute);
 }
