@@ -33,26 +33,47 @@ interface IEBOStorage {
                               STRUCTS
   //////////////////////////////////////////////////////////////*/
 
+  /**
+   * @notice Contains the data of a proposal
+   * @param epoch The epoch of the proposal
+   * @param chainId The chain ID of the proposal
+   * @param value The value of the proposal
+   * @param proposer The address of the proposer
+   * @param createdAt The creation time of the proposal
+   * @param proposalBond The bond of the proposal
+   * @param disputeParameters The parameters of the dispute
+   * @param status The status of the proposal
+   */
   struct Proposal {
     uint256 epoch;
     string chainId;
     uint256 value;
     address proposer;
     uint256 createdAt;
-    ProposalParameters proposalParameters;
+    uint256 proposalBond;
     DisputeParameters disputeParameters;
     Status status;
   }
 
-  struct ProposalParameters {
-    uint256 proposalBond;
-  }
-
+  /**
+   * @notice Contains the data of a dispute
+   * @param disputer The address of the disputer
+   * @param createdAt The creation time of the dispute
+   */
   struct Dispute {
     address disputer;
     uint256 createdAt;
   }
 
+  /**
+   * @notice Contains the parameters of a dispute
+   * @param bondSize The size of the bond required for bond escalation
+   * @param bondEscalationWindow The window of time in which the bond escalation can be done
+   * @param tyingBuffer The buffer for the tying condition
+   * @param maxNumberOfEscalations The maximum number of escalations
+   * @param bondEscalationDeadline The deadline for the bond escalation
+   * @param disputeWindow The window of time in which the dispute can be done
+   */
   struct DisputeParameters {
     uint256 bondSize;
     uint256 bondEscalationWindow;
@@ -75,10 +96,9 @@ interface IEBOStorage {
   }
 
   /**
-   * @notice Data of a dispute going through the bond escalation.
-   *
-   * @param amountOfPledgesForDispute       The amount of pledges made in favor of the dispute.
-   * @param amountOfPledgesAgainstDispute   The amount of pledges made against the dispute.
+   * @notice Contains the data of the bond escalation
+   * @param amountOfPledgesForDispute The amount of pledges made in favor of the dispute
+   * @param amountOfPledgesAgainstDispute The amount of pledges made against the dispute
    */
   struct BondEscalation {
     uint256 amountOfPledgesForDispute;
@@ -154,7 +174,7 @@ interface IEBOStorage {
    * @return _value The value of the proposal
    * @return _proposer The address of the proposer
    * @return _createdAt The creation time of the proposal
-   * @return _proposalParameters The parameters of the proposal
+   * @return _proposalBond The bond of the proposal
    * @return _disputeParameters The parameters of the dispute
    * @return _status The status of the proposal
    */
@@ -167,7 +187,7 @@ interface IEBOStorage {
       uint256 _value,
       address _proposer,
       uint256 _createdAt,
-      ProposalParameters memory _proposalParameters,
+      uint256 _proposalBond,
       DisputeParameters memory _disputeParameters,
       Status _status
     );
@@ -201,11 +221,11 @@ interface IEBOStorage {
   function pledgesAgainstDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _numPledges);
 
   /**
-   * @notice Returns the total amount of pledges made for a given dispute.
+   * @notice Returns the total amount of tokens pledged for a given dispute
    * @param _proposalId The id of the request to get the pledges for.
-   * @return _numPledges The number of pledges made for the dispute.
+   * @return _amount The total pledged tokens
    */
-  function pledges(uint256 _proposalId) external view returns (uint256 _numPledges);
+  function pledges(uint256 _proposalId) external view returns (uint256 _amount);
 
   /**
    * @notice Returns the data of the dispute

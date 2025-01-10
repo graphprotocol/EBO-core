@@ -26,4 +26,9 @@ interface IDisputeManager {
    * @notice Thrown when a dispute has already been resolved
    */
   error DisputeManager_AlreadyResolved();
+
+  /**
+   * @notice Thrown when there are insufficient funds to settle the dispute
+   */
+  error DisputeManager_InsufficientFunds();
 }

@@ -113,7 +113,7 @@ contract StorageHelper is EBOStorage {
    * @param _value The value
    * @param _proposer The proposer
    * @param _createdAt The created at
-   * @param _proposalParameters The proposal parameters
+   * @param _proposalBond The proposal bond
    * @param _disputeParameters The dispute parameters
    * @param _status The status
    */
@@ -124,7 +124,7 @@ contract StorageHelper is EBOStorage {
     uint256 _value,
     address _proposer,
     uint256 _createdAt,
-    ProposalParameters memory _proposalParameters,
+    uint256 _proposalBond,
     DisputeParameters memory _disputeParameters,
     Status _status
   ) external {
@@ -134,7 +134,7 @@ contract StorageHelper is EBOStorage {
       value: _value,
       proposer: _proposer,
       createdAt: _createdAt,
-      proposalParameters: _proposalParameters,
+      proposalBond: _proposalBond,
       disputeParameters: _disputeParameters,
       status: _status
     });
@@ -147,7 +147,7 @@ contract StorageHelper is EBOStorage {
    * @param _amountPerPledge The amount per pledge
    * @param _bondSize The bond size
    */
-  function setEscalationResults(uint256 _proposalId, uint256 _amountPerPledge, uint256 _bondSize) external {
+  function setEscalationResultsForTest(uint256 _proposalId, uint256 _amountPerPledge, uint256 _bondSize) external {
     escalationResults[_proposalId] =
       EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, proposalId: _proposalId});
   }
@@ -178,10 +178,10 @@ contract StorageHelper is EBOStorage {
    * @notice Sets the pledges
    *
    * @param _proposalId The proposal ID
-   * @param _pledges The pledges
+   * @param _amount The amount of the tokens pledged
    */
-  function setPledgesForTest(uint256 _proposalId, uint256 _pledges) external {
-    pledges[_proposalId] = _pledges;
+  function setPledgesForTest(uint256 _proposalId, uint256 _amount) external {
+    pledges[_proposalId] = _amount;
   }
 
   /**

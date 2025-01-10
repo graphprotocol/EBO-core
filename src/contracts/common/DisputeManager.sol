@@ -36,8 +36,16 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
     if (_disputeStatus == Status.NoResolution) {
       // The resolution module failed to reach a resolution
-      // Refund the disputer and all pledgers, the bond escalation escalation status stays Escalated
+      // Refund the disputer and all pledgers, the status continue in escalated
+
+      // TODO: CHECK IF IS THE BEHAVIOR WE WANT
+      proposals[_proposalId].status = Status.Escalated;
+
       if (_pledgesLength > 0) {
+        // TODO: CHECK IF IS NEEDED I THINK SO,
+        if (_pledgesLength * _bondSize > pledges[_proposalId]) revert DisputeManager_InsufficientFunds();
+
+        // TODO: CHECK IF WE NEED TO STORE THE PROPOSAL ID BEING THE KEY OF THE ESCALATION RESULTS
         escalationResults[_proposalId] =
           EscalationResult({amountPerPledge: _bondSize, bondSize: _bondSize, proposalId: _proposalId});
 
@@ -61,6 +69,10 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
         uint256 _winningPledgersLength = _won ? _pledgesForDispute : _pledgesAgainstDispute;
 
+        // TODO: CHECK IF IS NEEDED I THINK SO,
+        if (_winningPledgersLength * _amountPerPledge > pledges[_proposalId]) revert DisputeManager_InsufficientFunds();
+
+        // TODO: CHECK IF WE NEED TO STORE THE PROPOSAL ID BEING THE KEY OF THE ESCALATION RESULTS
         escalationResults[_proposalId] =
           EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, proposalId: _proposalId});
 
