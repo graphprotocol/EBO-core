@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
-import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
-
-import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
-
 import {BondManager} from 'contracts/common/BondManager.sol';
+import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
+import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
 
 /**
  * @title DisputeManager contract

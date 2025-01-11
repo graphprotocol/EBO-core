@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
-import {IEBOStorage, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
+import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
+import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
 /**
  * @title EBOStorage contract
  * @notice Provides the storage layout for the EBO system
  */
 abstract contract EBOStorage is IEBOStorage {
+  using EnumerableSet for EnumerableSet.AddressSet;
+
   /// @inheritdoc IEBOStorage
   IHorizonStaking public horizonStaking;
+
+  /// @inheritdoc IEBOStorage
+  IERC20 public immutable GRT;
 
   /// @inheritdoc IEBOStorage
   address public council;
@@ -25,7 +31,13 @@ abstract contract EBOStorage is IEBOStorage {
   uint64 public minThawingPeriod;
 
   /// @inheritdoc IEBOStorage
+  uint128 public maxUsersToCheck;
+
+  /// @inheritdoc IEBOStorage
   uint32 public constant MAX_VERIFIER_CUT = 1_000_000;
+
+  /// @inheritdoc IEBOStorage
+  uint32 public constant MAX_USERS_TO_SLASH = 1;
 
   /// @inheritdoc IEBOStorage
   mapping(bytes32 _moduleHash => address _module) public modules;
@@ -56,4 +68,15 @@ abstract contract EBOStorage is IEBOStorage {
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => BondEscalation _bondEscalation) public escalations;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => uint256 _balances) public disputeBalances;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => mapping(address _pledger => bool _claimed)) public pledgerClaimed;
+
+  /**
+   * @notice Storing the users that have pledged for a dispute
+   */
+  mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgers) internal _disputePledgers;
 }

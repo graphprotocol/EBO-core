@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {IERC20} from '@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 /**
@@ -115,6 +116,12 @@ interface IEBOStorage {
   function horizonStaking() external view returns (IHorizonStaking _horizonStaking);
 
   /**
+   * @notice Returns the address of the GRT token
+   * @return _GRT The address of the GRT token
+   */
+  function GRT() external view returns (IERC20 _GRT);
+
+  /**
    * @notice Returns the address of the council
    * @return _council The address of the council
    */
@@ -139,10 +146,22 @@ interface IEBOStorage {
   function minThawingPeriod() external view returns (uint64 _minThawingPeriod);
 
   /**
+   * @notice Returns the maximum users to check
+   * @return _maxUsersToCheck The maximum users to check
+   */
+  function maxUsersToCheck() external view returns (uint128 _maxUsersToCheck);
+
+  /**
    * @notice Returns the maximum verifier cut
    * @return _maxVerifierCut The maximum verifier cut
    */
   function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
+
+  /**
+   * @notice Returns the maximum users to slash
+   * @return _maxUsersToSlash The maximum users to slash
+   */
+  function MAX_USERS_TO_SLASH() external view returns (uint32 _maxUsersToSlash);
 
   /**
    * @notice Returns the address of the module with the given hash
@@ -245,4 +264,19 @@ interface IEBOStorage {
     external
     view
     returns (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute);
+
+  /**
+   * @notice Returns the balance of thhe proposal disputed
+   * @param _proposalId The ID of the proposal
+   * @return _balances The balance of the dispute
+   */
+  function disputeBalances(uint256 _proposalId) external view returns (uint256 _balances);
+
+  /**
+   * @notice Returns true if the pledger has claimed
+   * @param _proposalId The ID of the proposal
+   * @param _pledger The address of the pledger
+   * @return _claimed True if the pledger has claimed
+   */
+  function pledgerClaimed(uint256 _proposalId, address _pledger) external view returns (bool _claimed);
 }
