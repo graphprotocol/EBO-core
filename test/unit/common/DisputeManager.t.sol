@@ -43,7 +43,7 @@ contract DisputeManager_Unit_BaseTest is Helpers {
 }
 
 contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
-  IEBOStorage.Status internal _status;
+  IEBOStorage.ProposalStatus internal _status;
 
   /**
    * @notice Tests that _disputeResolved reverts if the dispute has already been resolved
@@ -82,7 +82,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
       0,
       0,
       IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.Status.NoResolution
+      IEBOStorage.ProposalStatus.NoResolution
     );
 
     disputeManager.setBondEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
@@ -116,7 +116,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
       0,
       0,
       IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.Status.DisputerWon
+      IEBOStorage.ProposalStatus.DisputerWon
     );
 
     disputeManager.setBondEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
@@ -151,7 +151,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
       0,
       0,
       IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.Status.NoResolution
+      IEBOStorage.ProposalStatus.NoResolution
     );
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(disputer, _bondSize);
@@ -165,13 +165,13 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
     disputeManager.disputeResolved(_proposalId);
 
     (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, uint256 _resultProposalId) =
+    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
       disputeManager.escalationResults(_proposalId);
 
-    assertEq(uint8(_status), uint8(IEBOStorage.Status.Escalated));
+    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
     assertEq(_resultAmountPerPledge, _bondSize);
     assertEq(_resultBondSize, _bondSize);
-    assertEq(_resultProposalId, _proposalId);
+    assertEq(_resultResolved, true);
   }
 
   /**
@@ -204,7 +204,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
       0,
       0,
       IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.Status.DisputerWon
+      IEBOStorage.ProposalStatus.DisputerWon
     );
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(disputer, _bondSize);
@@ -226,13 +226,13 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
     disputeManager.disputeResolved(_proposalId);
 
     (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, uint256 _resultProposalId) =
+    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
       disputeManager.escalationResults(_proposalId);
 
-    assertEq(uint8(_status), uint8(IEBOStorage.Status.DisputerWon));
+    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.DisputerWon));
     assertEq(_resultAmountPerPledge, _amountPerPledge);
     assertEq(_resultBondSize, _bondSize);
-    assertEq(_resultProposalId, _proposalId);
+    assertEq(_resultResolved, true);
   }
 
   /**
@@ -265,7 +265,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
       0,
       0,
       IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.Status.DisputerLost
+      IEBOStorage.ProposalStatus.DisputerLost
     );
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(proposer, _bondSize);
@@ -287,12 +287,12 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
     disputeManager.disputeResolved(_proposalId);
 
     (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, uint256 _resultProposalId) =
+    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
       disputeManager.escalationResults(_proposalId);
 
-    assertEq(uint8(_status), uint8(IEBOStorage.Status.DisputerLost));
+    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.DisputerLost));
     assertEq(_resultAmountPerPledge, _amountPerPledge);
     assertEq(_resultBondSize, _bondSize);
-    assertEq(_resultProposalId, _proposalId);
+    assertEq(_resultResolved, true);
   }
 }

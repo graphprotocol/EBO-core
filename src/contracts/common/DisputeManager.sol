@@ -18,7 +18,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * @param _proposalId The proposal ID
    */
   function _disputeResolved(uint256 _proposalId) internal {
-    if (escalationResults[_proposalId].proposalId != 0) {
+    if (escalationResults[_proposalId].resolved) {
       revert DisputeManager_AlreadyResolved();
     }
 
@@ -27,27 +27,25 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     DisputeParameters memory _disputeParameters = _proposal.disputeParameters;
     BondEscalation memory _escalation = escalations[_proposalId];
 
-    Status _disputeStatus = _proposal.status;
+    ProposalStatus _disputeStatus = _proposal.status;
     uint256 _bondSize = _disputeParameters.bondSize;
 
     uint256 _pledgesForDispute = _escalation.amountOfPledgesForDispute;
     uint256 _pledgesAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
     uint256 _pledgesLength = _pledgesForDispute + _pledgesAgainstDispute;
 
-    if (_disputeStatus == Status.NoResolution) {
+    if (_disputeStatus == ProposalStatus.NoResolution) {
       // The resolution module failed to reach a resolution
       // Refund the disputer and all pledgers, the status continue in escalated
 
-      // TODO: CHECK IF IS THE BEHAVIOR WE WANT
-      proposals[_proposalId].status = Status.Escalated;
+      proposals[_proposalId].status = ProposalStatus.Escalated;
 
       if (_pledgesLength > 0) {
         // TODO: CHECK IF IS NEEDED I THINK SO,
         if (_pledgesLength * _bondSize > pledges[_proposalId]) revert DisputeManager_InsufficientFunds();
 
-        // TODO: CHECK IF WE NEED TO STORE THE PROPOSAL ID BEING THE KEY OF THE ESCALATION RESULTS
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _bondSize, bondSize: _bondSize, proposalId: _proposalId});
+          EscalationResult({amountPerPledge: _bondSize, bondSize: _bondSize, resolved: true});
 
         emit BondEscalationSettled({
           _proposalId: _proposalId,
@@ -60,33 +58,32 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     } else {
       // One of the sides won
       // Pay the winner (proposer/disputer) and the pledgers, the bond escalation status changes to DisputerWon/DisputerLost
-      bool _won = _disputeStatus == Status.DisputerWon;
+      bool _disputerWon = _disputeStatus == ProposalStatus.DisputerWon;
 
       if (_pledgesLength > 0) {
-        uint256 _amountPerPledge = _won
+        uint256 _amountPerPledge = _disputerWon
           ? _bondSize + FixedPointMathLib.mulDivDown(_pledgesAgainstDispute, _bondSize, _pledgesForDispute)
           : _bondSize + FixedPointMathLib.mulDivDown(_pledgesForDispute, _bondSize, _pledgesAgainstDispute);
 
-        uint256 _winningPledgersLength = _won ? _pledgesForDispute : _pledgesAgainstDispute;
+        uint256 _winningPledgersLength = _disputerWon ? _pledgesForDispute : _pledgesAgainstDispute;
 
         // TODO: CHECK IF IS NEEDED I THINK SO,
         if (_winningPledgersLength * _amountPerPledge > pledges[_proposalId]) revert DisputeManager_InsufficientFunds();
 
-        // TODO: CHECK IF WE NEED TO STORE THE PROPOSAL ID BEING THE KEY OF THE ESCALATION RESULTS
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, proposalId: _proposalId});
+          EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, resolved: true});
 
         emit BondEscalationSettled(_proposalId, _amountPerPledge, _winningPledgersLength);
       }
 
       _pay({
         _proposalId: _proposalId,
-        _payer: _won ? _proposal.proposer : _dispute.disputer,
-        _receiver: _won ? _dispute.disputer : _proposal.proposer,
+        _payer: _disputerWon ? _proposal.proposer : _dispute.disputer,
+        _receiver: _disputerWon ? _dispute.disputer : _proposal.proposer,
         _amount: _bondSize
       });
 
-      if (_won) {
+      if (_disputerWon) {
         _release(_dispute.disputer, _proposalId, _bondSize);
       }
     }
