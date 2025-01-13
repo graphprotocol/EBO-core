@@ -196,18 +196,18 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the bond escalation
+   * @notice Sets the  escalation
    *
    * @param _proposalId The proposal ID
    * @param _amountOfPledgesForDispute The amount of pledges for dispute
    * @param _amountOfPledgesAgainstDispute The amount of pledges against dispute
    */
-  function setBondEscalationForTest(
+  function setEscalationForTest(
     uint256 _proposalId,
     uint256 _amountOfPledgesForDispute,
     uint256 _amountOfPledgesAgainstDispute
   ) external {
-    escalations[_proposalId] = BondEscalation({
+    escalations[_proposalId] = Escalation({
       amountOfPledgesForDispute: _amountOfPledgesForDispute,
       amountOfPledgesAgainstDispute: _amountOfPledgesAgainstDispute
     });

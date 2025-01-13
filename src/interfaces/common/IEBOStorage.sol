@@ -71,26 +71,26 @@ interface IEBOStorage {
 
   /**
    * @notice Contains the parameters of a dispute
-   * @param bondSize The size of the bond required for bond escalation
-   * @param bondEscalationWindow The window of time in which the bond escalation can be done
+   * @param bondSize The size of the bond
+   * @param escalationWindow The window of time in which the  escalation can be done
    * @param tyingBuffer The buffer for the tying condition
    * @param maxNumberOfEscalations The maximum number of escalations
-   * @param bondEscalationDeadline The deadline for the bond escalation
+   * @param escalationDeadline The deadline for the  escalation
    * @param disputeWindow The window of time in which the dispute can be done
    */
   struct DisputeParameters {
     uint256 bondSize;
-    uint256 bondEscalationWindow;
+    uint256 escalationWindow;
     uint256 tyingBuffer;
     uint256 maxNumberOfEscalations;
-    uint256 bondEscalationDeadline;
+    uint256 escalationDeadline;
     uint256 disputeWindow;
   }
 
   /**
    * @notice Contains the data of the result of an escalation. Is used by users to claim their pledges
    * @param amountPerPledge  The amount of token paid to each of the winning pledgers
-   * @param bondSize             The size of the bond required for bond escalation
+   * @param bondSize             The size of the bond
    * @param resolved              Whether the dispute has been resolved
    */
   struct EscalationResult {
@@ -100,11 +100,11 @@ interface IEBOStorage {
   }
 
   /**
-   * @notice Contains the data of the bond escalation
+   * @notice Contains the data of the escalation
    * @param amountOfPledgesForDispute The amount of pledges made in favor of the dispute
    * @param amountOfPledgesAgainstDispute The amount of pledges made against the dispute
    */
-  struct BondEscalation {
+  struct Escalation {
     uint256 amountOfPledgesForDispute;
     uint256 amountOfPledgesAgainstDispute;
   }
