@@ -35,4 +35,25 @@ abstract contract EBOStorage is IEBOStorage {
 
   /// @inheritdoc IEBOStorage
   mapping(address _bonder => uint256 _totalBonded) public totalBonded;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => Proposal _proposal) public proposals;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => EscalationResult _escalationResults) public escalationResults;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => mapping(address _pledger => uint256 pledges)) public pledgesForDispute;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => mapping(address _pledger => uint256 pledges)) public pledgesAgainstDispute;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => uint256 _amount) public pledges;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => Dispute _dispute) public disputes;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _proposalId => Escalation _escalation) public escalations;
 }

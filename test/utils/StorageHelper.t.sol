@@ -103,4 +103,113 @@ contract StorageHelper is EBOStorage {
   function setTotalBondedForTest(address _bonder, uint256 _totalBonded) external {
     totalBonded[_bonder] = _totalBonded;
   }
+
+  /**
+   * @notice Sets the proposal
+   *
+   * @param _proposalId The proposal ID
+   * @param _epoch The epoch
+   * @param _chainId The chain ID
+   * @param _value The value
+   * @param _proposer The proposer
+   * @param _createdAt The created at
+   * @param _proposalBond The proposal bond
+   * @param _disputeParameters The dispute parameters
+   * @param _status The status
+   */
+  function setProposalForTest(
+    uint256 _proposalId,
+    uint256 _epoch,
+    string memory _chainId,
+    uint256 _value,
+    address _proposer,
+    uint256 _createdAt,
+    uint256 _proposalBond,
+    DisputeParameters memory _disputeParameters,
+    ProposalStatus _status
+  ) external {
+    proposals[_proposalId] = Proposal({
+      epoch: _epoch,
+      chainId: _chainId,
+      value: _value,
+      proposer: _proposer,
+      createdAt: _createdAt,
+      proposalBond: _proposalBond,
+      disputeParameters: _disputeParameters,
+      status: _status
+    });
+  }
+
+  /**
+   * @notice Sets the escalation results
+   *
+   * @param _proposalId The proposal ID
+   * @param _amountPerPledge The amount per pledge
+   * @param _bondSize The bond size
+   */
+  function setEscalationResultsForTest(uint256 _proposalId, uint256 _amountPerPledge, uint256 _bondSize) external {
+    escalationResults[_proposalId] =
+      EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, resolved: true});
+  }
+
+  /**
+   * @notice Sets the pledges for dispute
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   * @param _pledges The pledges
+   */
+  function setPledgesForDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
+    pledgesForDispute[_proposalId][_pledger] = _pledges;
+  }
+
+  /**
+   * @notice Sets the pledges against dispute
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   * @param _pledges The pledges
+   */
+  function setPledgesAgainstDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
+    pledgesAgainstDispute[_proposalId][_pledger] = _pledges;
+  }
+
+  /**
+   * @notice Sets the pledges
+   *
+   * @param _proposalId The proposal ID
+   * @param _amount The amount of the tokens pledged
+   */
+  function setPledgesForTest(uint256 _proposalId, uint256 _amount) external {
+    pledges[_proposalId] = _amount;
+  }
+
+  /**
+   * @notice Sets the dispute
+   *
+   * @param _proposalId The proposal ID
+   * @param _disputer The disputer
+   * @param _createdAt The created at
+   */
+  function setDisputeForTest(uint256 _proposalId, address _disputer, uint256 _createdAt) external {
+    disputes[_proposalId] = Dispute({disputer: _disputer, createdAt: _createdAt});
+  }
+
+  /**
+   * @notice Sets the  escalation
+   *
+   * @param _proposalId The proposal ID
+   * @param _amountOfPledgesForDispute The amount of pledges for dispute
+   * @param _amountOfPledgesAgainstDispute The amount of pledges against dispute
+   */
+  function setEscalationForTest(
+    uint256 _proposalId,
+    uint256 _amountOfPledgesForDispute,
+    uint256 _amountOfPledgesAgainstDispute
+  ) external {
+    escalations[_proposalId] = Escalation({
+      amountOfPledgesForDispute: _amountOfPledgesForDispute,
+      amountOfPledgesAgainstDispute: _amountOfPledgesAgainstDispute
+    });
+  }
 }
