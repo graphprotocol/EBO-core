@@ -8,16 +8,10 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 import {Helpers} from 'test/utils/Helpers.t.sol';
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
-contract DisputeManagerForTest is DisputeManager, StorageHelper {
-  function disputeResolved(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external {
-    _disputeResolved(_proposalId, _status);
-  }
-}
-
 /**
  * @title DisputeManager Unit tests
  */
-contract DisputeManager_Unit_BaseTest is Helpers {
+contract DisputeManagerTestResolveDispute is Helpers {
   /// Contracts
   DisputeManagerForTest public disputeManager;
 
@@ -31,6 +25,9 @@ contract DisputeManager_Unit_BaseTest is Helpers {
   event DisputeSettled(uint256 indexed _proposalId, uint256 _amountPerPledge, uint256 _winningPledgersLength);
   event ProposalStatusUpdated(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
 
+  /// Variables
+  IEBOStorage.ProposalStatus internal _status;
+
   function setUp() public override {
     pledgerFor = makeAddr('pledgerFor');
     pledgerAgainst = makeAddr('pledgerAgainst');
@@ -41,16 +38,12 @@ contract DisputeManager_Unit_BaseTest is Helpers {
 
     disputeManager.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
   }
-}
-
-contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
-  IEBOStorage.ProposalStatus internal _status;
 
   /**
    * @notice Tests that _disputeResolved reverts if the dispute has already been resolved
    * @param _proposalId The proposal ID
    */
-  function test_revertIfAlreadyResolved(uint256 _proposalId) public {
+  function test_RevertWhen_ProposalIdIsAlreadyResolved(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     disputeManager.setEscalationResultsForTest(_proposalId, 0, 0);
 
@@ -63,7 +56,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @param _proposalId The proposal ID
    * @param _escalationDeadline The escalation deadline
    */
-  function test_revertIfEscalationIsNotOver(uint256 _proposalId, uint256 _escalationDeadline) public {
+  function test_RevertWhen_EscalationIsNotOver(uint256 _proposalId, uint256 _escalationDeadline) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint256).max);
 
@@ -88,7 +81,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @notice Tests that _disputeResolved reverts if the proposal status is not Active
    * @param _proposalId The proposal ID
    */
-  function test_revertIfProposalStatusIsNotActive(uint256 _proposalId) public {
+  function test_RevertWhen_ProposalStatusIsNotActive(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
     disputeManager.setProposalForTest(
@@ -114,11 +107,11 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @param _pledgesForDispute The amount of pledges for the dispute
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
    */
-  function test_revertIfShouldBeEscalated(
+  function test_RevertWhen_DisputeShouldBeEscalated(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute
-  ) public {
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 100);
     _pledgesAgainstDispute = _pledgesForDispute;
@@ -149,12 +142,12 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
    * @param _bondSize The bond size
    */
-  function test_payWinnerAndPledgersIfDisputerWon(
+  function test_WhenDisputerWonPayDisputerAndPledgersFor(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize
-  ) public {
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _bondSize = bound(_bondSize, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 3, 4);
@@ -196,14 +189,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
 
-    (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
-      disputeManager.escalationResults(_proposalId);
-
-    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.DisputerWon));
-    assertEq(_resultAmountPerPledge, _amountPerPledge);
-    assertEq(_resultBondSize, _bondSize);
-    assertEq(_resultResolved, true);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _amountPerPledge, _bondSize);
   }
 
   /**
@@ -214,12 +200,12 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
    * @param _bondSize The bond size
    */
-  function test_payWinnerAndPledgersIfDisputerLost(
+  function test_WhenDisputerLostPayProposerAndPledgersAgainst(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize
-  ) public {
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _bondSize = bound(_bondSize, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
@@ -261,14 +247,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
 
-    (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
-      disputeManager.escalationResults(_proposalId);
-
-    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.DisputerLost));
-    assertEq(_resultAmountPerPledge, _amountPerPledge);
-    assertEq(_resultBondSize, _bondSize);
-    assertEq(_resultResolved, true);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost, _amountPerPledge, _bondSize);
   }
 
   /**
@@ -276,12 +255,12 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @param _proposalId The proposal ID
    * @param _bondSize The bond size
    */
-  function test_refundDisputerAndPledgersIfNoResolutionArbitrator(
+  function test_WhenArbitratorNoResolutionRefundDisputerProposerAndPledgers(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize
-  ) public {
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _bondSize = bound(_bondSize, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
@@ -316,14 +295,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
-    (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
-      disputeManager.escalationResults(_proposalId);
-
-    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.NoResolution));
-    assertEq(_resultAmountPerPledge, _bondSize);
-    assertEq(_resultBondSize, _bondSize);
-    assertEq(_resultResolved, true);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.NoResolution, _bondSize, _bondSize);
   }
 
   /**
@@ -334,12 +306,12 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
    * @param _bondSize The bond size
    */
-  function test_payWinnerAndPledgersIfDisputerWonArbitrator(
+  function test_WhenArbitratorDisputerWonPayDisputerAndPledgersFor(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize
-  ) public {
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _bondSize = bound(_bondSize, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 3, 4);
@@ -381,14 +353,7 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
-    (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
-      disputeManager.escalationResults(_proposalId);
-
-    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.DisputerWon));
-    assertEq(_resultAmountPerPledge, _amountPerPledge);
-    assertEq(_resultBondSize, _bondSize);
-    assertEq(_resultResolved, true);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _amountPerPledge, _bondSize);
   }
 
   /**
@@ -399,12 +364,12 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
    * @param _bondSize The bond size
    */
-  function test_payWinnerAndPledgersIfDisputerLostArbitrator(
+  function test_WhenArbitratorDisputerLostPayProposerAndPledgersAgainst(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
     uint256 _bondSize
-  ) public {
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _bondSize = bound(_bondSize, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
@@ -446,13 +411,48 @@ contract DisputeManager_Unit_DisputeResolved is DisputeManager_Unit_BaseTest {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost, _amountPerPledge, _bondSize);
+  }
+
+  /**
+   * @notice Helper function to check the asserts
+   * @param _proposalId The proposal ID
+   * @param _expectedStatus The expected status
+   * @param _expectedAmountPerPledge The expected amount per pledge
+   * @param _expectedBondSize The expected bond size
+   */
+  function _checkAsserts(
+    uint256 _proposalId,
+    IEBOStorage.ProposalStatus _expectedStatus,
+    uint256 _expectedAmountPerPledge,
+    uint256 _expectedBondSize
+  ) internal {
     (,,,,,,, _status) = disputeManager.proposals(_proposalId);
     (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
       disputeManager.escalationResults(_proposalId);
 
-    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.DisputerLost));
-    assertEq(_resultAmountPerPledge, _amountPerPledge);
-    assertEq(_resultBondSize, _bondSize);
+    assertEq(uint8(_status), uint8(_expectedStatus));
+    assertEq(_resultAmountPerPledge, _expectedAmountPerPledge);
+    assertEq(_resultBondSize, _expectedBondSize);
     assertEq(_resultResolved, true);
+
+    uint256 _amount;
+    uint256 _totalBonded;
+
+    _totalBonded = disputeManager.totalBonded(disputer);
+    _amount = disputeManager.bondedForProposal(disputer, _proposalId);
+    assertEq(_totalBonded, 0);
+    assertEq(_amount, 0);
+
+    _totalBonded = disputeManager.totalBonded(proposer);
+    _amount = disputeManager.bondedForProposal(proposer, _proposalId);
+    assertEq(_totalBonded, 0);
+    assertEq(_amount, 0);
+  }
+}
+
+contract DisputeManagerForTest is DisputeManager, StorageHelper {
+  function disputeResolved(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external {
+    _disputeResolved(_proposalId, _status);
   }
 }

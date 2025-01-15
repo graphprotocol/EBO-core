@@ -7,32 +7,10 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 import {Helpers} from 'test/utils/Helpers.t.sol';
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
-contract BondManagerForTest is BondManager, StorageHelper {
-  function bond(address _bonder, uint256 _proposalId, uint256 _amount) external {
-    _bond(_bonder, _proposalId, _amount);
-  }
-
-  function unbond(address _bonder, uint256 _amount) external {
-    _unbond(_bonder, _amount);
-  }
-
-  function horizonBond(address _bonder, uint256 _amount) external {
-    _horizonBond(_bonder, _amount);
-  }
-
-  function release(address _bonder, uint256 _proposalId, uint256 _amount) external {
-    _release(_bonder, _proposalId, _amount);
-  }
-
-  function pay(uint256 _proposalId, address _payer, address _receiver, uint256 _amount) external {
-    _pay(_proposalId, _payer, _receiver, _amount);
-  }
-}
-
 /**
  * @title BondManager Unit tests
  */
-contract BondManager_Unit_BaseTest is Helpers {
+contract BondManagerTest is Helpers {
   /// Contracts
   BondManagerForTest public bondManager;
 
@@ -44,6 +22,9 @@ contract BondManager_Unit_BaseTest is Helpers {
   event Released(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
   event Paid(uint256 indexed _proposalId, address indexed _receiver, address indexed _payer, uint256 _amount);
 
+  /// Variables
+  IHorizonStaking.Provision internal _provisionData;
+
   function setUp() public override {
     bondManager = new BondManagerForTest();
 
@@ -52,32 +33,35 @@ contract BondManager_Unit_BaseTest is Helpers {
     // Set up the contract storage
     bondManager.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
   }
-}
 
-contract BondManager_Unit_Bond is BondManager_Unit_BaseTest {
   /**
    * @notice Tests that _bond emits a Bonded event
    * @dev The logic inside _bondHorizon is mocked because is going to be tested in another test
    * @param _proposalId The ID of the proposal
    * @param _tokens The amount of tokens in the provision
+   * @param _bondedForProposal The amount of tokens bonded for the proposal
    * @param _amountToBond The amount of tokens to bond
    * @param _minThawingPeriod The minimum thawing period
    */
-  function test_emitsBondedEvent(
+  function test_BondWhenCalled(
     uint256 _proposalId,
     uint256 _tokens,
+    uint256 _bondedForProposal,
     uint256 _amountToBond,
     uint64 _minThawingPeriod
-  ) public {
-    _tokens = bound(_tokens, 1, type(uint256).max - 1);
+  ) external {
+    _tokens = bound(_tokens, 1, type(uint128).max - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens);
+    _proposalId = bound(_proposalId, 1, type(uint256).max);
+    _bondedForProposal = bound(_bondedForProposal, 1, _tokens);
 
     bondManager.setMinThawingPeriodForTest(_minThawingPeriod);
+    bondManager.setBondedForProposalForTest(bonder, _proposalId, _bondedForProposal);
 
     IHorizonStaking.Provision memory _provision =
       IHorizonStaking.Provision(_tokens, 0, 0, bondManager.MAX_VERIFIER_CUT(), _minThawingPeriod, 0, 0, 0);
 
-    vm.mockCall(
+    _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provision)
@@ -88,17 +72,18 @@ contract BondManager_Unit_Bond is BondManager_Unit_BaseTest {
     bondManager.bond(bonder, _proposalId, _amountToBond);
 
     assertEq(bondManager.totalBonded(bonder), _amountToBond);
-    assertEq(bondManager.bondedForProposal(bonder, _proposalId), _amountToBond);
+    assertEq(bondManager.bondedForProposal(bonder, _proposalId), _amountToBond + _bondedForProposal);
   }
-}
 
-contract BondManager_Unit_Unbond is BondManager_Unit_BaseTest {
   /**
    * @notice Tests that _unbond reverts if the amount is greater than the total bonded tokens
    * @param _totalBonded The amount of tokens bonded
    * @param _amountToUnbound The amount of tokens to unbond
    */
-  function test_revertIfAmountGreaterThanTotalBondedTokens(uint256 _totalBonded, uint256 _amountToUnbound) public {
+  function test_UnbondRevertWhen_AmountIsGreaterThanTotalBonded(
+    uint256 _totalBonded,
+    uint256 _amountToUnbound
+  ) external {
     _totalBonded = bound(_totalBonded, 1, type(uint256).max - 1);
     _amountToUnbound = bound(_amountToUnbound, _totalBonded + 1, type(uint256).max);
 
@@ -113,7 +98,7 @@ contract BondManager_Unit_Unbond is BondManager_Unit_BaseTest {
    * @param _totalBonded The amount of tokens bonded
    * @param _amountToUnbound The amount of tokens to unbond
    */
-  function test_decreasesTotalBondedTokens(uint256 _totalBonded, uint256 _amountToUnbound) public {
+  function test_UnbondWhenCalled(uint256 _totalBonded, uint256 _amountToUnbound) external {
     _totalBonded = bound(_totalBonded, 1, type(uint256).max);
     _amountToUnbound = bound(_amountToUnbound, 1, _totalBonded);
 
@@ -123,19 +108,15 @@ contract BondManager_Unit_Unbond is BondManager_Unit_BaseTest {
 
     assertEq(bondManager.totalBonded(bonder), _totalBonded - _amountToUnbound);
   }
-}
-
-contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
-  IHorizonStaking.Provision internal _provisionData;
 
   /**
    * @notice Tests that _horizonBond reverts if the maxVerifierCut is invalid
    * @param _maxVerifierCut The max verifier cut
    */
-  function test_revertIfInvalidMaxVerifierCut(uint32 _maxVerifierCut) public {
+  function test_HorizonBondRevertWhen_MaxVerifierCutIsInvalid(uint32 _maxVerifierCut) external {
     _maxVerifierCut = uint32(bound(_maxVerifierCut, 1, bondManager.MAX_VERIFIER_CUT()));
 
-    vm.mockCall(
+    _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provisionData)
@@ -150,13 +131,13 @@ contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
    * @param _thawingPeriod The thawing period
    * @param _minThawingPeriod The minimum thawing period
    */
-  function test_revertIfInvalidThawingPeriod(uint64 _thawingPeriod, uint64 _minThawingPeriod) public {
+  function test_HorizonBondRevertWhen_ThawingPeriodIsInvalid(uint64 _thawingPeriod, uint64 _minThawingPeriod) external {
     _minThawingPeriod = uint64(bound(_minThawingPeriod, 1, type(uint64).max));
     _thawingPeriod = uint64(bound(_thawingPeriod, 0, _minThawingPeriod - 1));
 
     _provisionData = IHorizonStaking.Provision(0, 0, 0, bondManager.MAX_VERIFIER_CUT(), _thawingPeriod, 0, 0, 0);
 
-    vm.mockCall(
+    _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provisionData)
@@ -174,18 +155,18 @@ contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
    * @param _tokensThawing The amount of tokens thawing in the provision
    * @param _amountToBond The amount of tokens to bond
    */
-  function test_revertIfAmountGreaterThanAvailableTokens(
+  function test_HorizonBondRevertWhen_AmountIsGreaterThanAvaliable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond
-  ) public {
+  ) external {
     _tokens = bound(_tokens, 1, type(uint256).max - 1);
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, _tokens - _tokensThawing + 1, type(uint256).max);
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
-    vm.mockCall(
+    _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provisionData)
@@ -195,12 +176,19 @@ contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
     bondManager.horizonBond(bonder, _amountToBond);
   }
 
-  function test_revertIfTotalBondedGreaterThanAvailableTokens(
+  /**
+   * @notice Tests that _horizonBond reverts if the total bonded tokens is greater than the available tokens
+   * @param _tokens The amount of tokens in the provision
+   * @param _tokensThawing The amount of tokens thawing in the provision
+   * @param _amountToBond The amount of tokens to bond
+   * @param _totalBonded The amount of tokens bonded
+   */
+  function test_HorizonBondRevertWhen_TotalBondGreaterThanAvaliable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond,
     uint256 _totalBonded
-  ) public {
+  ) external {
     _tokens = bound(_tokens, 1, type(uint128).max - 1);
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
@@ -208,7 +196,7 @@ contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
-    vm.mockCall(
+    _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provisionData)
@@ -226,14 +214,14 @@ contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
    * @param _tokensThawing The amount of tokens thawing in the provision
    * @param _amountToBond The amount of tokens to bond
    */
-  function test_increasesTotalBondedTokens(uint256 _tokens, uint256 _tokensThawing, uint256 _amountToBond) public {
+  function test_HorizonBondWhenCalled(uint256 _tokens, uint256 _tokensThawing, uint256 _amountToBond) external {
     _tokens = bound(_tokens, 1, type(uint256).max - 1);
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
-    vm.mockCall(
+    _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provisionData)
@@ -243,20 +231,18 @@ contract BondManager_Unit_HorizonBond is BondManager_Unit_BaseTest {
 
     assertEq(bondManager.totalBonded(bonder), _amountToBond);
   }
-}
 
-contract BondManager_Unit_Release is BondManager_Unit_BaseTest {
   /**
    * @notice Tests that _release reverts if the amount is greater than the bonded tokens for the proposal
    * @param _bondedForProposal The amount of tokens bonded for the proposal
    * @param _amountToRelease The amount of tokens to release
    * @param _proposalId The ID of the proposal
    */
-  function test_revertIfAmountGreaterThanBondedForProposal(
+  function test_ReleaseRevertWhen_AmountIsGreaterThanBondedForProposal(
     uint256 _bondedForProposal,
     uint256 _amountToRelease,
     uint256 _proposalId
-  ) public {
+  ) external {
     _bondedForProposal = bound(_bondedForProposal, 1, type(uint256).max - 1);
     _amountToRelease = bound(_amountToRelease, _bondedForProposal + 1, type(uint256).max);
 
@@ -274,12 +260,12 @@ contract BondManager_Unit_Release is BondManager_Unit_BaseTest {
    * @param _amountToRelease The amount of tokens to release
    * @param _proposalId The ID of the proposal
    */
-  function test_emitsReleasedEvent(
+  function test_ReleaseWhenCalled(
     uint256 _totalBonded,
     uint256 _bondedForProposal,
     uint256 _amountToRelease,
     uint256 _proposalId
-  ) public {
+  ) external {
     _totalBonded = bound(_totalBonded, 1, type(uint256).max);
     _bondedForProposal = _totalBonded;
     _amountToRelease = bound(_amountToRelease, 1, _totalBonded);
@@ -295,14 +281,18 @@ contract BondManager_Unit_Release is BondManager_Unit_BaseTest {
     assertEq(bondManager.totalBonded(bonder), _totalBonded - _amountToRelease);
     assertEq(bondManager.bondedForProposal(bonder, _proposalId), _bondedForProposal - _amountToRelease);
   }
-}
 
-contract BondManager_Unit_Pay is BondManager_Unit_BaseTest {
-  function test_revertIfAmountGreaterThanBondedForProposal(
+  /**
+   * @notice Tests that _pay reverts if the amount is greater than the bonded tokens for the proposal
+   * @param _bondedForProposal The amount of tokens bonded for the proposal
+   * @param _amount The amount of tokens to pay
+   * @param _proposalId The ID of the proposal
+   */
+  function test_PayRevertWhen_AmountIsGreaterThanBondedForProposal(
     uint256 _bondedForProposal,
     uint256 _amount,
     uint256 _proposalId
-  ) public {
+  ) external {
     _bondedForProposal = bound(_bondedForProposal, 1, type(uint256).max - 1);
     _amount = bound(_amount, _bondedForProposal + 1, type(uint256).max);
     _proposalId = bound(_proposalId, 1, type(uint256).max);
@@ -323,14 +313,14 @@ contract BondManager_Unit_Pay is BondManager_Unit_BaseTest {
    * @param _receiver The address of the receiver
    * @param _amount The amount of tokens to pay
    */
-  function test_emitsPaidEvent(
+  function test_PayWhenCalled(
     uint256 _totalBonded,
     uint256 _bondedForProposal,
     uint256 _proposalId,
     address _payer,
     address _receiver,
     uint256 _amount
-  ) public {
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _totalBonded = bound(_bondedForProposal, 1, type(uint256).max);
     _bondedForProposal = _totalBonded;
@@ -339,7 +329,7 @@ contract BondManager_Unit_Pay is BondManager_Unit_BaseTest {
     bondManager.setTotalBondedForTest(_payer, _totalBonded);
     bondManager.setBondedForProposalForTest(_payer, _proposalId, _bondedForProposal);
 
-    vm.mockCall(
+    _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.slash.selector, _payer, _amount, _amount, _receiver),
       abi.encode(true)
@@ -351,5 +341,27 @@ contract BondManager_Unit_Pay is BondManager_Unit_BaseTest {
 
     assertEq(bondManager.totalBonded(_payer), _totalBonded - _amount);
     assertEq(bondManager.bondedForProposal(_payer, _proposalId), _bondedForProposal - _amount);
+  }
+}
+
+contract BondManagerForTest is BondManager, StorageHelper {
+  function bond(address _bonder, uint256 _proposalId, uint256 _amount) external {
+    _bond(_bonder, _proposalId, _amount);
+  }
+
+  function unbond(address _bonder, uint256 _amount) external {
+    _unbond(_bonder, _amount);
+  }
+
+  function horizonBond(address _bonder, uint256 _amount) external {
+    _horizonBond(_bonder, _amount);
+  }
+
+  function release(address _bonder, uint256 _proposalId, uint256 _amount) external {
+    _release(_bonder, _proposalId, _amount);
+  }
+
+  function pay(uint256 _proposalId, address _payer, address _receiver, uint256 _amount) external {
+    _pay(_proposalId, _payer, _receiver, _amount);
   }
 }
