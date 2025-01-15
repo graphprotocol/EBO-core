@@ -15,37 +15,40 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
   using SafeERC20 for IERC20;
   using EnumerableSet for EnumerableSet.AddressSet;
 
+  /// @inheritdoc IEBODisputeEscalation
   function slash(uint256 _proposalId, uint256 _usersToSlash, uint256 _maxUsersToSlash) external {
     EscalationResult memory _result = escalationResults[_proposalId];
 
-    if (_result.proposalId == 0) revert EBODisputeEscalation_NoEscalationResult();
+    if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
 
     Proposal memory _proposal = proposals[_proposalId];
 
-    _slash(_proposalId, _usersToSlash, _maxUsersToSlash, _result, _proposal.status);
+    _slash(_proposalId, _usersToSlash, _maxUsersToSlash, _result.bondSize, _proposal.status);
   }
 
+  /// @inheritdoc IEBODisputeEscalation
   function claimEscalationReward(uint256 _proposalId, address _pledger) external {
     EscalationResult memory _result = escalationResults[_proposalId];
-    if (_result.proposalId == 0) revert EBODisputeEscalation_NoEscalationResult();
+    if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
+
     Proposal memory _proposal = proposals[_proposalId];
     if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_AlreadyClaimed();
 
-    Status _status = _proposal.status;
+    ProposalStatus _status = _proposal.status;
     uint256 _amountPerPledge = _result.amountPerPledge;
     uint256 _numberOfPledges;
     uint256 _pledgeAmount;
     uint256 _claimAmount;
     uint256 _rewardAmount;
 
-    if (_status == Status.NoResolution) {
+    if (_status == ProposalStatus.NoResolution) {
       _numberOfPledges = pledgesForDispute[_proposalId][_pledger] + pledgesAgainstDispute[_proposalId][_pledger];
 
       // If no resolution, pledge amount and claim amount are the same
       _pledgeAmount = _result.bondSize * _numberOfPledges;
       _claimAmount = _amountPerPledge * _numberOfPledges;
     } else {
-      _numberOfPledges = _status == Status.DisputerWon
+      _numberOfPledges = _status == ProposalStatus.DisputerWon
         ? pledgesForDispute[_proposalId][_pledger]
         : pledgesAgainstDispute[_proposalId][_pledger];
 
@@ -58,7 +61,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       // Check the balance in the contract
       // If not enough balance, slash some users to get enough balance
       while (disputeBalances[_proposalId] < _rewardAmount) {
-        _slash(_proposalId, MAX_USERS_TO_SLASH, maxUsersToCheck, _result, _status);
+        _slash(_proposalId, MAX_USERS_TO_SLASH, maxUsersToCheck, _result.bondSize, _status);
       }
 
       unchecked {
@@ -87,52 +90,24 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     });
   }
 
-  ////////////////////////////////////////////////////////////////////
-  //                Bond Escalation Exclusive Functions
-  ////////////////////////////////////////////////////////////////////
-
+  /// @inheritdoc IEBODisputeEscalation
   function pledgeForDispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
     uint256 _amount = _pledge(_serviceProvider, _proposalId, true);
     emit PledgedForDispute(_proposalId, _serviceProvider, _amount);
   }
 
+  /// @inheritdoc IEBODisputeEscalation
   function pledgeAgainstDispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
     uint256 _amount = _pledge(_serviceProvider, _proposalId, false);
     emit PledgedAgainstDispute(_proposalId, _serviceProvider, _amount);
   }
 
-  function settleBondEscalation(uint256 _proposalId) external {
-    Proposal storage _proposal = proposals[_proposalId];
-    Dispute memory _dispute = disputes[_proposalId];
-    DisputeParameters memory _disputeParameters = _proposal.disputeParameters;
-    BondEscalation storage _escalation = escalations[_proposalId];
-
-    uint256 _disputeCreatedAt = _dispute.createdAt;
-    if (
-      block.timestamp < _disputeCreatedAt + _disputeParameters.bondEscalationDeadline + _disputeParameters.tyingBuffer
-    ) {
-      revert EBODisputeManager_BondEscalationNotOver();
-    }
-
-    if (_proposal.status != Status.Active) {
-      revert EBODisputeManager_BondEscalationCantBeSettled();
-    }
-
-    uint256 _pledgesForDispute = _escalation.amountOfPledgesForDispute;
-    uint256 _pledgesAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
-
-    if (_pledgesForDispute == _pledgesAgainstDispute) {
-      revert EBODisputeManager_ShouldBeEscalated();
-    }
-
-    bool _disputersWon = _pledgesForDispute > _pledgesAgainstDispute;
-    _proposal.status = _disputersWon ? Status.DisputerWon : Status.DisputerLost;
-
-    _disputeResolved(_proposalId);
-
-    emit BondEscalationStatusUpdated(_proposalId, _proposal.status);
+  /// @inheritdoc IEBODisputeEscalation
+  function settleEscalation(uint256 _proposalId) external {
+    _disputeResolved(_proposalId, ProposalStatus.None);
   }
 
+  /// @inheritdoc IEBODisputeEscalation
   function getEscalationResult(uint256 _proposalId) external view returns (EscalationResult memory _escalationResult) {
     _escalationResult = escalationResults[_proposalId];
   }
@@ -145,7 +120,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
    * @return _amount The amount pledged.
    */
   function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) internal returns (uint256 _amount) {
-    BondEscalation memory _escalation = escalations[_proposalId];
+    Escalation memory _escalation = escalations[_proposalId];
 
     Proposal memory _proposal = proposals[_proposalId];
     Dispute memory _dispute = disputes[_proposalId];
@@ -153,9 +128,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     _amount = _proposal.disputeParameters.bondSize;
 
     uint256 _disputeCreatedAt = _dispute.createdAt;
-    if (
-      block.timestamp >= _disputeCreatedAt + _disputeParameters.bondEscalationDeadline + _disputeParameters.tyingBuffer
-    ) {
+    if (block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline + _disputeParameters.tyingBuffer) {
       revert EBODisputeManager_BondEscalationOver();
     }
 
@@ -188,7 +161,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     }
 
     if (
-      block.timestamp >= _disputeCreatedAt + _disputeParameters.bondEscalationDeadline
+      block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline
         && _numPledgersForDispute == _numPledgersAgainstDispute
     ) {
       revert EBODisputeManager_CannotBreakTieDuringTyingBuffer();
@@ -196,25 +169,26 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
   }
 
   /**
-   * @notice Slash the users that have pledged for a dispute.
-   * @param _proposalId The dispute id.
-   * @param _usersToSlash The number of users to slash.
-   * @param _maxUsersToCheck The maximum number of users to check.
-   * @param _result The escalation result.
-   * @param _status The dispute status.
+   * @notice Slash the users that have pledged for a dispute
+   * @param _proposalId The dispute id
+   * @param _usersToSlash The number of users to slash
+   * @param _maxUsersToCheck The maximum number of users to check
+   * @param _bondSize The bond size
+   * @param _status The dispute status
    */
   function _slash(
     uint256 _proposalId,
     uint256 _usersToSlash,
     uint256 _maxUsersToCheck,
-    EscalationResult memory _result,
-    Status _status
+    uint256 _bondSize,
+    ProposalStatus _status
   ) internal returns (uint256 _slashedAmount) {
     EnumerableSet.AddressSet storage _users = _disputePledgers[_proposalId];
 
     uint256 _slashedUsers;
     address _user;
     uint256 _slashAmount;
+    uint256 _numberOfPledges;
 
     uint256 _length = _users.length();
 
@@ -224,7 +198,15 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       _user = _users.at(0);
 
       // Check if the user is actually slashable
-      _slashAmount = _calculateSlashAmount(_user, _result, _status);
+      // If Won slash the against pledges, if Lost slash the for pledges
+      if (_status != ProposalStatus.NoResolution) {
+        _numberOfPledges = _status == ProposalStatus.DisputerWon
+          ? pledgesAgainstDispute[_proposalId][_user]
+          : pledgesForDispute[_proposalId][_user];
+      }
+
+      _slashAmount = _bondSize * _numberOfPledges;
+
       if (_slashAmount > 0) {
         // Slash the user
         horizonStaking.slash(_user, _slashAmount, _slashAmount, address(this));
@@ -241,30 +223,5 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     }
 
     disputeBalances[_proposalId] += _slashedAmount;
-  }
-
-  /**
-   * @notice Calculate the amount to slash for a user.
-   * @param _pledger The address of the user.
-   * @param _result The escalation result.
-   * @param _status The dispute status.
-   */
-  function _calculateSlashAmount(
-    address _pledger,
-    EscalationResult memory _result,
-    Status _status
-  ) internal view returns (uint256 _slashAmount) {
-    uint256 _proposalId = _result.proposalId;
-
-    uint256 _numberOfPledges;
-
-    // If Won slash the against pledges, if Lost slash the for pledges
-    if (_status != Status.NoResolution) {
-      _numberOfPledges = _status == Status.DisputerWon
-        ? pledgesAgainstDispute[_proposalId][_pledger]
-        : pledgesForDispute[_proposalId][_pledger];
-    }
-
-    _slashAmount = _result.bondSize * _numberOfPledges;
   }
 }

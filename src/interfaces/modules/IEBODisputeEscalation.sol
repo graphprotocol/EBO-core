@@ -39,7 +39,6 @@ interface IEBODisputeEscalation {
    */
   event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
-  event BondEscalationStatusUpdated(uint256 indexed _proposalId, IEBOStorage.Status _status);
   /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/
@@ -88,4 +87,50 @@ interface IEBODisputeEscalation {
    * @notice Error when try to break a tie during the tying buffer
    */
   error EBODisputeManager_CannotBreakTieDuringTyingBuffer();
+
+  /*///////////////////////////////////////////////////////////////
+                              FUNCTIONS
+  //////////////////////////////////////////////////////////////*/
+
+  /**
+   * @notice Slash the users that have pledged for a dispute
+   * @param _proposalId The proposal ID
+   * @param _usersToSlash The number of users to slash
+   * @param _maxUsersToSlash The maximum number of users to slash
+   */
+  function slash(uint256 _proposalId, uint256 _usersToSlash, uint256 _maxUsersToSlash) external;
+
+  /**
+   * @notice Claim the escalation reward
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function claimEscalationReward(uint256 _proposalId, address _pledger) external;
+
+  /**
+   * @notice Pledge for a dispute
+   * @param _proposalId The proposal ID
+   * @param _serviceProvider The service provider
+   */
+  function pledgeForDispute(uint256 _proposalId, address _serviceProvider) external;
+
+  /**
+   * @notice Pledge against a dispute
+   * @param _proposalId The proposal ID
+   * @param _serviceProvider The service provider
+   */
+  function pledgeAgainstDispute(uint256 _proposalId, address _serviceProvider) external;
+
+  /**
+   * @notice Settle the escalation
+   * @param _proposalId The proposal ID
+   */
+  function settleEscalation(uint256 _proposalId) external;
+
+  /**
+   * @notice Get the escalation result
+   * @param _proposalId The proposal ID
+   * @return _result The result
+   */
+  function getEscalationResult(uint256 _proposalId) external view returns (IEBOStorage.EscalationResult memory _result);
 }

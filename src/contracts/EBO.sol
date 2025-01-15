@@ -9,7 +9,7 @@ import {EBOStorage} from 'contracts/common/EBOStorage.sol';
  * @title EBO contract
  * @notice Contains all the EBO logic and delegates the calls to the respective modules
  */
-contract EBO is EBOStorage, IEBO {
+abstract contract EBO is EBOStorage, IEBO {
   /**
    * @notice Perform a `delegatcall`
    * @param _typeHash The module typeHash identifier to delegate execution to

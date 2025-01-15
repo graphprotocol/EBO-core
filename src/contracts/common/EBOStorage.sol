@@ -67,7 +67,7 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(uint256 _proposalId => Dispute _dispute) public disputes;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => BondEscalation _bondEscalation) public escalations;
+  mapping(uint256 _proposalId => Escalation _escalation) public escalations;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => uint256 _balances) public disputeBalances;

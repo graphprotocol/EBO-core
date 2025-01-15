@@ -1,0 +1,34 @@
+BondManagerTest::Bond
+└── When called
+    └── It should emit a Bonded event
+
+BondManagerTest::Unbond
+├── When amount is greater than total bonded
+│   └── It should revert
+└── When called
+    └── It should decrease total bonded
+
+BondManagerTest::HorizonBond
+├── When max verifier cut is invalid
+│   └── It should revert
+├── When thawing period is invalid 
+│   └── It should revert
+├── When amount is greater than avaliable
+│   └── It should revert
+├── When total bond greater than avaliable
+│   └── It should revert
+└── When called
+    └── It should increase total bond
+
+BondManagerTest::Release
+├── When amount is greater than bonded for proposal
+│   └── It should revert
+└── When called
+    └── It should emit Released event
+
+BondManagerTest::Pay
+├── When amount is greater than bonded for proposal
+│   └── It should revert
+└── When called
+    └── It should emit Paid event
+

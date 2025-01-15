@@ -1,0 +1,5 @@
+EBODisputeEscalationTest::Slash
+├── When escalation is not resolved
+│   └── It should revert
+└── When called
+    └── It should slash users
