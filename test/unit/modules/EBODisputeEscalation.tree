@@ -1,5 +1,9 @@
 EBODisputeEscalationTest::Slash
 ├── When escalation is not resolved
 │   └── It should revert
-└── When called
-    └── It should slash users
+├── When called proposal status no resolution
+│   └── It should not slash
+├── When called proposal status disputer won
+│   └── It should slash against pledgers
+└── When called proposal status disputer lost
+    └── It should slash for pledgers

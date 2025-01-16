@@ -3,11 +3,15 @@ pragma solidity 0.8.26;
 
 import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
 
+import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
+
 /**
  * @title EBOStorageHelper
  * @notice Helper contract for EBOStorage
  */
 contract StorageHelper is EBOStorage {
+  using EnumerableSet for EnumerableSet.AddressSet;
+
   /**
    * @notice Sets all storage variables
    *
@@ -211,5 +215,15 @@ contract StorageHelper is EBOStorage {
       amountOfPledgesForDispute: _amountOfPledgesForDispute,
       amountOfPledgesAgainstDispute: _amountOfPledgesAgainstDispute
     });
+  }
+
+  /**
+   * @notice Sets the dispute parameters
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function setDisputePledgers(uint256 _proposalId, address _pledger) external {
+    _disputePledgers[_proposalId].add(_pledger);
   }
 }
