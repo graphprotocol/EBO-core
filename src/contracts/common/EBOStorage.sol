@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
+
 import {IEBOStorage, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
 /**
@@ -8,6 +10,13 @@ import {IEBOStorage, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
  * @notice Provides the storage layout for the EBO system
  */
 abstract contract EBOStorage is IEBOStorage {
+  bytes32 public constant ARBITRABLE_MODULE_TYPEHASH = keccak256('ARBITRABLE_MODULE');
+  bytes32 public constant DISPUTE_ESCALATION_MODULE_TYPEHASH = keccak256('DISPUTE_ESCALATION_MODULE');
+  bytes32 public constant HORIZON_BONDING_MODULE_TYPEHASH = keccak256('HORIZON_BONDING_MODULE');
+  bytes32 public constant EBO_CORE_MODULE_TYPEHASH = keccak256('EBO_CORE_MODULE');
+
+  IERC20 public GRT;
+
   /// @inheritdoc IEBOStorage
   IHorizonStaking public horizonStaking;
 
@@ -23,6 +32,8 @@ abstract contract EBOStorage is IEBOStorage {
   // TODO: CREATE A SETTER FUNCTION
   /// @inheritdoc IEBOStorage
   uint64 public minThawingPeriod;
+
+  uint128 public maxUsersToCheck;
 
   /// @inheritdoc IEBOStorage
   uint32 public constant MAX_VERIFIER_CUT = 1_000_000;
