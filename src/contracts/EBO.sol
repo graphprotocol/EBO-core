@@ -41,7 +41,7 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
    * @custom:semver 1.0.0
    */
   function version() external pure returns (string memory) {
-    return '1.1.0';
+    return '1.0.0';
   }
 
   /**
