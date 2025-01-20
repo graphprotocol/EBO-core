@@ -257,4 +257,14 @@ contract StorageHelper is EBOStorage {
   function setDisputePledgers(uint256 _proposalId, address _pledger) external {
     _disputePledgers[_proposalId].add(_pledger);
   }
+
+  /**
+   * @notice Sets the pledger claimed
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function setPledgerClaimedForTest(uint256 _proposalId, address _pledger, bool _claimed) external {
+    pledgerClaimed[_proposalId][_pledger] = _claimed;
+  }
 }

@@ -1,9 +1,21 @@
 EBODisputeEscalationTest::Slash
 ├── When escalation is not resolved
 │   └── It should revert
-├── When called proposal status no resolution
-│   └── It should not slash
+├── When proposal status has no resolution
+│   └── It should revert
 ├── When called proposal status disputer won
 │   └── It should slash against pledgers
 └── When called proposal status disputer lost
     └── It should slash for pledgers
+
+EBODisputeEscalationTest::ClaimEscalationNoResolution
+├── When escalation is not resolved
+│   └── It should revert
+├── When proposal status has resolution
+│   └── It should revert
+├── When pledger already claim
+│   └── It should revert
+└── When called 
+    └── It should unbound the pledge amount
+    └── It should reduce pledges
+    └── It should emit EscalationNoResolutionClaimed

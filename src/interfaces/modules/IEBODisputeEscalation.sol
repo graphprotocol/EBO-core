@@ -13,7 +13,15 @@ interface IEBODisputeEscalation {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Emitted when a dispute is claimed
+   * @notice Emitted when a dispute has no resolution and a pledger claims the bond
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   * @param _released The amount released
+   */
+  event EscalationNoResolutionClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _released);
+
+  /**
+   * @notice Emitted when a dispute is claimed by a pledger
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _reward The reward
@@ -52,6 +60,16 @@ interface IEBODisputeEscalation {
    * @notice Error when the dispute is already claimed
    */
   error EBODisputeEscalation_AlreadyClaimed();
+
+  /**
+   * @notice Error when the dispute has no resolution
+   */
+  error EBODisputeEscalation_DisputeHasNoResolution();
+
+  /**
+   * @notice Error when the dispute has resolution
+   */
+  error EBODisputeEscalation_DisputeHasResolution();
 
   /**
    * @notice Error when the bond escalation is not over
@@ -101,7 +119,15 @@ interface IEBODisputeEscalation {
   function slash(uint256 _proposalId, uint256 _usersToSlash, uint256 _maxUsersToSlash) external;
 
   /**
+   * @notice Claim the escalation no resolution
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function claimEscalationNoResolution(uint256 _proposalId, address _pledger) external;
+
+  /**
    * @notice Claim the escalation reward
+   * @dev    This function is going to slash the users that have pledged for the not correct side
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    */

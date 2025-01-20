@@ -16,13 +16,14 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 /**
  * @title EBODisputeEscalation Unit tests
  */
-contract EBODisputeEscalationTestSlash is Helpers {
+contract EBODisputeEscalationTest is Helpers {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /// Contracts
   EBODisputeEscalationForTest public eboDisputeEscalation;
 
   /// Events
+  event EscalationNoResolutionClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _released);
   event EscalationRewardClaimed(
     uint256 indexed _proposalId, address indexed _pledger, uint256 _reward, uint256 _released
   );
@@ -44,7 +45,7 @@ contract EBODisputeEscalationTestSlash is Helpers {
    * @param _usersToSlash The number of users to slash
    * @param _maxUsersToSlash The maximum number of users to slash
    */
-  function test_RevertWhen_EscalationIsNotResolved(
+  function test_SlashRevertWhen_EscalationIsNotResolved(
     uint256 _proposalId,
     uint256 _usersToSlash,
     uint256 _maxUsersToSlash
@@ -54,28 +55,22 @@ contract EBODisputeEscalationTestSlash is Helpers {
   }
 
   /**
-   * @notice Test that slash is not called when the proposal status is NoResolution
+   * @notice Test that the contract reverts when the proposal status is NoResolution
    * @param _proposalId The proposal ID
    * @param _usersToSlash The number of users to slash
    * @param _maxUsersToSlash The maximum number of users to slash
    */
-  function test_WhenCalledProposalStatusNoResolution(
+  function test_SlashRevertWhen_ProposalStatusHasNoResolution(
     uint256 _proposalId,
     uint256 _usersToSlash,
     uint256 _maxUsersToSlash
   ) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _usersToSlash = bound(_usersToSlash, 1, type(uint256).max);
-    _maxUsersToSlash = bound(_maxUsersToSlash, 1, _usersToSlash);
-
-    // Set the proposal status to NoResolution
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
     eboDisputeEscalation.setProposalForTest(
       _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.NoResolution
     );
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
 
-    vm.expectCall(horizonStaking, abi.encodeWithSelector(IHorizonStaking.slash.selector), 0);
-
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_DisputeHasNoResolution.selector));
     eboDisputeEscalation.slash(_proposalId, _usersToSlash, _maxUsersToSlash);
   }
 
@@ -84,8 +79,10 @@ contract EBODisputeEscalationTestSlash is Helpers {
    * @param _proposalId The proposal ID
    * @param _usersToSlash The number of users to slash
    * @param _maxUsersToSlash The maximum number of users to slash
+   * @param _bondSize The bond size
+   * @param _pledgers The pledgers
    */
-  function test_WhenCalledProposalStatusDisputerWon(
+  function test_SlashWhenCalledProposalStatusDisputerWon(
     uint256 _proposalId,
     uint256 _usersToSlash,
     uint256 _maxUsersToSlash,
@@ -94,9 +91,7 @@ contract EBODisputeEscalationTestSlash is Helpers {
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _bondSize = bound(_bondSize, 1, type(uint32).max);
-
-    // Set the reasonable bounds for the number pledgers
-    _pledgers.length == bound(_pledgers.length, 4, type(uint16).max);
+    _maxUsersToSlash = bound(_maxUsersToSlash, type(uint16).max, type(uint32).max);
 
     // Clean the duplicate pledgers
     for (uint256 _i; _i < _pledgers.length; ++_i) {
@@ -104,10 +99,8 @@ contract EBODisputeEscalationTestSlash is Helpers {
     }
 
     uint256 _cleanLength = _cleanPledgers.length();
-
     // Set the reasonable bounds for the number of max users to slash
-    _usersToSlash = _cleanLength / 2;
-    _maxUsersToSlash = bound(_maxUsersToSlash, type(uint16).max, type(uint32).max);
+    _usersToSlash = _cleanLength % 2 == 0 ? _cleanLength / 2 : (_cleanLength / 2) + 1;
 
     // Create pledges for disputes
     _createPledgesDisputes(_proposalId, _cleanPledgers.values());
@@ -117,6 +110,8 @@ contract EBODisputeEscalationTestSlash is Helpers {
       _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.DisputerWon
     );
     eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _bondSize);
+
+    uint256 _disputeBalances;
 
     // Mock the slash call
     for (uint256 _i; _i < _cleanLength; ++_i) {
@@ -130,14 +125,141 @@ contract EBODisputeEscalationTestSlash is Helpers {
         );
 
         eboDisputeEscalation.setTotalBondedForTest(_cleanPledgers.at(_i), _bondSize);
+
+        _disputeBalances += _bondSize;
       }
     }
 
     eboDisputeEscalation.slash(_proposalId, _usersToSlash, _maxUsersToSlash);
+
+    assertEq(_disputeBalances, eboDisputeEscalation.disputeBalances(_proposalId));
   }
 
-  function test_WhenCalledProposalStatusDisputerLost() external {
-    // It should slash for pledgers
+  /**
+   * @notice Test that slash is called when the proposal status is DisputerLost
+   * @param _proposalId The proposal ID
+   * @param _usersToSlash The number of users to slash
+   * @param _maxUsersToSlash The maximum number of users to slash
+   * @param _bondSize The bond size
+   * @param _pledgers The pledgers
+   */
+  function test_SlashWhenCalledProposalStatusDisputerLost(
+    uint256 _proposalId,
+    uint256 _usersToSlash,
+    uint256 _maxUsersToSlash,
+    uint256 _bondSize,
+    address[] memory _pledgers
+  ) external {
+    _proposalId = bound(_proposalId, 1, type(uint256).max);
+    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _maxUsersToSlash = bound(_maxUsersToSlash, type(uint16).max, type(uint32).max);
+
+    // Clean the duplicate pledgers
+    for (uint256 _i; _i < _pledgers.length; ++_i) {
+      _cleanPledgers.add(_pledgers[_i]);
+    }
+
+    uint256 _cleanLength = _cleanPledgers.length();
+
+    // Set the reasonable bounds for the number of max users to slash
+    _usersToSlash = _cleanLength % 2 == 0 ? _cleanLength / 2 : (_cleanLength / 2) + 1;
+
+    // Create pledges for disputes
+    _createPledgesDisputes(_proposalId, _cleanPledgers.values());
+
+    // Set the proposal status to DisputerLost
+    eboDisputeEscalation.setProposalForTest(
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.DisputerLost
+    );
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _bondSize);
+
+    uint256 _disputeBalances;
+
+    // Mock the slash call
+    for (uint256 _i; _i < _cleanLength; ++_i) {
+      if (_i % 2 == 0) {
+        _mockAndExpect(
+          horizonStaking,
+          abi.encodeWithSelector(
+            IHorizonStaking.slash.selector, _cleanPledgers.at(_i), _bondSize, _bondSize, address(eboDisputeEscalation)
+          ),
+          abi.encode(true)
+        );
+
+        eboDisputeEscalation.setTotalBondedForTest(_cleanPledgers.at(_i), _bondSize);
+
+        _disputeBalances += _bondSize;
+      }
+    }
+
+    eboDisputeEscalation.slash(_proposalId, _usersToSlash, _maxUsersToSlash);
+
+    assertEq(_disputeBalances, eboDisputeEscalation.disputeBalances(_proposalId));
+  }
+
+  function test_ClaimEscalationNoResolutionRevertWhen_EscalationIsNotResolved(
+    uint256 _proposalId,
+    address _pledger
+  ) external {
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_NoEscalationResult.selector));
+    eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
+  }
+
+  function test_ClaimEscalationNoResolutionRevertWhen_ProposalStatusHasResolution(
+    uint256 _proposalId,
+    address _pledger
+  ) external {
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
+
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_DisputeHasResolution.selector));
+    eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
+  }
+
+  function test_ClaimEscalationNoResolutionRevertWhen_PledgerAlreadyClaim(
+    uint256 _proposalId,
+    address _pledger
+  ) external {
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
+    eboDisputeEscalation.setProposalForTest(
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.NoResolution
+    );
+    eboDisputeEscalation.setPledgerClaimedForTest(_proposalId, _pledger, true);
+
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_AlreadyClaimed.selector));
+    eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
+  }
+
+  function test_ClaimEscalationNoResolutionWhenCalled(
+    uint256 _proposalId,
+    address _pledger,
+    uint256 _bondSize
+  ) external {
+    _proposalId = bound(_proposalId, 1, type(uint256).max);
+    _bondSize = bound(_bondSize, 1, type(uint32).max);
+
+    uint256 _pledgeAmount = _bondSize * 2;
+
+    // Set the escalation results
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _bondSize);
+    // Set the proposal status to NoResolution
+    eboDisputeEscalation.setProposalForTest(
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.NoResolution
+    );
+    // Set the dispute pledgers , 1 for dispute and 1 against dispute
+    eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
+    eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledger, 1);
+    eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledger, 1);
+    eboDisputeEscalation.setPledgesForTest(_proposalId, _pledgeAmount);
+    eboDisputeEscalation.setTotalBondedForTest(_pledger, _pledgeAmount);
+
+    vm.expectEmit();
+    emit EscalationNoResolutionClaimed(_proposalId, _pledger, _pledgeAmount);
+
+    eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
+
+    assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
+    assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
+    assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
   }
 
   /**

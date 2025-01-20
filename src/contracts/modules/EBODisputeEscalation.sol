@@ -22,8 +22,40 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
 
     Proposal memory _proposal = proposals[_proposalId];
+    ProposalStatus _status = _proposal.status;
 
-    _slash(_proposalId, _usersToSlash, _maxUsersToSlash, _result.bondSize, _proposal.status);
+    if (_status != ProposalStatus.DisputerLost && _status != ProposalStatus.DisputerWon) {
+      revert EBODisputeEscalation_DisputeHasNoResolution();
+    }
+
+    _slash(_proposalId, _usersToSlash, _maxUsersToSlash, _result.bondSize, _status);
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function claimEscalationNoResolution(uint256 _proposalId, address _pledger) external {
+    EscalationResult memory _result = escalationResults[_proposalId];
+    if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
+
+    Proposal memory _proposal = proposals[_proposalId];
+    if (_proposal.status != ProposalStatus.NoResolution) revert EBODisputeEscalation_DisputeHasResolution();
+
+    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_AlreadyClaimed();
+
+    uint256 _numberOfPledges = pledgesForDispute[_proposalId][_pledger] + pledgesAgainstDispute[_proposalId][_pledger];
+    uint256 _pledgeAmount = _result.bondSize * _numberOfPledges;
+
+    pledgerClaimed[_proposalId][_pledger] = true;
+
+    pledges[_proposalId] -= _pledgeAmount;
+
+    // Release the winning pledges to the user
+    _unbond(_pledger, _pledgeAmount);
+
+    if (pledges[_proposalId] == 0) {
+      delete _disputePledgers[_proposalId];
+    }
+
+    emit EscalationNoResolutionClaimed(_proposalId, _pledger, _pledgeAmount);
   }
 
   /// @inheritdoc IEBODisputeEscalation
@@ -32,44 +64,38 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
 
     Proposal memory _proposal = proposals[_proposalId];
+    ProposalStatus _status = _proposal.status;
+
+    if (_status != ProposalStatus.DisputerLost && _status != ProposalStatus.DisputerWon) {
+      revert EBODisputeEscalation_DisputeHasNoResolution();
+    }
     if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_AlreadyClaimed();
 
-    ProposalStatus _status = _proposal.status;
     uint256 _amountPerPledge = _result.amountPerPledge;
     uint256 _numberOfPledges;
     uint256 _pledgeAmount;
     uint256 _claimAmount;
     uint256 _rewardAmount;
 
-    if (_status == ProposalStatus.NoResolution) {
-      _numberOfPledges = pledgesForDispute[_proposalId][_pledger] + pledgesAgainstDispute[_proposalId][_pledger];
+    _numberOfPledges = _status == ProposalStatus.DisputerWon
+      ? pledgesForDispute[_proposalId][_pledger]
+      : pledgesAgainstDispute[_proposalId][_pledger];
 
-      // If no resolution, pledge amount and claim amount are the same
-      _pledgeAmount = _result.bondSize * _numberOfPledges;
-      _claimAmount = _amountPerPledge * _numberOfPledges;
-    } else {
-      _numberOfPledges = _status == ProposalStatus.DisputerWon
-        ? pledgesForDispute[_proposalId][_pledger]
-        : pledgesAgainstDispute[_proposalId][_pledger];
+    _pledgeAmount = _result.bondSize * _numberOfPledges;
+    _claimAmount = _amountPerPledge * _numberOfPledges;
+    _rewardAmount = _claimAmount - _pledgeAmount;
 
-      _pledgeAmount = _result.bondSize * _numberOfPledges;
-      _claimAmount = _amountPerPledge * _numberOfPledges;
-      _rewardAmount = _claimAmount - _pledgeAmount;
-
-      _rewardAmount = _claimAmount - _pledgeAmount;
-
-      // Check the balance in the contract
-      // If not enough balance, slash some users to get enough balance
-      while (disputeBalances[_proposalId] < _rewardAmount) {
-        _slash(_proposalId, MAX_USERS_TO_SLASH, maxUsersToCheck, _result.bondSize, _status);
-      }
-
-      unchecked {
-        disputeBalances[_proposalId] -= _rewardAmount;
-      }
-      // Send the user the amount they won by participating in the dispute
-      grt.safeTransfer(_pledger, _rewardAmount);
+    // Check the balance in the contract
+    // If not enough balance, slash some users to get enough balance
+    while (disputeBalances[_proposalId] < _rewardAmount) {
+      _slash(_proposalId, MAX_USERS_TO_SLASH, maxUsersToCheck, _result.bondSize, _status);
     }
+
+    unchecked {
+      disputeBalances[_proposalId] -= _rewardAmount;
+    }
+    // Send the user the amount they won by participating in the dispute
+    grt.safeTransfer(_pledger, _rewardAmount);
 
     pledgerClaimed[_proposalId][_pledger] = true;
 
@@ -82,12 +108,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       delete _disputePledgers[_proposalId];
     }
 
-    emit EscalationRewardClaimed({
-      _proposalId: _proposalId,
-      _pledger: _pledger,
-      _reward: _rewardAmount,
-      _released: _pledgeAmount
-    });
+    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _pledgeAmount);
   }
 
   /// @inheritdoc IEBODisputeEscalation
@@ -197,11 +218,9 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
       // Check if the user is actually slashable
       // If Won slash the against pledges, if Lost slash the for pledges
-      if (_status != ProposalStatus.NoResolution) {
-        _numberOfPledges = _status == ProposalStatus.DisputerWon
-          ? pledgesAgainstDispute[_proposalId][_user]
-          : pledgesForDispute[_proposalId][_user];
-      }
+      _numberOfPledges = _status == ProposalStatus.DisputerWon
+        ? pledgesAgainstDispute[_proposalId][_user]
+        : pledgesForDispute[_proposalId][_user];
 
       _slashAmount = _bondSize * _numberOfPledges;
 
