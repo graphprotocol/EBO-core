@@ -69,12 +69,49 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
+   * @notice Sets the proposal bond
+   *
+   * @param _proposalBond The proposal bond
+   */
+  function setProposalBondForTest(uint256 _proposalBond) external {
+    proposalBond = _proposalBond;
+  }
+
+  /**
    * @notice Sets the min thawing period
    *
    * @param _minThawingPeriod The min thawing period
    */
   function setMinThawingPeriodForTest(uint64 _minThawingPeriod) external {
     minThawingPeriod = _minThawingPeriod;
+  }
+
+  /**
+   * @notice Sets the dispute parameters
+   *
+   * @param _bondSize The bond size
+   * @param _escalationWindow The escalation window
+   * @param _tyingBuffer The tying buffer
+   * @param _maxNumberOfEscalations The max number of escalations
+   * @param _escalationDeadline The escalation deadline
+   * @param _disputeWindow The dispute window
+   */
+  function setDisputeParametersForTest(
+    uint256 _bondSize,
+    uint256 _escalationWindow,
+    uint256 _tyingBuffer,
+    uint256 _maxNumberOfEscalations,
+    uint256 _escalationDeadline,
+    uint256 _disputeWindow
+  ) external {
+    disputeParameters = DisputeParameters({
+      bondSize: _bondSize,
+      escalationWindow: _escalationWindow,
+      tyingBuffer: _tyingBuffer,
+      maxNumberOfEscalations: _maxNumberOfEscalations,
+      escalationDeadline: _escalationDeadline,
+      disputeWindow: _disputeWindow
+    });
   }
 
   /**
@@ -117,8 +154,6 @@ contract StorageHelper is EBOStorage {
    * @param _value The value
    * @param _proposer The proposer
    * @param _createdAt The created at
-   * @param _proposalBond The proposal bond
-   * @param _disputeParameters The dispute parameters
    * @param _status The status
    */
   function setProposalForTest(
@@ -128,8 +163,6 @@ contract StorageHelper is EBOStorage {
     uint256 _value,
     address _proposer,
     uint256 _createdAt,
-    uint256 _proposalBond,
-    DisputeParameters memory _disputeParameters,
     ProposalStatus _status
   ) external {
     proposals[_proposalId] = Proposal({
@@ -138,8 +171,6 @@ contract StorageHelper is EBOStorage {
       value: _value,
       proposer: _proposer,
       createdAt: _createdAt,
-      proposalBond: _proposalBond,
-      disputeParameters: _disputeParameters,
       status: _status
     });
   }

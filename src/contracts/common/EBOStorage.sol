@@ -12,10 +12,31 @@ abstract contract EBOStorage is IEBOStorage {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /// @inheritdoc IEBOStorage
+  bytes32 public constant ARBITRABLE_MODULE_TYPEHASH = keccak256('ARBITRABLE_MODULE');
+
+  /// @inheritdoc IEBOStorage
+  bytes32 public constant DISPUTE_ESCALATION_MODULE_TYPEHASH = keccak256('DISPUTE_ESCALATION_MODULE');
+
+  /// @inheritdoc IEBOStorage
+  bytes32 public constant HORIZON_BONDING_MODULE_TYPEHASH = keccak256('HORIZON_BONDING_MODULE');
+
+  /// @inheritdoc IEBOStorage
+  bytes32 public constant EBO_CORE_MODULE_TYPEHASH = keccak256('EBO_CORE_MODULE');
+
+  /// @inheritdoc IEBOStorage
+  uint32 public constant MAX_VERIFIER_CUT = 1_000_000;
+
+  /// @inheritdoc IEBOStorage
+  uint32 public constant MAX_USERS_TO_SLASH = 1;
+
+  /// @inheritdoc IEBOStorage
+  IERC20 public grt;
+
+  /// @inheritdoc IEBOStorage
   IHorizonStaking public horizonStaking;
 
   /// @inheritdoc IEBOStorage
-  IERC20 public immutable GRT;
+  DisputeParameters public disputeParameters;
 
   /// @inheritdoc IEBOStorage
   address public council;
@@ -26,18 +47,15 @@ abstract contract EBOStorage is IEBOStorage {
   /// @inheritdoc IEBOStorage
   address public arbitrator;
 
+  /// @inheritdoc IEBOStorage
+  uint256 public proposalBond;
+
   // TODO: CREATE A SETTER FUNCTION
   /// @inheritdoc IEBOStorage
   uint64 public minThawingPeriod;
 
   /// @inheritdoc IEBOStorage
   uint128 public maxUsersToCheck;
-
-  /// @inheritdoc IEBOStorage
-  uint32 public constant MAX_VERIFIER_CUT = 1_000_000;
-
-  /// @inheritdoc IEBOStorage
-  uint32 public constant MAX_USERS_TO_SLASH = 1;
 
   /// @inheritdoc IEBOStorage
   mapping(bytes32 _moduleHash => address _module) public modules;

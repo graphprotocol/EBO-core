@@ -70,15 +70,7 @@ contract EBODisputeEscalationTestSlash is Helpers {
 
     // Set the proposal status to NoResolution
     eboDisputeEscalation.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      address(0),
-      0,
-      0,
-      IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.NoResolution
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.NoResolution
     );
     eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
 
@@ -122,15 +114,7 @@ contract EBODisputeEscalationTestSlash is Helpers {
 
     // Set the proposal status to DisputerWon
     eboDisputeEscalation.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      address(0),
-      0,
-      0,
-      IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.DisputerWon
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.DisputerWon
     );
     eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _bondSize);
 

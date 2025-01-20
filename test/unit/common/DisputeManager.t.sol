@@ -60,17 +60,9 @@ contract DisputeManagerTestResolveDispute is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint256).max);
 
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(0, 0, 0, 0, _escalationDeadline, 0),
-      IEBOStorage.ProposalStatus.Active
-    );
+    disputeManager.setDisputeParametersForTest(0, 0, 0, 0, _escalationDeadline, 0);
+
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.Active);
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
 
     vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_EscalationNotOver.selector));
@@ -84,17 +76,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
   function test_RevertWhen_ProposalStatusIsNotActive(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.None
-    );
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.None);
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
 
     vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_EscalationCantBeSettled.selector));
@@ -116,17 +98,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
     _pledgesForDispute = bound(_pledgesForDispute, 1, 100);
     _pledgesAgainstDispute = _pledgesForDispute;
 
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.Active
-    );
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.Active);
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
     disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
 
@@ -156,17 +128,8 @@ contract DisputeManagerTestResolveDispute is Helpers {
     uint256 _amountPerPledge = _bondSize + (_pledgesAgainstDispute * _bondSize / _pledgesForDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.Active
-    );
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.Active);
+    disputeManager.setDisputeParametersForTest(_bondSize, 0, 0, 0, 0, 0);
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(disputer, _bondSize);
     disputeManager.setTotalBondedForTest(proposer, _bondSize);
@@ -181,9 +144,11 @@ contract DisputeManagerTestResolveDispute is Helpers {
       abi.encode(true)
     );
 
+    // It should emit DisputeSettled
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _amountPerPledge, _pledgesForDispute);
 
+    // It should emit ProposalStatusUpdated
     vm.expectEmit();
     emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
@@ -214,17 +179,8 @@ contract DisputeManagerTestResolveDispute is Helpers {
     uint256 _amountPerPledge = _bondSize + (_pledgesForDispute * _bondSize / _pledgesAgainstDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.Active
-    );
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.Active);
+    disputeManager.setDisputeParametersForTest(_bondSize, 0, 0, 0, 0, 0);
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(proposer, _bondSize);
     disputeManager.setTotalBondedForTest(disputer, _bondSize);
@@ -239,9 +195,11 @@ contract DisputeManagerTestResolveDispute is Helpers {
       abi.encode(true)
     );
 
+    // It should emit DisputeSettled
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _amountPerPledge, _pledgesAgainstDispute);
 
+    // It should emit ProposalStatusUpdated
     vm.expectEmit();
     emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
@@ -267,17 +225,8 @@ contract DisputeManagerTestResolveDispute is Helpers {
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, 2);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.NoResolution
-    );
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.NoResolution);
+    disputeManager.setDisputeParametersForTest(_bondSize, 0, 0, 0, 0, 0);
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(disputer, _bondSize);
     disputeManager.setTotalBondedForTest(proposer, _bondSize);
@@ -287,9 +236,11 @@ contract DisputeManagerTestResolveDispute is Helpers {
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
     disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
 
+    // It should emit DisputeSettled
     vm.expectEmit();
-    emit DisputeSettled(_proposalId, _bondSize, (_pledgesForDispute + _pledgesAgainstDispute));
+    emit DisputeSettled(_proposalId, _bondSize, _pledgesForDispute + _pledgesAgainstDispute);
 
+    // It should emit ProposalStatusUpdated
     vm.expectEmit();
     emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
@@ -320,17 +271,8 @@ contract DisputeManagerTestResolveDispute is Helpers {
     uint256 _amountPerPledge = _bondSize + (_pledgesAgainstDispute * _bondSize / _pledgesForDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.DisputerWon
-    );
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.DisputerWon);
+    disputeManager.setDisputeParametersForTest(_bondSize, 0, 0, 0, 0, 0);
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(disputer, _bondSize);
     disputeManager.setTotalBondedForTest(proposer, _bondSize);
@@ -345,9 +287,11 @@ contract DisputeManagerTestResolveDispute is Helpers {
       abi.encode(true)
     );
 
+    // It should emit DisputeSettled
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _amountPerPledge, _pledgesForDispute);
 
+    // It should emit ProposalStatusUpdated
     vm.expectEmit();
     emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
@@ -378,17 +322,8 @@ contract DisputeManagerTestResolveDispute is Helpers {
     uint256 _amountPerPledge = _bondSize + (_pledgesForDispute * _bondSize / _pledgesAgainstDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest(
-      _proposalId,
-      0,
-      '',
-      0,
-      proposer,
-      0,
-      0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.DisputerLost
-    );
+    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, IEBOStorage.ProposalStatus.DisputerLost);
+    disputeManager.setDisputeParametersForTest(_bondSize, 0, 0, 0, 0, 0);
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
     disputeManager.setTotalBondedForTest(proposer, _bondSize);
     disputeManager.setTotalBondedForTest(disputer, _bondSize);
@@ -403,9 +338,11 @@ contract DisputeManagerTestResolveDispute is Helpers {
       abi.encode(true)
     );
 
+    // It should emit DisputeSettled
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _amountPerPledge, _pledgesAgainstDispute);
 
+    // It should emit ProposalStatusUpdated
     vm.expectEmit();
     emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
@@ -427,7 +364,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
     uint256 _expectedAmountPerPledge,
     uint256 _expectedBondSize
   ) internal {
-    (,,,,,,, _status) = disputeManager.proposals(_proposalId);
+    (,,,,, _status) = disputeManager.proposals(_proposalId);
     (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
       disputeManager.escalationResults(_proposalId);
 

@@ -68,7 +68,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
         disputeBalances[_proposalId] -= _rewardAmount;
       }
       // Send the user the amount they won by participating in the dispute
-      GRT.safeTransfer(_pledger, _rewardAmount);
+      grt.safeTransfer(_pledger, _rewardAmount);
     }
 
     pledgerClaimed[_proposalId][_pledger] = true;
@@ -121,11 +121,9 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
    */
   function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) internal returns (uint256 _amount) {
     Escalation memory _escalation = escalations[_proposalId];
-
-    Proposal memory _proposal = proposals[_proposalId];
     Dispute memory _dispute = disputes[_proposalId];
-    DisputeParameters memory _disputeParameters = _proposal.disputeParameters;
-    _amount = _proposal.disputeParameters.bondSize;
+    DisputeParameters memory _disputeParameters = disputeParameters;
+    _amount = disputeParameters.bondSize;
 
     uint256 _disputeCreatedAt = _dispute.createdAt;
     if (block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline + _disputeParameters.tyingBuffer) {

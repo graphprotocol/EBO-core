@@ -45,8 +45,6 @@ interface IEBOStorage {
    * @param value The value of the proposal
    * @param proposer The address of the proposer
    * @param createdAt The creation time of the proposal
-   * @param proposalBond The bond of the proposal
-   * @param disputeParameters The parameters of the dispute
    * @param status The status of the proposal
    */
   struct Proposal {
@@ -55,8 +53,6 @@ interface IEBOStorage {
     uint256 value;
     address proposer;
     uint256 createdAt;
-    uint256 proposalBond;
-    DisputeParameters disputeParameters;
     ProposalStatus status;
   }
 
@@ -113,6 +109,48 @@ interface IEBOStorage {
   /*///////////////////////////////////////////////////////////////
                               VARIABLES
   //////////////////////////////////////////////////////////////*/
+
+  /**
+   * @notice Returns the typehash of the ArbitrableModule
+   * @return _arbitrableModuleTypehash The typehash of the ArbitrableModule
+   */
+  function ARBITRABLE_MODULE_TYPEHASH() external view returns (bytes32 _arbitrableModuleTypehash);
+
+  /**
+   * @notice Returns the typehash of the DisputeEscalationModule
+   * @return _disputeEscalationModuleTypehash The typehash of the DisputeEscalationModule
+   */
+  function DISPUTE_ESCALATION_MODULE_TYPEHASH() external view returns (bytes32 _disputeEscalationModuleTypehash);
+
+  /**
+   * @notice Returns the typehash of the HorizonBondingModule
+   * @return _horizonBondingModuleTypehash The typehash of the HorizonBondingModule
+   */
+  function HORIZON_BONDING_MODULE_TYPEHASH() external view returns (bytes32 _horizonBondingModuleTypehash);
+
+  /**
+   * @notice Returns the typehash of the EBOCoreModule
+   * @return _eboCoreModuleTypehash The typehash of the EBOCoreModule
+   */
+  function EBO_CORE_MODULE_TYPEHASH() external view returns (bytes32 _eboCoreModuleTypehash);
+
+  /**
+   * @notice Returns the maximum verifier cut
+   * @return _maxVerifierCut The maximum verifier cut
+   */
+  function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
+
+  /**
+   * @notice Returns the maximum users to slash
+   * @return _maxUsersToSlash The maximum users to slash
+   */
+  function MAX_USERS_TO_SLASH() external view returns (uint32 _maxUsersToSlash);
+
+  /**
+   * @notice Returns the address of the GRT token
+   * @return _grt The address of the GRT token
+   */
+  function grt() external view returns (IERC20 _grt);
   /**
    * @notice Returns the address of the HorizonStaking contract
    * @return _horizonStaking The address of the HorizonStaking contract
@@ -120,10 +158,25 @@ interface IEBOStorage {
   function horizonStaking() external view returns (IHorizonStaking _horizonStaking);
 
   /**
-   * @notice Returns the address of the GRT token
-   * @return _GRT The address of the GRT token
+   * @notice Returns the parameters of the dispute
+   * @return _bondSize The bond size
+   * @return _escalationWindow The escalation window
+   * @return _tyingBuffer The tying buffer
+   * @return _maxNumberOfEscalations The max number of escalations
+   * @return _escalationDeadline The escalation deadline
+   * @return _disputeWindow The dispute window
    */
-  function GRT() external view returns (IERC20 _GRT);
+  function disputeParameters()
+    external
+    view
+    returns (
+      uint256 _bondSize,
+      uint256 _escalationWindow,
+      uint256 _tyingBuffer,
+      uint256 _maxNumberOfEscalations,
+      uint256 _escalationDeadline,
+      uint256 _disputeWindow
+    );
 
   /**
    * @notice Returns the address of the council
@@ -144,6 +197,12 @@ interface IEBOStorage {
   function arbitrator() external view returns (address _arbitrator);
 
   /**
+   * @notice Returns the bond of the proposal
+   * @return _proposalBond The bond of the proposal
+   */
+  function proposalBond() external view returns (uint256 _proposalBond);
+
+  /**
    * @notice Returns the minimum thawing period
    * @return _minThawingPeriod The minimum thawing period
    */
@@ -154,18 +213,6 @@ interface IEBOStorage {
    * @return _maxUsersToCheck The maximum users to check
    */
   function maxUsersToCheck() external view returns (uint128 _maxUsersToCheck);
-
-  /**
-   * @notice Returns the maximum verifier cut
-   * @return _maxVerifierCut The maximum verifier cut
-   */
-  function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
-
-  /**
-   * @notice Returns the maximum users to slash
-   * @return _maxUsersToSlash The maximum users to slash
-   */
-  function MAX_USERS_TO_SLASH() external view returns (uint32 _maxUsersToSlash);
 
   /**
    * @notice Returns the address of the module with the given hash
@@ -197,8 +244,6 @@ interface IEBOStorage {
    * @return _value The value of the proposal
    * @return _proposer The address of the proposer
    * @return _createdAt The creation time of the proposal
-   * @return _proposalBond The bond of the proposal
-   * @return _disputeParameters The parameters of the dispute
    * @return _status The status of the proposal
    */
   function proposals(uint256 _proposalId)
@@ -210,8 +255,6 @@ interface IEBOStorage {
       uint256 _value,
       address _proposer,
       uint256 _createdAt,
-      uint256 _proposalBond,
-      DisputeParameters memory _disputeParameters,
       ProposalStatus _status
     );
 

@@ -28,7 +28,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
     Proposal memory _proposal = proposals[_proposalId];
     Dispute memory _dispute = disputes[_proposalId];
-    DisputeParameters memory _disputeParameters = _proposal.disputeParameters;
+    DisputeParameters memory _disputeParameters = disputeParameters;
     Escalation memory _escalation = escalations[_proposalId];
 
     uint256 _pledgesForDispute = _escalation.amountOfPledgesForDispute;
