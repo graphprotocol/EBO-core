@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {OwnableUpgradeable} from '@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol';
+import {UUPSUpgradeable} from '@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol';
+import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
+
 import {IEBO} from 'interfaces/IEBO.sol';
+import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 import {EBOStorage} from 'contracts/common/EBOStorage.sol';
 
@@ -9,7 +14,36 @@ import {EBOStorage} from 'contracts/common/EBOStorage.sol';
  * @title EBO contract
  * @notice Contains all the EBO logic and delegates the calls to the respective modules
  */
-contract EBO is EBOStorage, IEBO {
+contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
+  constructor() {
+    _disableInitializers();
+  }
+
+  function initialize(EBOInitializationParams calldata _init) public initializer {
+    arbitrator = _init.arbitrator;
+    council = _init.council;
+    horizonStaking = IHorizonStaking(_init.horizonStaking);
+    GRT = IERC20(_init.grt);
+    // modules
+    modules[ARBITRABLE_MODULE_TYPEHASH] = _init.arbitrableModule;
+    modules[DISPUTE_ESCALATION_MODULE_TYPEHASH] = _init.disputeEscalationModule;
+    modules[HORIZON_BONDING_MODULE_TYPEHASH] = _init.horizonBondingModule;
+    modules[EBO_CORE_MODULE_TYPEHASH] = _init.eboCoreModule;
+    //
+    minThawingPeriod = _init._minThawingPeriod;
+    maxUsersToCheck = _init._maxUsersToCheck;
+
+    __Ownable_init(_init.arbitrator);
+  }
+
+  /**
+   * @notice Semantic version.
+   * @custom:semver 1.0.0
+   */
+  function version() external pure returns (string memory) {
+    return '1.0.0';
+  }
+
   /**
    * @notice Perform a `delegatcall`
    * @param _typeHash The module typeHash identifier to delegate execution to
@@ -35,4 +69,7 @@ contract EBO is EBOStorage, IEBO {
       default { return(0, returndatasize()) }
     }
   }
+
+  /// @inheritdoc UUPSUpgradeable
+  function _authorizeUpgrade(address) internal virtual override onlyOwner {}
 }
