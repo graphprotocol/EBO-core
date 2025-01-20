@@ -39,6 +39,7 @@ interface IEBO is IEBODisputeEscalation, IEBOCore, ISemver {
 
   /**
    * @notice Error thrown when the caller is not the owner
+   * @dev In the case of UUPSUpgradeable, the owner is the arbitrator, set when the EBO is initialized
    */
-  error OnlyOwner();
+  error EBO_OnlyOwner();
 }

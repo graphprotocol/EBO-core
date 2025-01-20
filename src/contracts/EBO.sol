@@ -70,7 +70,9 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
     }
   }
 
+  /// @inheritdoc UUPSUpgradeable
   function _authorizeUpgrade(address) internal virtual override {
-    if (msg.sender != owner()) revert OnlyOwner();
+    // Authorizes the upgrade only if the caller is the owner
+    if (msg.sender != owner()) revert EBO_OnlyOwner();
   }
 }
