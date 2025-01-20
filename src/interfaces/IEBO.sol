@@ -36,10 +36,4 @@ interface IEBO is IEBODisputeEscalation, IEBOCore, ISemver {
     uint64 _minThawingPeriod;
     uint128 _maxUsersToCheck;
   }
-
-  /**
-   * @notice Error thrown when the caller is not the owner
-   * @dev In the case of UUPSUpgradeable, the owner is the arbitrator, set when the EBO is initialized
-   */
-  error EBO_OnlyOwner();
 }
