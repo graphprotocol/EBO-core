@@ -3,6 +3,8 @@ pragma solidity 0.8.26;
 
 import {EBODisputeEscalation, IEBODisputeEscalation} from 'contracts/modules/EBODisputeEscalation.sol';
 
+import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
+
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
 import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
@@ -405,6 +407,47 @@ contract EBODisputeEscalationTest is Helpers {
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
     assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
+  }
+
+  function test_PledgeForDisputeRevertWhen_CallerIsNotValidOperator(uint256 _proposalId, address _pledger) external {
+    _mockAndExpect(
+      address(horizonStaking),
+      abi.encodeWithSelector(
+        IHorizonStaking.isAuthorized.selector, _pledger, address(eboDisputeEscalation), address(this)
+      ),
+      abi.encode(false)
+    );
+    vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyOperator.selector));
+    eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
+  }
+
+  function test_PledgeForDisputeRevertWhen_EscalationIsOver(uint256 _proposalId, address _pledger) external {
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeManager_EscalationOver.selector));
+    vm.prank(_pledger);
+    eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
+  }
+
+  function test_PledgeForDisputeRevertWhen_BreakTieDuringTyingBuffer(uint256 _proposalId, address _pledger) external {
+    vm.expectRevert(
+      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeManager_CannotBreakTieDuringTyingBuffer.selector)
+    );
+    vm.prank(_pledger);
+
+    eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
+  }
+
+  function test_PledgeForDisputeRevertWhen_MaxEscalationIsReached() external {
+    // It should revert
+  }
+
+  function test_PledgeForDisputeRevertWhen_SurpassByMoreThanOne() external {
+    // It should revert
+  }
+
+  function test_PledgeForDisputeWhenCalled() external {
+    // It should bond the pledge amount
+    // It should pledge for
+    // It emit DisputeEscalated
   }
 
   /**

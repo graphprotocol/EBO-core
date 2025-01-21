@@ -47,6 +47,12 @@ interface IEBODisputeEscalation {
    */
   event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
+  /**
+   * @notice Emitted when a dispute is escalated
+   * @param _proposalId The proposal ID
+   */
+  event DisputeEscalated(uint256 indexed _proposalId);
+
   /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/

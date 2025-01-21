@@ -35,3 +35,19 @@ EBODisputeEscalationTest::ClaimEscalationReward
     └── It should unbound the pledge amount
     └── It should transfer the reward
     └── It should emit EscalationNoResolutionClaimed
+
+EBODisputeEscalationTest::PledgeForDispute
+├── When caller is not valid operator
+│   └── It should revert
+├── When escalation is over
+│   └── It should revert
+├── When break tie during tying buffer
+│   └── It should revert
+├── When max escalation is reached
+│   └── It should revert
+├── When surpass by more than one
+│   └── It should revert
+└── When called
+    └── It should bond the pledge amount
+    └── It should pledge for
+    └── It emit DisputeEscalated

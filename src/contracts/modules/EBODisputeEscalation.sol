@@ -167,12 +167,11 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
     if (_forDispute) {
       if (_numPledgersForDispute == _disputeParameters.maxNumberOfEscalations) {
-        // TODO: Can we automatically escalate when the max number is reached?
         revert EBODisputeManager_MaxNumberOfEscalationsReached();
       }
       if (_numPledgersForDispute > _numPledgersAgainstDispute) revert EBODisputeManager_CanOnlySurpassByOnePledge();
 
-      escalations[_proposalId].amountOfPledgesForDispute += 1;
+      _escalation.amountOfPledgesForDispute += 1;
       pledgesForDispute[_proposalId][_pledger] += 1;
     } else {
       if (_numPledgersAgainstDispute == _disputeParameters.maxNumberOfEscalations) {
@@ -180,8 +179,45 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       }
       if (_numPledgersAgainstDispute > _numPledgersForDispute) revert EBODisputeManager_CanOnlySurpassByOnePledge();
 
-      escalations[_proposalId].amountOfPledgesAgainstDispute += 1;
+      _escalation.amountOfPledgesAgainstDispute += 1;
       pledgesAgainstDispute[_proposalId][_pledger] += 1;
+    }
+
+    escalations[_proposalId] = _escalation;
+
+    // Check if the dispute should be escalated
+    _checkEscalateDispute(_proposalId, _escalation, _dispute, _disputeParameters);
+  }
+
+  /**
+   * @notice Check if the dispute should be escalated
+   * @dev This function is called when a pledge is made for or against a dispute
+   * @param _proposalId The ID of the proposal
+   * @param _escalation The escalation of the dispute
+   * @param _dispute The dispute
+   * @param _disputeParameters The dispute parameters
+   */
+  function _checkEscalateDispute(
+    uint256 _proposalId,
+    Escalation memory _escalation,
+    Dispute memory _dispute,
+    DisputeParameters memory _disputeParameters
+  ) internal {
+    uint256 _numPledgersForDispute = _escalation.amountOfPledgesForDispute;
+    uint256 _numPledgersAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
+
+    if (
+      (
+        _numPledgersForDispute == _disputeParameters.maxNumberOfEscalations
+          && _numPledgersAgainstDispute == _disputeParameters.maxNumberOfEscalations
+      )
+        || (
+          _numPledgersForDispute == _numPledgersAgainstDispute
+            && block.timestamp >= _dispute.createdAt + _disputeParameters.escalationDeadline
+        )
+    ) {
+      proposals[_proposalId].status = ProposalStatus.Escalated;
+      emit DisputeEscalated(_proposalId);
     }
   }
 
