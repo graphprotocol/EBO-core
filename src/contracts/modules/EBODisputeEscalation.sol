@@ -91,22 +91,21 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       _slash(_proposalId, MAX_USERS_TO_SLASH, maxUsersToCheck, _result.bondSize, _status);
     }
 
-    unchecked {
-      disputeBalances[_proposalId] -= _rewardAmount;
-    }
-    // Send the user the amount they won by participating in the dispute
-    grt.safeTransfer(_pledger, _rewardAmount);
+    disputeBalances[_proposalId] -= _rewardAmount;
 
     pledgerClaimed[_proposalId][_pledger] = true;
 
     pledges[_proposalId] -= _claimAmount;
 
-    // Release the winning pledges to the user
-    _unbond(_pledger, _pledgeAmount);
-
     if (pledges[_proposalId] == 0) {
       delete _disputePledgers[_proposalId];
     }
+
+    // Release the winning pledges to the user
+    _unbond(_pledger, _pledgeAmount);
+
+    // Send the user the amount they won by participating in the dispute
+    grt.safeTransfer(_pledger, _rewardAmount);
 
     emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _pledgeAmount);
   }
@@ -147,18 +146,24 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     _amount = disputeParameters.bondSize;
 
     uint256 _disputeCreatedAt = _dispute.createdAt;
+
     if (block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline + _disputeParameters.tyingBuffer) {
-      revert EBODisputeManager_BondEscalationOver();
+      revert EBODisputeManager_EscalationOver();
     }
 
-    pledges[_proposalId] += _amount;
+    uint256 _numPledgersForDispute = _escalation.amountOfPledgesForDispute;
+    uint256 _numPledgersAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
+
+    if (
+      _numPledgersForDispute == _numPledgersAgainstDispute
+        && block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline
+    ) {
+      revert EBODisputeManager_CannotBreakTieDuringTyingBuffer();
+    }
 
     _disputePledgers[_proposalId].add(_pledger);
 
     _horizonBond(_pledger, _amount);
-
-    uint256 _numPledgersForDispute = _escalation.amountOfPledgesForDispute;
-    uint256 _numPledgersAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
 
     if (_forDispute) {
       if (_numPledgersForDispute == _disputeParameters.maxNumberOfEscalations) {
@@ -177,13 +182,6 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
       escalations[_proposalId].amountOfPledgesAgainstDispute += 1;
       pledgesAgainstDispute[_proposalId][_pledger] += 1;
-    }
-
-    if (
-      block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline
-        && _numPledgersForDispute == _numPledgersAgainstDispute
-    ) {
-      revert EBODisputeManager_CannotBreakTieDuringTyingBuffer();
     }
   }
 

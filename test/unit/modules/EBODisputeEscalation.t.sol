@@ -5,9 +5,7 @@ import {EBODisputeEscalation, IEBODisputeEscalation} from 'contracts/modules/EBO
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
-import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
-
-import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
+import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
 import {Helpers} from 'test/utils/Helpers.t.sol';
 
@@ -22,6 +20,9 @@ contract EBODisputeEscalationTest is Helpers {
   /// Contracts
   EBODisputeEscalationForTest public eboDisputeEscalation;
 
+  /// Variables
+  EnumerableSet.AddressSet internal _cleanPledgers;
+
   /// Events
   event EscalationNoResolutionClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _released);
   event EscalationRewardClaimed(
@@ -30,13 +31,11 @@ contract EBODisputeEscalationTest is Helpers {
   event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
   event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
-  /// Variables
-  EnumerableSet.AddressSet internal _cleanPledgers;
-
   function setUp() public override {
     eboDisputeEscalation = new EBODisputeEscalationForTest();
 
     eboDisputeEscalation.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
+    eboDisputeEscalation.setGRTForTest(IERC20(grt));
   }
 
   /**
@@ -197,6 +196,11 @@ contract EBODisputeEscalationTest is Helpers {
     assertEq(_disputeBalances, eboDisputeEscalation.disputeBalances(_proposalId));
   }
 
+  /**
+   * @notice Test that claimEscalationNoResolution reverts when the escalation is not resolved
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
   function test_ClaimEscalationNoResolutionRevertWhen_EscalationIsNotResolved(
     uint256 _proposalId,
     address _pledger
@@ -205,6 +209,11 @@ contract EBODisputeEscalationTest is Helpers {
     eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
   }
 
+  /**
+   * @notice Test that claimEscalationNoResolution reverts when the proposal status has resolution
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
   function test_ClaimEscalationNoResolutionRevertWhen_ProposalStatusHasResolution(
     uint256 _proposalId,
     address _pledger
@@ -215,6 +224,11 @@ contract EBODisputeEscalationTest is Helpers {
     eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
   }
 
+  /**
+   * @notice Test that claimEscalationNoResolution reverts when the pledger already claimed
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
   function test_ClaimEscalationNoResolutionRevertWhen_PledgerAlreadyClaim(
     uint256 _proposalId,
     address _pledger
@@ -229,6 +243,12 @@ contract EBODisputeEscalationTest is Helpers {
     eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
   }
 
+  /**
+   * @notice Test that claimEscalationNoResolution is called when the escalation is resolved with no resolution
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   * @param _bondSize The bond size
+   */
   function test_ClaimEscalationNoResolutionWhenCalled(
     uint256 _proposalId,
     address _pledger,
@@ -259,6 +279,131 @@ contract EBODisputeEscalationTest is Helpers {
 
     assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
+    assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
+  }
+
+  /**
+   * @notice Test that claimEscalationReward reverts when the escalation is not resolved
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function test_ClaimEscalationRewardRevertWhen_EscalationIsNotResolved(uint256 _proposalId, address _pledger) external {
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_NoEscalationResult.selector));
+    eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
+  }
+
+  /**
+   * @notice Test that claimEscalationReward reverts when the proposal status has no resolution
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function test_ClaimEscalationRewardRevertWhen_ProposalStatusHasNoResolution(
+    uint256 _proposalId,
+    address _pledger
+  ) external {
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
+
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_DisputeHasNoResolution.selector));
+    eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
+  }
+
+  /**
+   * @notice Test that claimEscalationReward reverts when the pledger already claimed
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function test_ClaimEscalationRewardRevertWhen_PledgerAlreadyClaim(uint256 _proposalId, address _pledger) external {
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
+    eboDisputeEscalation.setProposalForTest(
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.DisputerWon
+    );
+    eboDisputeEscalation.setPledgerClaimedForTest(_proposalId, _pledger, true);
+
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_AlreadyClaimed.selector));
+    eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
+  }
+
+  /**
+   * @notice Test that claimEscalationReward is called when the dispute is resolved and the disputer won
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   * @param _bondSize The bond size
+   * @param _amountPerPledge The amount per pledge
+   */
+  function test_ClaimEscalationRewardWhenCalledDisputeIsResolveDisputerWon(
+    uint256 _proposalId,
+    address _pledger,
+    uint256 _bondSize,
+    uint256 _amountPerPledge
+  ) external {
+    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _amountPerPledge = bound(_amountPerPledge, _bondSize, type(uint64).max);
+
+    uint256 _rewardAmount = _amountPerPledge - _bondSize;
+
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _bondSize);
+    eboDisputeEscalation.setProposalForTest(
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.DisputerWon
+    );
+    eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
+    eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledger, 1);
+    eboDisputeEscalation.setPledgesForTest(_proposalId, _amountPerPledge);
+    eboDisputeEscalation.setTotalBondedForTest(_pledger, _bondSize);
+    eboDisputeEscalation.setDisputeBalancesForTest(_proposalId, _rewardAmount);
+
+    _mockAndExpect(
+      address(grt), abi.encodeWithSelector(IERC20.transfer.selector, _pledger, _rewardAmount), abi.encode(true)
+    );
+
+    vm.expectEmit();
+    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _bondSize);
+
+    eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
+
+    assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
+    assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
+    assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
+  }
+
+  /**
+   * @notice Test that claimEscalationReward is called when the dispute is resolved and the disputer lost
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   * @param _bondSize The bond size
+   * @param _amountPerPledge The amount per pledge
+   */
+  function test_ClaimEscalationRewardWhenCalledDisputeIsResolveDisputerLost(
+    uint256 _proposalId,
+    address _pledger,
+    uint256 _bondSize,
+    uint256 _amountPerPledge
+  ) external {
+    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _amountPerPledge = bound(_amountPerPledge, _bondSize, type(uint64).max);
+
+    uint256 _rewardAmount = _amountPerPledge - _bondSize;
+
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _bondSize);
+    eboDisputeEscalation.setProposalForTest(
+      _proposalId, 0, '', 0, address(0), 0, IEBOStorage.ProposalStatus.DisputerLost
+    );
+    eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
+    eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledger, 1);
+    eboDisputeEscalation.setPledgesForTest(_proposalId, _amountPerPledge);
+    eboDisputeEscalation.setTotalBondedForTest(_pledger, _bondSize);
+    eboDisputeEscalation.setDisputeBalancesForTest(_proposalId, _rewardAmount);
+
+    _mockAndExpect(
+      address(grt), abi.encodeWithSelector(IERC20.transfer.selector, _pledger, _rewardAmount), abi.encode(true)
+    );
+
+    vm.expectEmit();
+    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _bondSize);
+
+    eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
+
+    assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
+    assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
   }
 

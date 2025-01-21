@@ -87,9 +87,9 @@ interface IEBODisputeEscalation {
   error EBODisputeManager_ShouldBeEscalated();
 
   /**
-   * @notice Error when the bond escalation is over
+   * @notice Error when the escalation is over
    */
-  error EBODisputeManager_BondEscalationOver();
+  error EBODisputeManager_EscalationOver();
 
   /**
    * @notice Error when the max number of escalations is reached

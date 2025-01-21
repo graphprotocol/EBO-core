@@ -19,3 +19,19 @@ EBODisputeEscalationTest::ClaimEscalationNoResolution
     └── It should unbound the pledge amount
     └── It should reduce pledges
     └── It should emit EscalationNoResolutionClaimed
+
+EBODisputeEscalationTest::ClaimEscalationReward
+├── When escalation is not resolved
+│   └── It should revert
+├── When proposal status has no resolution
+│   └── It should revert
+├── When pledger already claim
+│   └── It should revert
+├── When called dispute is resolve disputerWon
+│   └── It should unbound the pledge amount
+│   └── It should transfer the reward
+│   └── It should emit EscalationNoResolutionClaimed
+└── When called dispute is resolve disputerLost
+    └── It should unbound the pledge amount
+    └── It should transfer the reward
+    └── It should emit EscalationNoResolutionClaimed

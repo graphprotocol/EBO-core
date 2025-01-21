@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
+import {EBOStorage, IERC20, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
@@ -30,6 +30,15 @@ contract StorageHelper is EBOStorage {
     arbitrator = _arbitrator;
     council = _council;
     pendingCouncil = _pendingCouncil;
+  }
+
+  /**
+   * @notice Sets the GRT address
+   *
+   * @param _grt The GRT address
+   */
+  function setGRTForTest(IERC20 _grt) external {
+    grt = _grt;
   }
 
   /**
@@ -266,5 +275,9 @@ contract StorageHelper is EBOStorage {
    */
   function setPledgerClaimedForTest(uint256 _proposalId, address _pledger, bool _claimed) external {
     pledgerClaimed[_proposalId][_pledger] = _claimed;
+  }
+
+  function setDisputeBalancesForTest(uint256 _proposalId, uint256 _amount) external {
+    disputeBalances[_proposalId] = _amount;
   }
 }
