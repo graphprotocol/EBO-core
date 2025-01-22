@@ -28,13 +28,13 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
     Proposal memory _proposal = proposals[_proposalId];
     Dispute memory _dispute = disputes[_proposalId];
-    DisputeParameters memory _disputeParameters = disputeParameters;
     Escalation memory _escalation = escalations[_proposalId];
 
     uint256 _pledgesForDispute = _escalation.amountOfPledgesForDispute;
     uint256 _pledgesAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
     uint256 _pledgesLength = _pledgesForDispute + _pledgesAgainstDispute;
-    uint256 _bondSize = _disputeParameters.bondSize;
+    uint256 _bondSize = _proposal.disputeParameters.bondSize;
+    uint256 _proposalBond = _proposal.proposalBond;
     bool _disputerWon;
 
     if (_disputeStatus == ProposalStatus.NoResolution) {
@@ -51,12 +51,14 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
           _winningPledgersLength: _pledgesLength
         });
       }
-      _release(_dispute.disputer, _proposalId, _bondSize);
+      _release(_dispute.disputer, _proposalId, _proposalBond);
     }
 
     if (_disputeStatus == ProposalStatus.None) {
-      if (block.timestamp < _dispute.createdAt + _disputeParameters.escalationDeadline + _disputeParameters.tyingBuffer)
-      {
+      if (
+        block.timestamp
+          < _dispute.createdAt + _proposal.disputeParameters.escalationDeadline + _proposal.disputeParameters.tyingBuffer
+      ) {
         revert DisputeManager_EscalationNotOver();
       }
 
@@ -94,7 +96,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
         _proposalId: _proposalId,
         _payer: _disputerWon ? _proposal.proposer : _dispute.disputer,
         _receiver: _disputerWon ? _dispute.disputer : _proposal.proposer,
-        _amount: _bondSize
+        _amount: _proposalBond
       });
     }
 
@@ -104,9 +106,9 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     // If the disputer won release the bond to the disputer
     // If the disputer lost or there was no resolution, release the bond to the proposer
     if (_disputerWon) {
-      _release(_dispute.disputer, _proposalId, _bondSize);
+      _release(_dispute.disputer, _proposalId, _proposalBond);
     } else {
-      _release(_proposal.proposer, _proposalId, _bondSize);
+      _release(_proposal.proposer, _proposalId, _proposalBond);
     }
 
     emit ProposalStatusUpdated(_proposalId, _disputeStatus);

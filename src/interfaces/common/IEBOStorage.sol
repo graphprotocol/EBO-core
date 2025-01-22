@@ -45,6 +45,7 @@ interface IEBOStorage {
    * @param value The value of the proposal
    * @param proposer The address of the proposer
    * @param createdAt The creation time of the proposal
+   * @param disputeParameters The parameters of the dispute
    * @param status The status of the proposal
    */
   struct Proposal {
@@ -53,6 +54,8 @@ interface IEBOStorage {
     uint256 value;
     address proposer;
     uint256 createdAt;
+    uint256 proposalBond;
+    DisputeParameters disputeParameters;
     ProposalStatus status;
   }
 
@@ -244,6 +247,8 @@ interface IEBOStorage {
    * @return _value The value of the proposal
    * @return _proposer The address of the proposer
    * @return _createdAt The creation time of the proposal
+   * @return _proposalBond The bond of the proposal
+   * @return _disputeParameters The parameters of the dispute
    * @return _status The status of the proposal
    */
   function proposals(uint256 _proposalId)
@@ -255,6 +260,8 @@ interface IEBOStorage {
       uint256 _value,
       address _proposer,
       uint256 _createdAt,
+      uint256 _proposalBond,
+      DisputeParameters memory _disputeParameters,
       ProposalStatus _status
     );
 

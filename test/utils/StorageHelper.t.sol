@@ -163,6 +163,8 @@ contract StorageHelper is EBOStorage {
    * @param _value The value
    * @param _proposer The proposer
    * @param _createdAt The created at
+   * @param _proposalBond The proposal bond
+   * @param _disputeParameters The dispute parameters
    * @param _status The status
    */
   function setProposalForTest(
@@ -172,6 +174,8 @@ contract StorageHelper is EBOStorage {
     uint256 _value,
     address _proposer,
     uint256 _createdAt,
+    uint256 _proposalBond,
+    DisputeParameters memory _disputeParameters,
     ProposalStatus _status
   ) external {
     proposals[_proposalId] = Proposal({
@@ -180,6 +184,8 @@ contract StorageHelper is EBOStorage {
       value: _value,
       proposer: _proposer,
       createdAt: _createdAt,
+      proposalBond: _proposalBond,
+      disputeParameters: _disputeParameters,
       status: _status
     });
   }

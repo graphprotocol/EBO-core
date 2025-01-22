@@ -80,37 +80,42 @@ interface IEBODisputeEscalation {
   /**
    * @notice Error when the bond escalation is not over
    */
-  error EBODisputeManager_BondEscalationNotOver();
+  error EBODisputeEscalation_BondEscalationNotOver();
 
   /**
    * @notice Error when the bond escalation can't be settled
    */
-  error EBODisputeManager_BondEscalationCantBeSettled();
+  error EBODisputeEscalation_BondEscalationCantBeSettled();
 
   /**
    * @notice Error when the dispute is not escalated
    */
-  error EBODisputeManager_ShouldBeEscalated();
+  error EBODisputeEscalation_ShouldBeEscalated();
 
   /**
    * @notice Error when the escalation is over
    */
-  error EBODisputeManager_EscalationOver();
+  error EBODisputeEscalation_EscalationOver();
 
   /**
    * @notice Error when the max number of escalations is reached
    */
-  error EBODisputeManager_MaxNumberOfEscalationsReached();
+  error EBODisputeEscalation_MaxNumberOfEscalationsReached();
 
   /**
    * @notice Error when try to surpass by more than one pledge
    */
-  error EBODisputeManager_CanOnlySurpassByOnePledge();
+  error EBODisputeEscalation_CanOnlySurpassByOnePledge();
 
   /**
    * @notice Error when try to break a tie during the tying buffer
    */
-  error EBODisputeManager_CannotBreakTieDuringTyingBuffer();
+  error EBODisputeEscalation_CannotBreakTieDuringTyingBuffer();
+
+  /**
+   * @notice Error when the proposal is not disputed
+   */
+  error EBODisputeEscalation_ProposalIsNotDisputed();
 
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
