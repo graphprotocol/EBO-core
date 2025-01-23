@@ -58,62 +58,62 @@ interface IEBODisputeEscalation {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Error when no escalation result is not found
+   * @notice Thrown when no escalation result is not found
    */
   error EBODisputeEscalation_NoEscalationResult();
 
   /**
-   * @notice Error when the dispute is already claimed
+   * @notice Thrown when the reward is already claimed
    */
   error EBODisputeEscalation_AlreadyClaimed();
 
   /**
-   * @notice Error when the dispute has no resolution
+   * @notice Thrown when the dispute has no resolution
    */
   error EBODisputeEscalation_DisputeHasNoResolution();
 
   /**
-   * @notice Error when the dispute has resolution
+   * @notice Thrown when the dispute has resolution
    */
   error EBODisputeEscalation_DisputeHasResolution();
 
   /**
-   * @notice Error when the bond escalation is not over
+   * @notice Thrown when the bond escalation is not over
    */
   error EBODisputeEscalation_BondEscalationNotOver();
 
   /**
-   * @notice Error when the bond escalation can't be settled
+   * @notice Thrown when the bond escalation can't be settled
    */
   error EBODisputeEscalation_BondEscalationCantBeSettled();
 
   /**
-   * @notice Error when the dispute is not escalated
+   * @notice Thrown when the dispute is not escalated
    */
   error EBODisputeEscalation_ShouldBeEscalated();
 
   /**
-   * @notice Error when the escalation is over
+   * @notice Thrown when the escalation is over
    */
   error EBODisputeEscalation_EscalationOver();
 
   /**
-   * @notice Error when the max number of escalations is reached
+   * @notice Thrown when the max number of escalations is reached
    */
   error EBODisputeEscalation_MaxNumberOfEscalationsReached();
 
   /**
-   * @notice Error when try to surpass by more than one pledge
+   * @notice Thrown when attempting to surpass by more than one pledge
    */
   error EBODisputeEscalation_CanOnlySurpassByOnePledge();
 
   /**
-   * @notice Error when try to break a tie during the tying buffer
+   * @notice Thrown when try to break a tie during the tying buffer
    */
   error EBODisputeEscalation_CannotBreakTieDuringTyingBuffer();
 
   /**
-   * @notice Error when the proposal is not disputed
+   * @notice Thrown when the proposal is not disputed
    */
   error EBODisputeEscalation_ProposalIsNotDisputed();
 
@@ -138,7 +138,7 @@ interface IEBODisputeEscalation {
 
   /**
    * @notice Claim the escalation reward
-   * @dev    This function is going to slash the users that have pledged for the not correct side
+   * @dev This function penalizes users who have pledged for the incorrect side
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    */

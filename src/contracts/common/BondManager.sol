@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
-import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
 import {IBondManager} from 'interfaces/common/IBondManager.sol';
+
+import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
 
 /**
  * @title BondManager contract

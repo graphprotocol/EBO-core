@@ -91,18 +91,18 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _proposalId The proposal ID
    * @param _usersToSlash The number of users to slash
    * @param _maxUsersToSlash The maximum number of users to slash
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _pledgers The pledgers
    */
   function test_SlashWhenCalledProposalStatusDisputerWon(
     uint256 _proposalId,
     uint256 _usersToSlash,
     uint256 _maxUsersToSlash,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     address[] memory _pledgers
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
     _maxUsersToSlash = bound(_maxUsersToSlash, type(uint16).max, type(uint32).max);
 
     // Clean the duplicate pledgers
@@ -129,7 +129,7 @@ contract EBODisputeEscalationTest is Helpers {
       IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
       IEBOStorage.ProposalStatus.DisputerWon
     );
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _bondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _pledgeBondSize);
 
     uint256 _disputeBalances;
 
@@ -139,14 +139,18 @@ contract EBODisputeEscalationTest is Helpers {
         _mockAndExpect(
           horizonStaking,
           abi.encodeWithSelector(
-            IHorizonStaking.slash.selector, _cleanPledgers.at(_i), _bondSize, _bondSize, address(eboDisputeEscalation)
+            IHorizonStaking.slash.selector,
+            _cleanPledgers.at(_i),
+            _pledgeBondSize,
+            _pledgeBondSize,
+            address(eboDisputeEscalation)
           ),
           abi.encode(true)
         );
 
-        eboDisputeEscalation.setTotalBondedForTest(_cleanPledgers.at(_i), _bondSize);
+        eboDisputeEscalation.setTotalBondedForTest(_cleanPledgers.at(_i), _pledgeBondSize);
 
-        _disputeBalances += _bondSize;
+        _disputeBalances += _pledgeBondSize;
       }
     }
 
@@ -160,18 +164,18 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _proposalId The proposal ID
    * @param _usersToSlash The number of users to slash
    * @param _maxUsersToSlash The maximum number of users to slash
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _pledgers The pledgers
    */
   function test_SlashWhenCalledProposalStatusDisputerLost(
     uint256 _proposalId,
     uint256 _usersToSlash,
     uint256 _maxUsersToSlash,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     address[] memory _pledgers
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
     _maxUsersToSlash = bound(_maxUsersToSlash, type(uint16).max, type(uint32).max);
 
     // Clean the duplicate pledgers
@@ -199,7 +203,7 @@ contract EBODisputeEscalationTest is Helpers {
       IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
       IEBOStorage.ProposalStatus.DisputerLost
     );
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _bondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _pledgeBondSize);
 
     uint256 _disputeBalances;
 
@@ -209,14 +213,18 @@ contract EBODisputeEscalationTest is Helpers {
         _mockAndExpect(
           horizonStaking,
           abi.encodeWithSelector(
-            IHorizonStaking.slash.selector, _cleanPledgers.at(_i), _bondSize, _bondSize, address(eboDisputeEscalation)
+            IHorizonStaking.slash.selector,
+            _cleanPledgers.at(_i),
+            _pledgeBondSize,
+            _pledgeBondSize,
+            address(eboDisputeEscalation)
           ),
           abi.encode(true)
         );
 
-        eboDisputeEscalation.setTotalBondedForTest(_cleanPledgers.at(_i), _bondSize);
+        eboDisputeEscalation.setTotalBondedForTest(_cleanPledgers.at(_i), _pledgeBondSize);
 
-        _disputeBalances += _bondSize;
+        _disputeBalances += _pledgeBondSize;
       }
     }
 
@@ -284,20 +292,20 @@ contract EBODisputeEscalationTest is Helpers {
    * @notice Test that claimEscalationNoResolution is called when the escalation is resolved with no resolution
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
   function test_ClaimEscalationNoResolutionWhenCalled(
     uint256 _proposalId,
     address _pledger,
-    uint256 _bondSize
+    uint256 _pledgeBondSize
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
-    uint256 _pledgeAmount = _bondSize * 2;
+    uint256 _pledgeAmount = _pledgeBondSize * 2;
 
     // Set the escalation results
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _bondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, _pledgeBondSize);
     // Set the proposal status to NoResolution
     eboDisputeEscalation.setProposalForTest(
       _proposalId,
@@ -380,21 +388,21 @@ contract EBODisputeEscalationTest is Helpers {
    * @notice Test that claimEscalationReward is called when the dispute is resolved and the disputer won
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _amountPerPledge The amount per pledge
    */
   function test_ClaimEscalationRewardWhenCalledDisputeIsResolveDisputerWon(
     uint256 _proposalId,
     address _pledger,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _amountPerPledge
   ) external {
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
-    _amountPerPledge = bound(_amountPerPledge, _bondSize, type(uint64).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
+    _amountPerPledge = bound(_amountPerPledge, _pledgeBondSize, type(uint64).max);
 
-    uint256 _rewardAmount = _amountPerPledge - _bondSize;
+    uint256 _rewardAmount = _amountPerPledge - _pledgeBondSize;
 
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _bondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _pledgeBondSize);
     eboDisputeEscalation.setProposalForTest(
       _proposalId,
       0,
@@ -409,7 +417,7 @@ contract EBODisputeEscalationTest is Helpers {
     eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
     eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledger, 1);
     eboDisputeEscalation.setPledgesForTest(_proposalId, _amountPerPledge);
-    eboDisputeEscalation.setTotalBondedForTest(_pledger, _bondSize);
+    eboDisputeEscalation.setTotalBondedForTest(_pledger, _pledgeBondSize);
     eboDisputeEscalation.setDisputeBalancesForTest(_proposalId, _rewardAmount);
 
     _mockAndExpect(
@@ -417,7 +425,7 @@ contract EBODisputeEscalationTest is Helpers {
     );
 
     vm.expectEmit();
-    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _bondSize);
+    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _pledgeBondSize);
 
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
 
@@ -430,21 +438,21 @@ contract EBODisputeEscalationTest is Helpers {
    * @notice Test that claimEscalationReward is called when the dispute is resolved and the disputer lost
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _amountPerPledge The amount per pledge
    */
   function test_ClaimEscalationRewardWhenCalledDisputeIsResolveDisputerLost(
     uint256 _proposalId,
     address _pledger,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _amountPerPledge
   ) external {
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
-    _amountPerPledge = bound(_amountPerPledge, _bondSize, type(uint64).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
+    _amountPerPledge = bound(_amountPerPledge, _pledgeBondSize, type(uint64).max);
 
-    uint256 _rewardAmount = _amountPerPledge - _bondSize;
+    uint256 _rewardAmount = _amountPerPledge - _pledgeBondSize;
 
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _bondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _pledgeBondSize);
     eboDisputeEscalation.setProposalForTest(
       _proposalId,
       0,
@@ -459,7 +467,7 @@ contract EBODisputeEscalationTest is Helpers {
     eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
     eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledger, 1);
     eboDisputeEscalation.setPledgesForTest(_proposalId, _amountPerPledge);
-    eboDisputeEscalation.setTotalBondedForTest(_pledger, _bondSize);
+    eboDisputeEscalation.setTotalBondedForTest(_pledger, _pledgeBondSize);
     eboDisputeEscalation.setDisputeBalancesForTest(_proposalId, _rewardAmount);
 
     _mockAndExpect(
@@ -467,7 +475,7 @@ contract EBODisputeEscalationTest is Helpers {
     );
 
     vm.expectEmit();
-    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _bondSize);
+    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _pledgeBondSize);
 
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
 
@@ -570,16 +578,16 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _escalationDeadline The escalation deadline
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
   function test_PledgeForDisputeRevertWhen_MaxEscalationIsReached(
     uint256 _proposalId,
     address _pledger,
     uint256 _escalationDeadline,
-    uint256 _bondSize
+    uint256 _pledgeBondSize
   ) external {
     _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint32).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
     eboDisputeEscalation.setProposalForTest(
       _proposalId,
@@ -589,14 +597,14 @@ contract EBODisputeEscalationTest is Helpers {
       address(0),
       0,
       0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, _escalationDeadline, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, _escalationDeadline, 0),
       IEBOStorage.ProposalStatus.Disputed
     );
 
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_bondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(IHorizonStaking.Provision(_pledgeBondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
     );
 
     vm.expectRevert(
@@ -613,17 +621,17 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _pledger The pledger
    * @param _pledgesForDispute The number of pledges for dispute
    * @param _escalationDeadline The escalation deadline
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
   function test_PledgeForDisputeRevertWhen_SurpassByMoreThanOne(
     uint256 _proposalId,
     address _pledger,
     uint256 _pledgesForDispute,
     uint256 _escalationDeadline,
-    uint256 _bondSize
+    uint256 _pledgeBondSize
   ) external {
     _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint32).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
     _pledgesForDispute = bound(_pledgesForDispute, 2, type(uint32).max);
 
     // Set the proposal
@@ -635,14 +643,14 @@ contract EBODisputeEscalationTest is Helpers {
       address(0),
       0,
       0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, _pledgesForDispute + 1, _escalationDeadline, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, _pledgesForDispute + 1, _escalationDeadline, 0),
       IEBOStorage.ProposalStatus.Disputed
     );
 
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_bondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(IHorizonStaking.Provision(_pledgeBondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
     );
 
     // Set the pledges for to 1 for dispute and 0 against dispute
@@ -660,16 +668,16 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _escalationDeadline The escalation deadline
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
   function test_PledgeForDisputeWhenCalledPledgeForAndTheDisputeEscalate(
     uint256 _proposalId,
     address _pledger,
     uint256 _escalationDeadline,
-    uint256 _bondSize
+    uint256 _pledgeBondSize
   ) external {
     _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint32).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
     // Set the proposal max escalation to 1
     eboDisputeEscalation.setProposalForTest(
@@ -680,25 +688,25 @@ contract EBODisputeEscalationTest is Helpers {
       address(0),
       0,
       0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 1, _escalationDeadline, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 1, _escalationDeadline, 0),
       IEBOStorage.ProposalStatus.Disputed
     );
 
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_bondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(IHorizonStaking.Provision(_pledgeBondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
     );
 
     // Set the pledges for to 0 for dispute and 1 against dispute
     eboDisputeEscalation.setEscalationForTest(_proposalId, 0, 1);
-    eboDisputeEscalation.setPledgesForTest(_proposalId, _bondSize);
+    eboDisputeEscalation.setPledgesForTest(_proposalId, _pledgeBondSize);
 
     vm.expectEmit();
     emit DisputeEscalated(_proposalId);
 
     vm.expectEmit();
-    emit PledgedForDispute(_proposalId, _pledger, _bondSize);
+    emit PledgedForDispute(_proposalId, _pledger, _pledgeBondSize);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
@@ -710,8 +718,8 @@ contract EBODisputeEscalationTest is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
     assertEq(_amountOfPledgesForDispute, 1);
     assertEq(_amountOfPledgesAgainstDispute, 1);
-    assertEq(eboDisputeEscalation.pledges(_proposalId), _bondSize * 2);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _bondSize);
+    assertEq(eboDisputeEscalation.pledges(_proposalId), _pledgeBondSize * 2);
+    assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize);
   }
 
   /**
@@ -808,16 +816,16 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _escalationDeadline The escalation deadline
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
   function test_PledgeAgainstDisputeRevertWhen_MaxEscalationIsReached(
     uint256 _proposalId,
     address _pledger,
     uint256 _escalationDeadline,
-    uint256 _bondSize
+    uint256 _pledgeBondSize
   ) external {
     _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint32).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
     eboDisputeEscalation.setProposalForTest(
       _proposalId,
@@ -827,14 +835,14 @@ contract EBODisputeEscalationTest is Helpers {
       address(0),
       0,
       0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, _escalationDeadline, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, _escalationDeadline, 0),
       IEBOStorage.ProposalStatus.Disputed
     );
 
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_bondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(IHorizonStaking.Provision(_pledgeBondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
     );
 
     vm.expectRevert(
@@ -851,17 +859,17 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _pledger The pledger
    * @param _pledgesAgainstDispute The number of pledges against dispute
    * @param _escalationDeadline The escalation deadline
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
   function test_PledgeAgainstDisputeRevertWhen_SurpassByMoreThanOne(
     uint256 _proposalId,
     address _pledger,
     uint256 _pledgesAgainstDispute,
     uint256 _escalationDeadline,
-    uint256 _bondSize
+    uint256 _pledgeBondSize
   ) external {
     _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint32).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 2, type(uint32).max);
 
     // Set the proposal
@@ -873,14 +881,14 @@ contract EBODisputeEscalationTest is Helpers {
       address(0),
       0,
       0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, _pledgesAgainstDispute + 1, _escalationDeadline, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, _pledgesAgainstDispute + 1, _escalationDeadline, 0),
       IEBOStorage.ProposalStatus.Disputed
     );
 
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_bondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(IHorizonStaking.Provision(_pledgeBondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
     );
 
     // Set the pledges for to 0 for dispute and 1 against dispute
@@ -898,17 +906,17 @@ contract EBODisputeEscalationTest is Helpers {
    * and the number of pledges for dispute is equal to the number of pledges against dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _tyingBuffer The tying buffer
    */
   function test_PledgeAgainstDisputeWhenCalledPledgeAgainstAndTheDisputeEscalate(
     uint256 _proposalId,
     address _pledger,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _tyingBuffer,
     uint256 _maxEscalation
   ) external {
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
     _tyingBuffer = bound(_tyingBuffer, block.timestamp + 1, type(uint32).max);
     _maxEscalation = bound(_maxEscalation, 2, type(uint32).max);
 
@@ -921,25 +929,25 @@ contract EBODisputeEscalationTest is Helpers {
       address(0),
       0,
       0,
-      IEBOStorage.DisputeParameters(_bondSize, 0, _tyingBuffer, _maxEscalation, 0, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, _tyingBuffer, _maxEscalation, 0, 0),
       IEBOStorage.ProposalStatus.Disputed
     );
 
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_bondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(IHorizonStaking.Provision(_pledgeBondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
     );
 
     // Set the pledges for to 1 for dispute and 0 against dispute
     eboDisputeEscalation.setEscalationForTest(_proposalId, 1, 0);
-    eboDisputeEscalation.setPledgesForTest(_proposalId, _bondSize);
+    eboDisputeEscalation.setPledgesForTest(_proposalId, _pledgeBondSize);
 
     vm.expectEmit();
     emit DisputeEscalated(_proposalId);
 
     vm.expectEmit();
-    emit PledgedAgainstDispute(_proposalId, _pledger, _bondSize);
+    emit PledgedAgainstDispute(_proposalId, _pledger, _pledgeBondSize);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
@@ -951,8 +959,8 @@ contract EBODisputeEscalationTest is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
     assertEq(_amountOfPledgesForDispute, 1);
     assertEq(_amountOfPledgesAgainstDispute, 1);
-    assertEq(eboDisputeEscalation.pledges(_proposalId), _bondSize * 2);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _bondSize);
+    assertEq(eboDisputeEscalation.pledges(_proposalId), _pledgeBondSize * 2);
+    assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize);
   }
 
   /**
@@ -970,22 +978,22 @@ contract EBODisputeEscalationTest is Helpers {
    * @notice Test that getEscalationResult works when called
    * @param _proposalId The proposal ID
    * @param _amountPerPledge The amount per pledge
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
   function test_GetEscalationResultWhenCalled(
     uint256 _proposalId,
     uint256 _amountPerPledge,
-    uint256 _bondSize
+    uint256 _pledgeBondSize
   ) external {
     _amountPerPledge = bound(_amountPerPledge, 1, type(uint32).max);
-    _bondSize = bound(_bondSize, 1, type(uint32).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _bondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _pledgeBondSize);
 
     IEBOStorage.EscalationResult memory _escalationResult = eboDisputeEscalation.getEscalationResult(_proposalId);
 
     assertEq(_escalationResult.amountPerPledge, _amountPerPledge);
-    assertEq(_escalationResult.bondSize, _bondSize);
+    assertEq(_escalationResult.pledgeBondSize, _pledgeBondSize);
     assertEq(_escalationResult.resolved, true);
   }
 

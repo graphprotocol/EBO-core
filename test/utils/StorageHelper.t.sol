@@ -98,7 +98,7 @@ contract StorageHelper is EBOStorage {
   /**
    * @notice Sets the dispute parameters
    *
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _escalationWindow The escalation window
    * @param _tyingBuffer The tying buffer
    * @param _maxNumberOfEscalations The max number of escalations
@@ -106,7 +106,7 @@ contract StorageHelper is EBOStorage {
    * @param _disputeWindow The dispute window
    */
   function setDisputeParametersForTest(
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _escalationWindow,
     uint256 _tyingBuffer,
     uint256 _maxNumberOfEscalations,
@@ -114,7 +114,7 @@ contract StorageHelper is EBOStorage {
     uint256 _disputeWindow
   ) external {
     disputeParameters = DisputeParameters({
-      bondSize: _bondSize,
+      pledgeBondSize: _pledgeBondSize,
       escalationWindow: _escalationWindow,
       tyingBuffer: _tyingBuffer,
       maxNumberOfEscalations: _maxNumberOfEscalations,
@@ -195,11 +195,11 @@ contract StorageHelper is EBOStorage {
    *
    * @param _proposalId The proposal ID
    * @param _amountPerPledge The amount per pledge
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    */
-  function setEscalationResultsForTest(uint256 _proposalId, uint256 _amountPerPledge, uint256 _bondSize) external {
+  function setEscalationResultsForTest(uint256 _proposalId, uint256 _amountPerPledge, uint256 _pledgeBondSize) external {
     escalationResults[_proposalId] =
-      EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, resolved: true});
+      EscalationResult({amountPerPledge: _amountPerPledge, pledgeBondSize: _pledgeBondSize, resolved: true});
   }
 
   /**

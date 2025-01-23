@@ -14,6 +14,7 @@ import {EBOStorage} from 'contracts/common/EBOStorage.sol';
  * @title EBO contract
  * @notice Contains all the EBO logic and delegates the calls to the respective modules
  */
+//TODO : REMOVE ABSTRACT ONCE ALL MODULES ARE IMPLEMENTED
 abstract contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
   constructor() {
     _disableInitializers();

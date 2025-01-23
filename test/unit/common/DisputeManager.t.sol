@@ -142,23 +142,23 @@ contract DisputeManagerTestResolveDispute is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledgesForDispute The amount of pledges for the dispute
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _proposalBond The proposal bond
    */
   function test_WhenDisputerWonPayDisputerAndPledgersFor(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _proposalBond
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint128).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint128).max);
     _proposalBond = bound(_proposalBond, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 3, 4);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, 2);
 
-    uint256 _amountPerPledge = _bondSize + (_pledgesAgainstDispute * _bondSize / _pledgesForDispute);
+    uint256 _amountPerPledge = _pledgeBondSize + (_pledgesAgainstDispute * _pledgeBondSize / _pledgesForDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
     disputeManager.setProposalForTest(
@@ -169,10 +169,10 @@ contract DisputeManagerTestResolveDispute is Helpers {
       proposer,
       0,
       _proposalBond,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, 0, 0),
       IEBOStorage.ProposalStatus.Active
     );
-    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
+    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(disputer, _proposalBond);
     disputeManager.setTotalBondedForTest(proposer, _proposalBond);
     disputeManager.setBondedForProposalForTest(disputer, _proposalId, _proposalBond);
@@ -196,7 +196,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _amountPerPledge, _bondSize);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _amountPerPledge, _pledgeBondSize);
   }
 
   /**
@@ -205,23 +205,23 @@ contract DisputeManagerTestResolveDispute is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledgesForDispute The amount of pledges for the dispute
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _proposalBond The proposal bond
    */
   function test_WhenDisputerLostPayProposerAndPledgersAgainst(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _proposalBond
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint128).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint128).max);
     _proposalBond = bound(_proposalBond, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 3, 4);
 
-    uint256 _amountPerPledge = _bondSize + (_pledgesForDispute * _bondSize / _pledgesAgainstDispute);
+    uint256 _amountPerPledge = _pledgeBondSize + (_pledgesForDispute * _pledgeBondSize / _pledgesAgainstDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
     disputeManager.setProposalForTest(
@@ -232,10 +232,10 @@ contract DisputeManagerTestResolveDispute is Helpers {
       proposer,
       0,
       _proposalBond,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, 0, 0),
       IEBOStorage.ProposalStatus.Active
     );
-    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
+    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(proposer, _proposalBond);
     disputeManager.setTotalBondedForTest(disputer, _proposalBond);
     disputeManager.setBondedForProposalForTest(disputer, _proposalId, _proposalBond);
@@ -259,7 +259,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost, _amountPerPledge, _bondSize);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost, _amountPerPledge, _pledgeBondSize);
   }
 
   /**
@@ -267,18 +267,18 @@ contract DisputeManagerTestResolveDispute is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledgesForDispute The amount of pledges for the dispute
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _proposalBond The proposal bond
    */
   function test_WhenArbitratorNoResolutionRefundDisputerProposerAndPledgers(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _proposalBond
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint128).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint128).max);
     _proposalBond = bound(_proposalBond, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, 2);
@@ -292,10 +292,10 @@ contract DisputeManagerTestResolveDispute is Helpers {
       proposer,
       0,
       _proposalBond,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, 0, 0),
       IEBOStorage.ProposalStatus.NoResolution
     );
-    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
+    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(disputer, _proposalBond);
     disputeManager.setTotalBondedForTest(proposer, _proposalBond);
     disputeManager.setBondedForProposalForTest(disputer, _proposalId, _proposalBond);
@@ -306,7 +306,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
 
     // It should emit DisputeSettled
     vm.expectEmit();
-    emit DisputeSettled(_proposalId, _bondSize, _pledgesForDispute + _pledgesAgainstDispute);
+    emit DisputeSettled(_proposalId, _pledgeBondSize, _pledgesForDispute + _pledgesAgainstDispute);
 
     // It should emit ProposalStatusUpdated
     vm.expectEmit();
@@ -314,7 +314,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.NoResolution, _bondSize, _bondSize);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.NoResolution, _pledgeBondSize, _pledgeBondSize);
   }
 
   /**
@@ -323,23 +323,23 @@ contract DisputeManagerTestResolveDispute is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledgesForDispute The amount of pledges for the dispute
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _proposalBond The proposal bond
    */
   function test_WhenArbitratorDisputerWonPayDisputerAndPledgersFor(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _proposalBond
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint128).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint128).max);
     _proposalBond = bound(_proposalBond, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 3, 4);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, 2);
 
-    uint256 _amountPerPledge = _bondSize + (_pledgesAgainstDispute * _bondSize / _pledgesForDispute);
+    uint256 _amountPerPledge = _pledgeBondSize + (_pledgesAgainstDispute * _pledgeBondSize / _pledgesForDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
     disputeManager.setProposalForTest(
@@ -350,10 +350,10 @@ contract DisputeManagerTestResolveDispute is Helpers {
       proposer,
       0,
       _proposalBond,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, 0, 0),
       IEBOStorage.ProposalStatus.DisputerWon
     );
-    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
+    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(disputer, _proposalBond);
     disputeManager.setTotalBondedForTest(proposer, _proposalBond);
     disputeManager.setBondedForProposalForTest(disputer, _proposalId, _proposalBond);
@@ -377,7 +377,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _amountPerPledge, _bondSize);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _amountPerPledge, _pledgeBondSize);
   }
 
   /**
@@ -386,23 +386,23 @@ contract DisputeManagerTestResolveDispute is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledgesForDispute The amount of pledges for the dispute
    * @param _pledgesAgainstDispute The amount of pledges against the dispute
-   * @param _bondSize The bond size
+   * @param _pledgeBondSize The pledges bond size
    * @param _proposalBond The proposal bond
    */
   function test_WhenArbitratorDisputerLostPayProposerAndPledgersAgainst(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
-    uint256 _bondSize,
+    uint256 _pledgeBondSize,
     uint256 _proposalBond
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondSize = bound(_bondSize, 1, type(uint128).max);
+    _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint128).max);
     _proposalBond = bound(_proposalBond, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 3, 4);
 
-    uint256 _amountPerPledge = _bondSize + (_pledgesForDispute * _bondSize / _pledgesAgainstDispute);
+    uint256 _amountPerPledge = _pledgeBondSize + (_pledgesForDispute * _pledgeBondSize / _pledgesAgainstDispute);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
     disputeManager.setProposalForTest(
@@ -413,10 +413,10 @@ contract DisputeManagerTestResolveDispute is Helpers {
       proposer,
       0,
       _proposalBond,
-      IEBOStorage.DisputeParameters(_bondSize, 0, 0, 0, 0, 0),
+      IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, 0, 0),
       IEBOStorage.ProposalStatus.DisputerLost
     );
-    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _bondSize);
+    disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(proposer, _proposalBond);
     disputeManager.setTotalBondedForTest(disputer, _proposalBond);
     disputeManager.setBondedForProposalForTest(disputer, _proposalId, _proposalBond);
@@ -440,7 +440,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost, _amountPerPledge, _bondSize);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost, _amountPerPledge, _pledgeBondSize);
   }
 
   /**

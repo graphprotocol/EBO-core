@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
-import {EBOStorage} from 'contracts/common/EBOStorage.sol';
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
+
+import {EBOStorage} from 'contracts/common/EBOStorage.sol';
 
 /**
  * @title AccessManager contract

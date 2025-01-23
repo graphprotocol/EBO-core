@@ -6,8 +6,6 @@ import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
 import {IDisputeManager, IEBOStorage} from 'interfaces/common/IDisputeManager.sol';
 
 import {BondManager} from 'contracts/common/BondManager.sol';
-import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
-import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
 
 /**
  * @title DisputeManager contract
@@ -33,7 +31,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     uint256 _pledgesForDispute = _escalation.amountOfPledgesForDispute;
     uint256 _pledgesAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
     uint256 _pledgesLength = _pledgesForDispute + _pledgesAgainstDispute;
-    uint256 _bondSize = _proposal.disputeParameters.bondSize;
+    uint256 _pledgeBondSize = _proposal.disputeParameters.pledgeBondSize;
     uint256 _proposalBond = _proposal.proposalBond;
     bool _disputerWon;
 
@@ -43,14 +41,11 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
       if (_pledgesLength > 0) {
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _bondSize, bondSize: _bondSize, resolved: true});
+          EscalationResult({amountPerPledge: _pledgeBondSize, pledgeBondSize: _pledgeBondSize, resolved: true});
 
-        emit DisputeSettled({
-          _proposalId: _proposalId,
-          _amountPerPledge: _bondSize,
-          _winningPledgersLength: _pledgesLength
-        });
+        emit DisputeSettled(_proposalId, _pledgeBondSize, _pledgesLength);
       }
+      // TODO: CHECK IF THE AMOUNT IS PROPOSAL BOND OR BOND SIZE
       _release(_dispute.disputer, _proposalId, _proposalBond);
     }
 
@@ -81,17 +76,18 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
       if (_pledgesLength > 0) {
         uint256 _amountPerPledge = _disputerWon
-          ? _bondSize + FixedPointMathLib.mulDivDown(_pledgesAgainstDispute, _bondSize, _pledgesForDispute)
-          : _bondSize + FixedPointMathLib.mulDivDown(_pledgesForDispute, _bondSize, _pledgesAgainstDispute);
+          ? _pledgeBondSize + FixedPointMathLib.mulDivDown(_pledgesAgainstDispute, _pledgeBondSize, _pledgesForDispute)
+          : _pledgeBondSize + FixedPointMathLib.mulDivDown(_pledgesForDispute, _pledgeBondSize, _pledgesAgainstDispute);
 
         uint256 _winningPledgersLength = _disputerWon ? _pledgesForDispute : _pledgesAgainstDispute;
 
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, resolved: true});
+          EscalationResult({amountPerPledge: _amountPerPledge, pledgeBondSize: _pledgeBondSize, resolved: true});
 
         emit DisputeSettled(_proposalId, _amountPerPledge, _winningPledgersLength);
       }
 
+      // TODO: CHECK IF THE AMOUNT IS PROPOSAL BOND OR BOND SIZE
       _pay({
         _proposalId: _proposalId,
         _payer: _disputerWon ? _proposal.proposer : _dispute.disputer,
@@ -105,6 +101,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
     // If the disputer won release the bond to the disputer
     // If the disputer lost or there was no resolution, release the bond to the proposer
+    // TODO: CHECK IF THE AMOUNT IS PROPOSAL BOND OR BOND SIZE
     if (_disputerWon) {
       _release(_dispute.disputer, _proposalId, _proposalBond);
     } else {
