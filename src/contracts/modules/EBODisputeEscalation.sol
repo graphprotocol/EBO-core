@@ -73,7 +73,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
     pledgerClaimed[_proposalId][_pledger] = true;
 
-    uint256 _amountPerPledge = _result.amountPerPledge;
+    uint256 _rewardPerPledge = _result.rewardPerPledge;
     uint256 _numberOfPledges;
     uint256 _pledgeAmount;
     uint256 _claimAmount;
@@ -84,7 +84,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       : pledgesAgainstDispute[_proposalId][_pledger];
 
     _pledgeAmount = _result.pledgeBondSize * _numberOfPledges;
-    _claimAmount = _amountPerPledge * _numberOfPledges;
+    _claimAmount = _rewardPerPledge * _numberOfPledges;
     _rewardAmount = _claimAmount - _pledgeAmount;
 
     // Check the balance in the contract
@@ -201,40 +201,9 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       _proposalId,
       _escalation.amountOfPledgesForDispute,
       _escalation.amountOfPledgesAgainstDispute,
-      _dispute,
+      _dispute.createdAt,
       _proposal.disputeParameters
     );
-  }
-
-  /**
-   * @notice Check if the dispute should be escalated
-   * @dev This function is called when a pledge is made for or against a dispute
-   * @param _proposalId The ID of the proposal
-   * @param _amountPledgersForDispute The amount of pledges for the dispute
-   * @param _amountPledgersAgainstDispute The amount of pledges against the dispute
-   * @param _dispute The dispute
-   * @param _disputeParameters The dispute parameters
-   */
-  function _checkEscalateDispute(
-    uint256 _proposalId,
-    uint256 _amountPledgersForDispute,
-    uint256 _amountPledgersAgainstDispute,
-    Dispute memory _dispute,
-    DisputeParameters memory _disputeParameters
-  ) internal {
-    if (
-      (
-        _amountPledgersForDispute == _disputeParameters.maxNumberOfEscalations
-          && _amountPledgersAgainstDispute == _disputeParameters.maxNumberOfEscalations
-      )
-        || (
-          _amountPledgersForDispute == _amountPledgersAgainstDispute
-            && block.timestamp >= _dispute.createdAt + _disputeParameters.escalationDeadline
-        )
-    ) {
-      proposals[_proposalId].status = ProposalStatus.Escalated;
-      emit DisputeEscalated(_proposalId);
-    }
   }
 
   /**

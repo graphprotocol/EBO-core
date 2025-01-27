@@ -194,12 +194,12 @@ contract StorageHelper is EBOStorage {
    * @notice Sets the escalation results
    *
    * @param _proposalId The proposal ID
-   * @param _amountPerPledge The amount per pledge
+   * @param _rewardPerPledge The reward per pledge
    * @param _pledgeBondSize The pledges bond size
    */
-  function setEscalationResultsForTest(uint256 _proposalId, uint256 _amountPerPledge, uint256 _pledgeBondSize) external {
+  function setEscalationResultsForTest(uint256 _proposalId, uint256 _rewardPerPledge, uint256 _pledgeBondSize) external {
     escalationResults[_proposalId] =
-      EscalationResult({amountPerPledge: _amountPerPledge, pledgeBondSize: _pledgeBondSize});
+      EscalationResult({rewardPerPledge: _rewardPerPledge, pledgeBondSize: _pledgeBondSize});
   }
 
   /**

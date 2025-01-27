@@ -6,17 +6,23 @@ DisputeManagerTest::ResolveDispute
 ├── When dispute should be escalated
 │   └── It should revert
 ├── When disputer won pay disputer and pledgers for 
-    ├── It should emit DisputeSettled
-    └── It should emit ProposalStatusUpdated
+│   ├── It should emit DisputeSettled
+│   └── It should emit ProposalStatusUpdated
 ├── When disputer lost pay proposer and pledgers against 
-    ├── It should emit DisputeSettled
-    └── It should emit ProposalStatusUpdated
+│   ├── It should emit DisputeSettled
+│   └── It should emit ProposalStatusUpdated
 ├── When arbitrator no resolution refund disputer proposer and pledgers
-    ├── It should emit DisputeSettled
-    └── It should emit ProposalStatusUpdated
+│   ├── It should emit DisputeSettled
+│   └── It should emit ProposalStatusUpdated
 ├── When arbitrator disputer won pay disputer and pledgers for
-    ├── It should emit DisputeSettled
-    └── It should emit ProposalStatusUpdated
+│   ├── It should emit DisputeSettled
+│   └── It should emit ProposalStatusUpdated
 └── When arbitrator disputer lost pay proposer and pledgers against
     ├── It should emit DisputeSettled
     └── It should emit ProposalStatusUpdated
+
+DisputeManagerTest::CheckEscalateDispute
+├── When pledgers for and against reach the max
+│   └── It should emit DisputeEscalated
+└── When pledgers for and against are in a tie and reach the escalation deadline
+    └── It should emit DisputeEscalated

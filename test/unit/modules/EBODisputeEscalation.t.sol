@@ -351,20 +351,20 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _pledgeBondSize The pledges bond size
-   * @param _amountPerPledge The amount per pledge
+   * @param _rewardPerPledge The reward per pledge
    */
   function test_ClaimEscalationRewardWhenCalledDisputeIsResolveDisputerWon(
     uint256 _proposalId,
     address _pledger,
     uint256 _pledgeBondSize,
-    uint256 _amountPerPledge
+    uint256 _rewardPerPledge
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    _amountPerPledge = bound(_amountPerPledge, _pledgeBondSize, type(uint64).max);
+    _rewardPerPledge = bound(_rewardPerPledge, _pledgeBondSize, type(uint64).max);
 
-    uint256 _rewardAmount = _amountPerPledge - _pledgeBondSize;
+    uint256 _rewardAmount = _rewardPerPledge - _pledgeBondSize;
 
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _pledgeBondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _rewardPerPledge, _pledgeBondSize);
     eboDisputeEscalation.setProposalForTest(
       _proposalId,
       0,
@@ -378,7 +378,7 @@ contract EBODisputeEscalationTest is Helpers {
     );
     eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
     eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledger, 1);
-    eboDisputeEscalation.setPledgesForTest(_proposalId, _amountPerPledge);
+    eboDisputeEscalation.setPledgesForTest(_proposalId, _rewardPerPledge);
     eboDisputeEscalation.setTotalBondedForTest(_pledger, _pledgeBondSize);
     eboDisputeEscalation.setDisputeBalancesForTest(_proposalId, _rewardAmount);
 
@@ -401,20 +401,20 @@ contract EBODisputeEscalationTest is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _pledgeBondSize The pledges bond size
-   * @param _amountPerPledge The amount per pledge
+   * @param _rewardPerPledge The reward per pledge
    */
   function test_ClaimEscalationRewardWhenCalledDisputeIsResolveDisputerLost(
     uint256 _proposalId,
     address _pledger,
     uint256 _pledgeBondSize,
-    uint256 _amountPerPledge
+    uint256 _rewardPerPledge
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    _amountPerPledge = bound(_amountPerPledge, _pledgeBondSize, type(uint64).max);
+    _rewardPerPledge = bound(_rewardPerPledge, _pledgeBondSize, type(uint64).max);
 
-    uint256 _rewardAmount = _amountPerPledge - _pledgeBondSize;
+    uint256 _rewardAmount = _rewardPerPledge - _pledgeBondSize;
 
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _pledgeBondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _rewardPerPledge, _pledgeBondSize);
     eboDisputeEscalation.setProposalForTest(
       _proposalId,
       0,
@@ -428,7 +428,7 @@ contract EBODisputeEscalationTest is Helpers {
     );
     eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
     eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledger, 1);
-    eboDisputeEscalation.setPledgesForTest(_proposalId, _amountPerPledge);
+    eboDisputeEscalation.setPledgesForTest(_proposalId, _rewardPerPledge);
     eboDisputeEscalation.setTotalBondedForTest(_pledger, _pledgeBondSize);
     eboDisputeEscalation.setDisputeBalancesForTest(_proposalId, _rewardAmount);
 
@@ -939,22 +939,22 @@ contract EBODisputeEscalationTest is Helpers {
   /**
    * @notice Test that getEscalationResult works when called
    * @param _proposalId The proposal ID
-   * @param _amountPerPledge The amount per pledge
+   * @param _rewardPerPledge The reward per pledge
    * @param _pledgeBondSize The pledges bond size
    */
   function test_GetEscalationResultWhenCalled(
     uint256 _proposalId,
-    uint256 _amountPerPledge,
+    uint256 _rewardPerPledge,
     uint256 _pledgeBondSize
   ) external {
-    _amountPerPledge = bound(_amountPerPledge, 1, type(uint32).max);
+    _rewardPerPledge = bound(_rewardPerPledge, 1, type(uint32).max);
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
-    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _amountPerPledge, _pledgeBondSize);
+    eboDisputeEscalation.setEscalationResultsForTest(_proposalId, _rewardPerPledge, _pledgeBondSize);
 
     IEBOStorage.EscalationResult memory _escalationResult = eboDisputeEscalation.getEscalationResult(_proposalId);
 
-    assertEq(_escalationResult.amountPerPledge, _amountPerPledge);
+    assertEq(_escalationResult.rewardPerPledge, _rewardPerPledge);
     assertEq(_escalationResult.pledgeBondSize, _pledgeBondSize);
   }
 

@@ -37,7 +37,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
       if (_pledgesLength > 0) {
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _pledgeBondSize, pledgeBondSize: _pledgeBondSize});
+          EscalationResult({rewardPerPledge: _pledgeBondSize, pledgeBondSize: _pledgeBondSize});
 
         emit DisputeSettled(_proposalId, _pledgeBondSize, _pledgesLength);
       }
@@ -71,16 +71,16 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       _disputerWon = _disputeStatus == ProposalStatus.DisputerWon;
 
       if (_pledgesLength > 0) {
-        uint256 _amountPerPledge = _disputerWon
+        uint256 _rewardPerPledge = _disputerWon
           ? _pledgeBondSize + FixedPointMathLib.mulDivDown(_pledgesAgainstDispute, _pledgeBondSize, _pledgesForDispute)
           : _pledgeBondSize + FixedPointMathLib.mulDivDown(_pledgesForDispute, _pledgeBondSize, _pledgesAgainstDispute);
 
         uint256 _winningPledgersLength = _disputerWon ? _pledgesForDispute : _pledgesAgainstDispute;
 
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _amountPerPledge, pledgeBondSize: _pledgeBondSize});
+          EscalationResult({rewardPerPledge: _rewardPerPledge, pledgeBondSize: _pledgeBondSize});
 
-        emit DisputeSettled(_proposalId, _amountPerPledge, _winningPledgersLength);
+        emit DisputeSettled(_proposalId, _rewardPerPledge, _winningPledgersLength);
       }
 
       _pay({
@@ -103,5 +103,36 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     }
 
     emit ProposalStatusUpdated(_proposalId, _disputeStatus);
+  }
+
+  /**
+   * @notice Check if the dispute should be escalated
+   * @dev This function is called when a pledge is made for or against a dispute or when the dispute is going to be settled
+   * @param _proposalId The ID of the proposal
+   * @param _amountPledgersForDispute The amount of pledges for the dispute
+   * @param _amountPledgersAgainstDispute The amount of pledges against the dispute
+   * @param _disputeCreatedAt The creation time of the dispute
+   * @param _disputeParameters The dispute parameters
+   */
+  function _checkEscalateDispute(
+    uint256 _proposalId,
+    uint256 _amountPledgersForDispute,
+    uint256 _amountPledgersAgainstDispute,
+    uint256 _disputeCreatedAt,
+    DisputeParameters memory _disputeParameters
+  ) internal {
+    if (
+      (
+        _amountPledgersForDispute == _disputeParameters.maxNumberOfEscalations
+          && _amountPledgersAgainstDispute == _disputeParameters.maxNumberOfEscalations
+      )
+        || (
+          _amountPledgersForDispute == _amountPledgersAgainstDispute
+            && block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline
+        )
+    ) {
+      proposals[_proposalId].status = ProposalStatus.Escalated;
+      emit DisputeEscalated(_proposalId);
+    }
   }
 }
