@@ -1,0 +1,77 @@
+EBODisputeEscalationTest::Slash
+├── When proposal status has no resolution
+│   └── It should revert
+├── When called proposal status disputer won
+│   └── It should slash against pledgers
+└── When called proposal status disputer lost
+    └── It should slash for pledgers
+
+EBODisputeEscalationTest::ClaimEscalationNoResolution
+├── When proposal status has resolution
+│   └── It should revert
+├── When pledger already claim
+│   └── It should revert
+└── When called 
+    └── It should unbound the pledge amount
+    └── It should reduce pledges
+    └── It should emit EscalationNoResolutionClaimed
+
+EBODisputeEscalationTest::ClaimEscalationReward
+├── When proposal status has no resolution
+│   └── It should revert
+├── When pledger already claim
+│   └── It should revert
+├── When called dispute is resolve disputerWon
+│   └── It should unbound the pledge amount
+│   └── It should transfer the reward
+│   └── It should emit EscalationNoResolutionClaimed
+└── When called dispute is resolve disputerLost
+    └── It should unbound the pledge amount
+    └── It should transfer the reward
+    └── It should emit EscalationNoResolutionClaimed
+
+EBODisputeEscalationTest::PledgeForDispute
+├── When caller is not valid operator
+│   └── It should revert
+├── When proposal is not disputed
+│   └── It should revert
+├── When escalation is over
+│   └── It should revert
+├── When break tie during tying buffer
+│   └── It should revert
+├── When max escalation is reached
+│   └── It should revert
+├── When surpass by more than one
+│   └── It should revert
+└── When called pledge for and the dispute escalate
+    └── It should bond the pledge amount
+    └── It should pledge for
+    └── It should emit PledgedForDispute
+    └── It should emit DisputeEscalated
+
+EBODisputeEscalationTest::PledgeAgainstDispute
+├── When caller is not valid operator
+│   └── It should revert
+├── When proposal is not disputed
+│   └── It should revert
+├── When escalation is over
+│   └── It should revert
+├── When break tie during tying buffer
+│   └── It should revert
+├── When max escalation is reached
+│   └── It should revert
+├── When surpass by more than one
+│   └── It should revert
+└── When called pledge against and the dispute escalate
+    └── It should bond the pledge amount
+    └── It should pledge against
+    └── It should emit PledgedAgainstDispute
+    └── It should emit DisputeEscalated
+
+EBODisputeEscalationTest::SettleEscalation
+└── When called
+    └── It should resolve dispute
+
+EBODisputeEscalationTest::GetEscalationResult
+└── When called
+    └── It should return the escalation result

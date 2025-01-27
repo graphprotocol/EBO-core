@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {IERC20} from '@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 /**
@@ -44,7 +45,6 @@ interface IEBOStorage {
    * @param value The value of the proposal
    * @param proposer The address of the proposer
    * @param createdAt The creation time of the proposal
-   * @param proposalBond The bond of the proposal
    * @param disputeParameters The parameters of the dispute
    * @param status The status of the proposal
    */
@@ -71,7 +71,7 @@ interface IEBOStorage {
 
   /**
    * @notice Contains the parameters of a dispute
-   * @param bondSize The size of the bond
+   * @param pledgeBondSize The size of the bond of the pledges
    * @param escalationWindow The window of time in which the  escalation can be done
    * @param tyingBuffer The buffer for the tying condition
    * @param maxNumberOfEscalations The maximum number of escalations
@@ -79,7 +79,7 @@ interface IEBOStorage {
    * @param disputeWindow The window of time in which the dispute can be done
    */
   struct DisputeParameters {
-    uint256 bondSize;
+    uint256 pledgeBondSize;
     uint256 escalationWindow;
     uint256 tyingBuffer;
     uint256 maxNumberOfEscalations;
@@ -89,14 +89,12 @@ interface IEBOStorage {
 
   /**
    * @notice Contains the data of the result of an escalation. Is used by users to claim their pledges
-   * @param amountPerPledge  The amount of token paid to each of the winning pledgers
-   * @param bondSize             The size of the bond
-   * @param resolved              Whether the dispute has been resolved
+   * @param rewardPerPledge  The reward amount per pledge
+   * @param pledgeBondSize  The size of the bond of the pledges
    */
   struct EscalationResult {
-    uint256 amountPerPledge;
-    uint256 bondSize;
-    bool resolved;
+    uint256 rewardPerPledge;
+    uint256 pledgeBondSize;
   }
 
   /**
@@ -112,11 +110,74 @@ interface IEBOStorage {
   /*///////////////////////////////////////////////////////////////
                               VARIABLES
   //////////////////////////////////////////////////////////////*/
+
+  /**
+   * @notice Returns the typehash of the ArbitrableModule
+   * @return _arbitrableModuleTypehash The typehash of the ArbitrableModule
+   */
+  function ARBITRABLE_MODULE_TYPEHASH() external view returns (bytes32 _arbitrableModuleTypehash);
+
+  /**
+   * @notice Returns the typehash of the DisputeEscalationModule
+   * @return _disputeEscalationModuleTypehash The typehash of the DisputeEscalationModule
+   */
+  function DISPUTE_ESCALATION_MODULE_TYPEHASH() external view returns (bytes32 _disputeEscalationModuleTypehash);
+
+  /**
+   * @notice Returns the typehash of the HorizonBondingModule
+   * @return _horizonBondingModuleTypehash The typehash of the HorizonBondingModule
+   */
+  function HORIZON_BONDING_MODULE_TYPEHASH() external view returns (bytes32 _horizonBondingModuleTypehash);
+
+  /**
+   * @notice Returns the typehash of the EBOCoreModule
+   * @return _eboCoreModuleTypehash The typehash of the EBOCoreModule
+   */
+  function EBO_CORE_MODULE_TYPEHASH() external view returns (bytes32 _eboCoreModuleTypehash);
+
+  /**
+   * @notice Returns the maximum verifier cut
+   * @return _maxVerifierCut The maximum verifier cut
+   */
+  function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
+
+  /**
+   * @notice Returns the maximum users to slash
+   * @return _maxUsersToSlash The maximum users to slash
+   */
+  function MAX_USERS_TO_SLASH() external view returns (uint32 _maxUsersToSlash);
+
+  /**
+   * @notice Returns the address of the GRT token
+   * @return _grt The address of the GRT token
+   */
+  function grt() external view returns (IERC20 _grt);
   /**
    * @notice Returns the address of the HorizonStaking contract
    * @return _horizonStaking The address of the HorizonStaking contract
    */
   function horizonStaking() external view returns (IHorizonStaking _horizonStaking);
+
+  /**
+   * @notice Returns the parameters of the dispute
+   * @return _pledgeBondSize The bond size of the pledges
+   * @return _escalationWindow The escalation window
+   * @return _tyingBuffer The tying buffer
+   * @return _maxNumberOfEscalations The max number of escalations
+   * @return _escalationDeadline The escalation deadline
+   * @return _disputeWindow The dispute window
+   */
+  function disputeParameters()
+    external
+    view
+    returns (
+      uint256 _pledgeBondSize,
+      uint256 _escalationWindow,
+      uint256 _tyingBuffer,
+      uint256 _maxNumberOfEscalations,
+      uint256 _escalationDeadline,
+      uint256 _disputeWindow
+    );
 
   /**
    * @notice Returns the address of the council
@@ -137,16 +198,22 @@ interface IEBOStorage {
   function arbitrator() external view returns (address _arbitrator);
 
   /**
+   * @notice Returns the bond of the proposal
+   * @return _proposalBond The bond of the proposal
+   */
+  function proposalBond() external view returns (uint256 _proposalBond);
+
+  /**
    * @notice Returns the minimum thawing period
    * @return _minThawingPeriod The minimum thawing period
    */
   function minThawingPeriod() external view returns (uint64 _minThawingPeriod);
 
   /**
-   * @notice Returns the maximum verifier cut
-   * @return _maxVerifierCut The maximum verifier cut
+   * @notice Returns the maximum users to check
+   * @return _maxUsersToCheck The maximum users to check
    */
-  function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
+  function maxUsersToCheck() external view returns (uint128 _maxUsersToCheck);
 
   /**
    * @notice Returns the address of the module with the given hash
@@ -199,14 +266,13 @@ interface IEBOStorage {
   /**
    * @notice The escalation result of a dispute
    * @param _proposalId The ID of the dispute
-   * @return _amountPerPledge The amount of token paid to each of the winning pledgers
-   * @return _bondSize             The size of the bond required for bond escalation
-   * @return _resolved              Whether the dispute has been resolved
+   * @return _rewardPerPledge The amount of token paid to each of the winning pledgers
+   * @return _pledgeBondSize The size of the bond required for bond escalation
    */
   function escalationResults(uint256 _proposalId)
     external
     view
-    returns (uint256 _amountPerPledge, uint256 _bondSize, bool _resolved);
+    returns (uint256 _rewardPerPledge, uint256 _pledgeBondSize);
 
   /**
    * @notice Returns the amount of pledges that a particular pledger has made for a given dispute.
@@ -249,4 +315,19 @@ interface IEBOStorage {
     external
     view
     returns (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute);
+
+  /**
+   * @notice Returns the balance of the disputed proposal
+   * @param _proposalId The ID of the proposal
+   * @return _balance The balance of the dispute
+   */
+  function disputeBalances(uint256 _proposalId) external view returns (uint256 _balance);
+
+  /**
+   * @notice Returns true if the pledger has claimed
+   * @param _proposalId The ID of the proposal
+   * @param _pledger The address of the pledger
+   * @return _claimed True if the pledger has claimed
+   */
+  function pledgerClaimed(uint256 _proposalId, address _pledger) external view returns (bool _claimed);
 }

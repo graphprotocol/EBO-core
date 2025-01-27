@@ -20,19 +20,15 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * @param _proposalId The proposal ID
    */
   function _disputeResolved(uint256 _proposalId, ProposalStatus _disputeStatus) internal {
-    if (escalationResults[_proposalId].resolved) {
-      revert DisputeManager_AlreadyResolved();
-    }
-
     Proposal memory _proposal = proposals[_proposalId];
     Dispute memory _dispute = disputes[_proposalId];
-    DisputeParameters memory _disputeParameters = _proposal.disputeParameters;
     Escalation memory _escalation = escalations[_proposalId];
 
     uint256 _pledgesForDispute = _escalation.amountOfPledgesForDispute;
     uint256 _pledgesAgainstDispute = _escalation.amountOfPledgesAgainstDispute;
     uint256 _pledgesLength = _pledgesForDispute + _pledgesAgainstDispute;
-    uint256 _bondSize = _disputeParameters.bondSize;
+    uint256 _pledgeBondSize = _proposal.disputeParameters.pledgeBondSize;
+    uint256 _proposalBond = _proposal.proposalBond;
     bool _disputerWon;
 
     if (_disputeStatus == ProposalStatus.NoResolution) {
@@ -41,24 +37,23 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
       if (_pledgesLength > 0) {
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _bondSize, bondSize: _bondSize, resolved: true});
+          EscalationResult({rewardPerPledge: _pledgeBondSize, pledgeBondSize: _pledgeBondSize});
 
-        emit DisputeSettled({
-          _proposalId: _proposalId,
-          _amountPerPledge: _bondSize,
-          _winningPledgersLength: _pledgesLength
-        });
+        emit DisputeSettled(_proposalId, _pledgeBondSize, _pledgesLength);
       }
-      _release(_dispute.disputer, _proposalId, _bondSize);
+
+      _release(_dispute.disputer, _proposalId, _proposalBond);
     }
 
     if (_disputeStatus == ProposalStatus.None) {
-      if (block.timestamp < _dispute.createdAt + _disputeParameters.escalationDeadline + _disputeParameters.tyingBuffer)
-      {
+      if (
+        block.timestamp
+          < _dispute.createdAt + _proposal.disputeParameters.escalationDeadline + _proposal.disputeParameters.tyingBuffer
+      ) {
         revert DisputeManager_EscalationNotOver();
       }
 
-      if (_proposal.status != IEBOStorage.ProposalStatus.Active) {
+      if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) {
         revert DisputeManager_EscalationCantBeSettled();
       }
 
@@ -76,23 +71,23 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       _disputerWon = _disputeStatus == ProposalStatus.DisputerWon;
 
       if (_pledgesLength > 0) {
-        uint256 _amountPerPledge = _disputerWon
-          ? _bondSize + FixedPointMathLib.mulDivDown(_pledgesAgainstDispute, _bondSize, _pledgesForDispute)
-          : _bondSize + FixedPointMathLib.mulDivDown(_pledgesForDispute, _bondSize, _pledgesAgainstDispute);
+        uint256 _rewardPerPledge = _disputerWon
+          ? _pledgeBondSize + FixedPointMathLib.mulDivDown(_pledgesAgainstDispute, _pledgeBondSize, _pledgesForDispute)
+          : _pledgeBondSize + FixedPointMathLib.mulDivDown(_pledgesForDispute, _pledgeBondSize, _pledgesAgainstDispute);
 
         uint256 _winningPledgersLength = _disputerWon ? _pledgesForDispute : _pledgesAgainstDispute;
 
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, resolved: true});
+          EscalationResult({rewardPerPledge: _rewardPerPledge, pledgeBondSize: _pledgeBondSize});
 
-        emit DisputeSettled(_proposalId, _amountPerPledge, _winningPledgersLength);
+        emit DisputeSettled(_proposalId, _rewardPerPledge, _winningPledgersLength);
       }
 
       _pay({
         _proposalId: _proposalId,
         _payer: _disputerWon ? _proposal.proposer : _dispute.disputer,
         _receiver: _disputerWon ? _dispute.disputer : _proposal.proposer,
-        _amount: _bondSize
+        _amount: _proposalBond
       });
     }
 
@@ -102,11 +97,42 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     // If the disputer won release the bond to the disputer
     // If the disputer lost or there was no resolution, release the bond to the proposer
     if (_disputerWon) {
-      _release(_dispute.disputer, _proposalId, _bondSize);
+      _release(_dispute.disputer, _proposalId, _proposalBond);
     } else {
-      _release(_proposal.proposer, _proposalId, _bondSize);
+      _release(_proposal.proposer, _proposalId, _proposalBond);
     }
 
     emit ProposalStatusUpdated(_proposalId, _disputeStatus);
+  }
+
+  /**
+   * @notice Check if the dispute should be escalated
+   * @dev This function is called when a pledge is made for or against a dispute or when the dispute is going to be settled
+   * @param _proposalId The ID of the proposal
+   * @param _amountPledgersForDispute The amount of pledges for the dispute
+   * @param _amountPledgersAgainstDispute The amount of pledges against the dispute
+   * @param _disputeCreatedAt The creation time of the dispute
+   * @param _disputeParameters The dispute parameters
+   */
+  function _checkEscalateDispute(
+    uint256 _proposalId,
+    uint256 _amountPledgersForDispute,
+    uint256 _amountPledgersAgainstDispute,
+    uint256 _disputeCreatedAt,
+    DisputeParameters memory _disputeParameters
+  ) internal {
+    if (
+      (
+        _amountPledgersForDispute == _disputeParameters.maxNumberOfEscalations
+          && _amountPledgersAgainstDispute == _disputeParameters.maxNumberOfEscalations
+      )
+        || (
+          _amountPledgersForDispute == _amountPledgersAgainstDispute
+            && block.timestamp >= _disputeCreatedAt + _disputeParameters.escalationDeadline
+        )
+    ) {
+      proposals[_proposalId].status = ProposalStatus.Escalated;
+      emit DisputeEscalated(_proposalId);
+    }
   }
 }

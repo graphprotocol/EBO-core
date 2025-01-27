@@ -15,10 +15,10 @@ interface IDisputeManager {
   /**
    * @notice Emitted when a dispute is settled
    * @param _proposalId The proposal ID
-   * @param _amountPerPledge The amount per pledge
+   * @param _rewardPerPledge The reward per pledge
    * @param _winningPledgersLength The length of the winning pledgers
    */
-  event DisputeSettled(uint256 indexed _proposalId, uint256 _amountPerPledge, uint256 _winningPledgersLength);
+  event DisputeSettled(uint256 indexed _proposalId, uint256 _rewardPerPledge, uint256 _winningPledgersLength);
 
   /**
    * @notice Emitted when a proposal status is updated
@@ -26,6 +26,12 @@ interface IDisputeManager {
    * @param _status The proposal status
    */
   event ProposalStatusUpdated(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
+
+  /**
+   * @notice Emitted when a dispute is escalated
+   * @param _proposalId The proposal ID
+   */
+  event DisputeEscalated(uint256 indexed _proposalId);
 
   /*///////////////////////////////////////////////////////////////
                               ERRORS

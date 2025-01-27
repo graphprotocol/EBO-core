@@ -14,7 +14,8 @@ import {EBOStorage} from 'contracts/common/EBOStorage.sol';
  * @title EBO contract
  * @notice Contains all the EBO logic and delegates the calls to the respective modules
  */
-contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
+//TODO : REMOVE ABSTRACT ONCE ALL MODULES ARE IMPLEMENTED
+abstract contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
   constructor() {
     _disableInitializers();
   }
@@ -23,15 +24,15 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
     arbitrator = _init.arbitrator;
     council = _init.council;
     horizonStaking = IHorizonStaking(_init.horizonStaking);
-    GRT = IERC20(_init.grt);
+    grt = IERC20(_init.grt);
     // modules
     modules[ARBITRABLE_MODULE_TYPEHASH] = _init.arbitrableModule;
     modules[DISPUTE_ESCALATION_MODULE_TYPEHASH] = _init.disputeEscalationModule;
     modules[HORIZON_BONDING_MODULE_TYPEHASH] = _init.horizonBondingModule;
     modules[EBO_CORE_MODULE_TYPEHASH] = _init.eboCoreModule;
     //
-    minThawingPeriod = _init._minThawingPeriod;
-    maxUsersToCheck = _init._maxUsersToCheck;
+    minThawingPeriod = _init.minThawingPeriod;
+    maxUsersToCheck = _init.maxUsersToCheck;
 
     __Ownable_init(_init.arbitrator);
   }

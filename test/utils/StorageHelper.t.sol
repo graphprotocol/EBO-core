@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
+import {EBOStorage, IERC20, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
+
+import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
 /**
  * @title EBOStorageHelper
  * @notice Helper contract for EBOStorage
  */
 contract StorageHelper is EBOStorage {
+  using EnumerableSet for EnumerableSet.AddressSet;
+
   /**
    * @notice Sets all storage variables
    *
@@ -26,6 +30,15 @@ contract StorageHelper is EBOStorage {
     arbitrator = _arbitrator;
     council = _council;
     pendingCouncil = _pendingCouncil;
+  }
+
+  /**
+   * @notice Sets the GRT address
+   *
+   * @param _grt The GRT address
+   */
+  function setGRTForTest(IERC20 _grt) external {
+    grt = _grt;
   }
 
   /**
@@ -65,12 +78,49 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
+   * @notice Sets the proposal bond
+   *
+   * @param _proposalBond The proposal bond
+   */
+  function setProposalBondForTest(uint256 _proposalBond) external {
+    proposalBond = _proposalBond;
+  }
+
+  /**
    * @notice Sets the min thawing period
    *
    * @param _minThawingPeriod The min thawing period
    */
   function setMinThawingPeriodForTest(uint64 _minThawingPeriod) external {
     minThawingPeriod = _minThawingPeriod;
+  }
+
+  /**
+   * @notice Sets the dispute parameters
+   *
+   * @param _pledgeBondSize The pledges bond size
+   * @param _escalationWindow The escalation window
+   * @param _tyingBuffer The tying buffer
+   * @param _maxNumberOfEscalations The max number of escalations
+   * @param _escalationDeadline The escalation deadline
+   * @param _disputeWindow The dispute window
+   */
+  function setDisputeParametersForTest(
+    uint256 _pledgeBondSize,
+    uint256 _escalationWindow,
+    uint256 _tyingBuffer,
+    uint256 _maxNumberOfEscalations,
+    uint256 _escalationDeadline,
+    uint256 _disputeWindow
+  ) external {
+    disputeParameters = DisputeParameters({
+      pledgeBondSize: _pledgeBondSize,
+      escalationWindow: _escalationWindow,
+      tyingBuffer: _tyingBuffer,
+      maxNumberOfEscalations: _maxNumberOfEscalations,
+      escalationDeadline: _escalationDeadline,
+      disputeWindow: _disputeWindow
+    });
   }
 
   /**
@@ -144,12 +194,12 @@ contract StorageHelper is EBOStorage {
    * @notice Sets the escalation results
    *
    * @param _proposalId The proposal ID
-   * @param _amountPerPledge The amount per pledge
-   * @param _bondSize The bond size
+   * @param _rewardPerPledge The reward per pledge
+   * @param _pledgeBondSize The pledges bond size
    */
-  function setEscalationResultsForTest(uint256 _proposalId, uint256 _amountPerPledge, uint256 _bondSize) external {
+  function setEscalationResultsForTest(uint256 _proposalId, uint256 _rewardPerPledge, uint256 _pledgeBondSize) external {
     escalationResults[_proposalId] =
-      EscalationResult({amountPerPledge: _amountPerPledge, bondSize: _bondSize, resolved: true});
+      EscalationResult({rewardPerPledge: _rewardPerPledge, pledgeBondSize: _pledgeBondSize});
   }
 
   /**
@@ -211,5 +261,29 @@ contract StorageHelper is EBOStorage {
       amountOfPledgesForDispute: _amountOfPledgesForDispute,
       amountOfPledgesAgainstDispute: _amountOfPledgesAgainstDispute
     });
+  }
+
+  /**
+   * @notice Sets the dispute parameters
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function setDisputePledgers(uint256 _proposalId, address _pledger) external {
+    _disputePledgers[_proposalId].add(_pledger);
+  }
+
+  /**
+   * @notice Sets the pledger claimed
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function setPledgerClaimedForTest(uint256 _proposalId, address _pledger, bool _claimed) external {
+    pledgerClaimed[_proposalId][_pledger] = _claimed;
+  }
+
+  function setDisputeBalancesForTest(uint256 _proposalId, uint256 _amount) external {
+    disputeBalances[_proposalId] = _amount;
   }
 }

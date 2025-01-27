@@ -33,7 +33,7 @@ interface IEBO is IEBODisputeEscalation, IEBOCore, ISemver {
     address horizonBondingModule;
     address eboCoreModule;
     //
-    uint64 _minThawingPeriod;
-    uint128 _maxUsersToCheck;
+    uint64 minThawingPeriod;
+    uint128 maxUsersToCheck;
   }
 }
