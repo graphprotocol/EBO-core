@@ -58,11 +58,6 @@ interface IEBODisputeEscalation {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Thrown when no escalation result is not found
-   */
-  error EBODisputeEscalation_NoEscalationResult();
-
-  /**
    * @notice Thrown when the reward is already claimed
    */
   error EBODisputeEscalation_AlreadyClaimed();
@@ -76,16 +71,6 @@ interface IEBODisputeEscalation {
    * @notice Thrown when the dispute has resolution
    */
   error EBODisputeEscalation_DisputeHasResolution();
-
-  /**
-   * @notice Thrown when the bond escalation is not over
-   */
-  error EBODisputeEscalation_BondEscalationNotOver();
-
-  /**
-   * @notice Thrown when the bond escalation can't be settled
-   */
-  error EBODisputeEscalation_BondEscalationCantBeSettled();
 
   /**
    * @notice Thrown when the dispute is not escalated
@@ -159,10 +144,10 @@ interface IEBODisputeEscalation {
   function pledgeAgainstDispute(uint256 _proposalId, address _serviceProvider) external;
 
   /**
-   * @notice Settle the escalation
+   * @notice Settle the dispute
    * @param _proposalId The proposal ID
    */
-  function settleEscalation(uint256 _proposalId) external;
+  function settleDispute(uint256 _proposalId) external;
 
   /**
    * @notice Get the escalation result

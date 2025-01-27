@@ -91,12 +91,10 @@ interface IEBOStorage {
    * @notice Contains the data of the result of an escalation. Is used by users to claim their pledges
    * @param amountPerPledge  The amount of token paid to each of the winning pledgers
    * @param pledgeBondSize  The size of the bond of the pledges
-   * @param resolved              Whether the dispute has been resolved
    */
   struct EscalationResult {
     uint256 amountPerPledge;
     uint256 pledgeBondSize;
-    bool resolved;
   }
 
   /**
@@ -270,12 +268,11 @@ interface IEBOStorage {
    * @param _proposalId The ID of the dispute
    * @return _amountPerPledge The amount of token paid to each of the winning pledgers
    * @return _pledgeBondSize The size of the bond required for bond escalation
-   * @return _resolved              Whether the dispute has been resolved
    */
   function escalationResults(uint256 _proposalId)
     external
     view
-    returns (uint256 _amountPerPledge, uint256 _pledgeBondSize, bool _resolved);
+    returns (uint256 _amountPerPledge, uint256 _pledgeBondSize);
 
   /**
    * @notice Returns the amount of pledges that a particular pledger has made for a given dispute.

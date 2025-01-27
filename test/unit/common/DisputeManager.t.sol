@@ -40,18 +40,6 @@ contract DisputeManagerTestResolveDispute is Helpers {
   }
 
   /**
-   * @notice Tests that _disputeResolved reverts if the dispute has already been resolved
-   * @param _proposalId The proposal ID
-   */
-  function test_RevertWhen_ProposalIdIsAlreadyResolved(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    disputeManager.setEscalationResultsForTest(_proposalId, 0, 0);
-
-    vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_AlreadyResolved.selector));
-    disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
-  }
-
-  /**
    * @notice Tests that _disputeResolved reverts if the escalation is not over
    * @param _proposalId The proposal ID
    * @param _escalationDeadline The escalation deadline
@@ -127,7 +115,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
       0,
       0,
       IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.Active
+      IEBOStorage.ProposalStatus.Disputed
     );
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
     disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
@@ -170,7 +158,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
       0,
       _proposalBond,
       IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.Active
+      IEBOStorage.ProposalStatus.Disputed
     );
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(disputer, _proposalBond);
@@ -233,7 +221,7 @@ contract DisputeManagerTestResolveDispute is Helpers {
       0,
       _proposalBond,
       IEBOStorage.DisputeParameters(_pledgeBondSize, 0, 0, 0, 0, 0),
-      IEBOStorage.ProposalStatus.Active
+      IEBOStorage.ProposalStatus.Disputed
     );
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(proposer, _proposalBond);
@@ -457,13 +445,11 @@ contract DisputeManagerTestResolveDispute is Helpers {
     uint256 _expectedBondSize
   ) internal {
     (,,,,,,, _status) = disputeManager.proposals(_proposalId);
-    (uint256 _resultAmountPerPledge, uint256 _resultBondSize, bool _resultResolved) =
-      disputeManager.escalationResults(_proposalId);
+    (uint256 _resultAmountPerPledge, uint256 _resultBondSize) = disputeManager.escalationResults(_proposalId);
 
     assertEq(uint8(_status), uint8(_expectedStatus));
     assertEq(_resultAmountPerPledge, _expectedAmountPerPledge);
     assertEq(_resultBondSize, _expectedBondSize);
-    assertEq(_resultResolved, true);
 
     uint256 _amount;
     uint256 _totalBonded;

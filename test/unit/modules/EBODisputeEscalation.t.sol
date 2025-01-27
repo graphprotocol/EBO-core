@@ -44,21 +44,6 @@ contract EBODisputeEscalationTest is Helpers {
   }
 
   /**
-   * @notice Test that the contract reverts when the escalation is not resolved
-   * @param _proposalId The proposal ID
-   * @param _usersToSlash The number of users to slash
-   * @param _maxUsersToSlash The maximum number of users to slash
-   */
-  function test_SlashRevertWhen_EscalationIsNotResolved(
-    uint256 _proposalId,
-    uint256 _usersToSlash,
-    uint256 _maxUsersToSlash
-  ) external {
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_NoEscalationResult.selector));
-    eboDisputeEscalation.slash(_proposalId, _usersToSlash, _maxUsersToSlash);
-  }
-
-  /**
    * @notice Test that the contract reverts when the proposal status is NoResolution
    * @param _proposalId The proposal ID
    * @param _usersToSlash The number of users to slash
@@ -234,19 +219,6 @@ contract EBODisputeEscalationTest is Helpers {
   }
 
   /**
-   * @notice Test that claimEscalationNoResolution reverts when the escalation is not resolved
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   */
-  function test_ClaimEscalationNoResolutionRevertWhen_EscalationIsNotResolved(
-    uint256 _proposalId,
-    address _pledger
-  ) external {
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_NoEscalationResult.selector));
-    eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
-  }
-
-  /**
    * @notice Test that claimEscalationNoResolution reverts when the proposal status has resolution
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
@@ -333,16 +305,6 @@ contract EBODisputeEscalationTest is Helpers {
     assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
-  }
-
-  /**
-   * @notice Test that claimEscalationReward reverts when the escalation is not resolved
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   */
-  function test_ClaimEscalationRewardRevertWhen_EscalationIsNotResolved(uint256 _proposalId, address _pledger) external {
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_NoEscalationResult.selector));
-    eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
   }
 
   /**
@@ -964,14 +926,14 @@ contract EBODisputeEscalationTest is Helpers {
   }
 
   /**
-   * @notice Test that settleEscalation works when called
+   * @notice Test that settleDispute works when called
    * @dev As all internal is tested, we only need to test that the function is callable
    * @param _proposalId The proposal ID
    */
   function test_SettleEscalationWhenCalled(uint256 _proposalId) external {
     eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
-    vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_AlreadyResolved.selector));
-    eboDisputeEscalation.settleEscalation(_proposalId);
+    vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_EscalationCantBeSettled.selector));
+    eboDisputeEscalation.settleDispute(_proposalId);
   }
 
   /**
@@ -994,7 +956,6 @@ contract EBODisputeEscalationTest is Helpers {
 
     assertEq(_escalationResult.amountPerPledge, _amountPerPledge);
     assertEq(_escalationResult.pledgeBondSize, _pledgeBondSize);
-    assertEq(_escalationResult.resolved, true);
   }
 
   /**

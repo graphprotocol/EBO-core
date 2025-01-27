@@ -1,6 +1,4 @@
 DisputeManagerTest::ResolveDispute
-├── When proposal id is already resolved
-│   └── It should revert
 ├── When escalation is not over
 │   └── It should revert
 ├── When proposal status is not active

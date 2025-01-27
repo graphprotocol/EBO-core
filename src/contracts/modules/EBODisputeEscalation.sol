@@ -21,10 +21,6 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
   /// @inheritdoc IEBODisputeEscalation
   function slash(uint256 _proposalId, uint256 _usersToSlash, uint256 _maxUsersToSlash) external {
-    EscalationResult memory _result = escalationResults[_proposalId];
-
-    if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
-
     Proposal memory _proposal = proposals[_proposalId];
     ProposalStatus _status = _proposal.status;
 
@@ -32,18 +28,19 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       revert EBODisputeEscalation_DisputeHasNoResolution();
     }
 
+    EscalationResult memory _result = escalationResults[_proposalId];
+
     _slash(_proposalId, _usersToSlash, _maxUsersToSlash, _result.pledgeBondSize, _status);
   }
 
   /// @inheritdoc IEBODisputeEscalation
   function claimEscalationNoResolution(uint256 _proposalId, address _pledger) external {
-    EscalationResult memory _result = escalationResults[_proposalId];
-    if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
-
     Proposal memory _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.NoResolution) revert EBODisputeEscalation_DisputeHasResolution();
 
     if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_AlreadyClaimed();
+
+    EscalationResult memory _result = escalationResults[_proposalId];
 
     uint256 _numberOfPledges = pledgesForDispute[_proposalId][_pledger] + pledgesAgainstDispute[_proposalId][_pledger];
     uint256 _pledgeAmount = _result.pledgeBondSize * _numberOfPledges;
@@ -64,9 +61,6 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
   /// @inheritdoc IEBODisputeEscalation
   function claimEscalationReward(uint256 _proposalId, address _pledger) external {
-    EscalationResult memory _result = escalationResults[_proposalId];
-    if (!_result.resolved) revert EBODisputeEscalation_NoEscalationResult();
-
     Proposal memory _proposal = proposals[_proposalId];
     ProposalStatus _status = _proposal.status;
 
@@ -74,6 +68,8 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       revert EBODisputeEscalation_DisputeHasNoResolution();
     }
     if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_AlreadyClaimed();
+
+    EscalationResult memory _result = escalationResults[_proposalId];
 
     pledgerClaimed[_proposalId][_pledger] = true;
 
@@ -127,7 +123,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
   }
 
   /// @inheritdoc IEBODisputeEscalation
-  function settleEscalation(uint256 _proposalId) external {
+  function settleDispute(uint256 _proposalId) external {
     _disputeResolved(_proposalId, ProposalStatus.None);
   }
 

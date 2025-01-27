@@ -20,10 +20,6 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * @param _proposalId The proposal ID
    */
   function _disputeResolved(uint256 _proposalId, ProposalStatus _disputeStatus) internal {
-    if (escalationResults[_proposalId].resolved) {
-      revert DisputeManager_AlreadyResolved();
-    }
-
     Proposal memory _proposal = proposals[_proposalId];
     Dispute memory _dispute = disputes[_proposalId];
     Escalation memory _escalation = escalations[_proposalId];
@@ -41,11 +37,11 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
       if (_pledgesLength > 0) {
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _pledgeBondSize, pledgeBondSize: _pledgeBondSize, resolved: true});
+          EscalationResult({amountPerPledge: _pledgeBondSize, pledgeBondSize: _pledgeBondSize});
 
         emit DisputeSettled(_proposalId, _pledgeBondSize, _pledgesLength);
       }
-      // TODO: CHECK IF THE AMOUNT IS PROPOSAL BOND OR BOND SIZE
+
       _release(_dispute.disputer, _proposalId, _proposalBond);
     }
 
@@ -57,7 +53,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
         revert DisputeManager_EscalationNotOver();
       }
 
-      if (_proposal.status != IEBOStorage.ProposalStatus.Active) {
+      if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) {
         revert DisputeManager_EscalationCantBeSettled();
       }
 
@@ -82,12 +78,11 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
         uint256 _winningPledgersLength = _disputerWon ? _pledgesForDispute : _pledgesAgainstDispute;
 
         escalationResults[_proposalId] =
-          EscalationResult({amountPerPledge: _amountPerPledge, pledgeBondSize: _pledgeBondSize, resolved: true});
+          EscalationResult({amountPerPledge: _amountPerPledge, pledgeBondSize: _pledgeBondSize});
 
         emit DisputeSettled(_proposalId, _amountPerPledge, _winningPledgersLength);
       }
 
-      // TODO: CHECK IF THE AMOUNT IS PROPOSAL BOND OR BOND SIZE
       _pay({
         _proposalId: _proposalId,
         _payer: _disputerWon ? _proposal.proposer : _dispute.disputer,
@@ -101,7 +96,6 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
     // If the disputer won release the bond to the disputer
     // If the disputer lost or there was no resolution, release the bond to the proposer
-    // TODO: CHECK IF THE AMOUNT IS PROPOSAL BOND OR BOND SIZE
     if (_disputerWon) {
       _release(_dispute.disputer, _proposalId, _proposalBond);
     } else {
