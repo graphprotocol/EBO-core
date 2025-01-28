@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {EBOStorage, IERC20, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
+import {EBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
@@ -11,6 +11,7 @@ import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet
  */
 contract StorageHelper is EBOStorage {
   using EnumerableSet for EnumerableSet.AddressSet;
+  using EnumerableSet for EnumerableSet.Bytes32Set;
 
   /**
    * @notice Sets all storage variables
@@ -160,7 +161,7 @@ contract StorageHelper is EBOStorage {
    * @param _proposalId The proposal ID
    * @param _epoch The epoch
    * @param _chainId The chain ID
-   * @param _value The value
+   * @param _blockNumber The block number
    * @param _proposer The proposer
    * @param _createdAt The created at
    * @param _proposalBond The proposal bond
@@ -171,7 +172,7 @@ contract StorageHelper is EBOStorage {
     uint256 _proposalId,
     uint256 _epoch,
     string memory _chainId,
-    uint256 _value,
+    uint256 _blockNumber,
     address _proposer,
     uint256 _createdAt,
     uint256 _proposalBond,
@@ -181,7 +182,7 @@ contract StorageHelper is EBOStorage {
     proposals[_proposalId] = Proposal({
       epoch: _epoch,
       chainId: _chainId,
-      value: _value,
+      blockNumber: _blockNumber,
       proposer: _proposer,
       createdAt: _createdAt,
       proposalBond: _proposalBond,
@@ -283,7 +284,79 @@ contract StorageHelper is EBOStorage {
     pledgerClaimed[_proposalId][_pledger] = _claimed;
   }
 
+  /**
+   * @notice Sets the dispute balances
+   *
+   * @param _proposalId The proposal ID
+   * @param _amount The amount
+   */
   function setDisputeBalancesForTest(uint256 _proposalId, uint256 _amount) external {
     disputeBalances[_proposalId] = _amount;
+  }
+
+  /**
+   * @notice Sets the active proposal
+   *
+   * @param _epoch The epoch
+   * @param _encodedChainId The encoded chain ID
+   * @param _proposalId The proposal ID
+   */
+  function setActiveProposalForTest(uint256 _epoch, bytes32 _encodedChainId, uint256 _proposalId) external {
+    activeProposal[_epoch][_encodedChainId] = _proposalId;
+  }
+
+  /**
+   * @notice Sets the proposal ID
+   *
+   * @param _proposalId The proposal ID
+   */
+  function setProposalIdForTest(uint256 _proposalId) external {
+    proposalId = _proposalId;
+  }
+
+  /**
+   * @notice Sets the epoch manager
+   *
+   * @param _epochManager The epoch manager
+   */
+  function setEpochManagerForTest(IEpochManager _epochManager) external {
+    epochManager = _epochManager;
+  }
+
+  /**
+   * @notice Sets the chain IDs allowed
+   *
+   * @param _chainId The chain ID
+   */
+  function setChainIdsAllowedForTest(string memory _chainId) external {
+    chainIdsAllowed[keccak256(abi.encodePacked(_chainId))] = true;
+  }
+
+  /**
+   * @notice Sets the start epoch
+   *
+   * @param _startEpoch The start epoch
+   */
+  function setStartEpochForTest(uint256 _startEpoch) external {
+    startEpoch = _startEpoch;
+  }
+
+  /**
+   * @notice Sets the max users to check
+   *
+   * @param _maxUsersToCheck The max users to check
+   */
+  function setMaxUsersToCheckForTest(uint128 _maxUsersToCheck) external {
+    maxUsersToCheck = _maxUsersToCheck;
+  }
+
+  /**
+   * @notice Gets the dispute pledgers length
+   *
+   * @param _proposalId The proposal ID
+   * @return _length The dispute pledgers length
+   */
+  function getDisputePledgersLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
+    _length = _disputePledgers[_proposalId].length();
   }
 }

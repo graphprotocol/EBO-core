@@ -14,16 +14,18 @@ contract Helpers is Test {
   address public pendingCouncil;
   address public horizonStaking;
   address public grt;
+  address public epochManager;
+
   /**
    * @notice Sets up the contract state
    */
-
   function setUp() public virtual {
     arbitrator = makeAddr('arbitrator');
     council = makeAddr('council');
     pendingCouncil = makeAddr('pendingCouncil');
     horizonStaking = makeAddr('horizonStaking');
     grt = makeAddr('grt');
+    epochManager = makeAddr('epochManager');
   }
 
   /**

@@ -21,11 +21,11 @@ interface IDisputeManager {
   event DisputeSettled(uint256 indexed _proposalId, uint256 _rewardPerPledge, uint256 _winningPledgersLength);
 
   /**
-   * @notice Emitted when a proposal status is updated
+   * @notice Emitted when a proposal status is resolved
    * @param _proposalId The proposal ID
    * @param _status The proposal status
    */
-  event ProposalStatusUpdated(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
+  event ProposalResolved(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
 
   /**
    * @notice Emitted when a dispute is escalated

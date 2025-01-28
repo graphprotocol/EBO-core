@@ -23,7 +23,7 @@ contract DisputeManagerTest is Helpers {
 
   /// Events
   event DisputeSettled(uint256 indexed _proposalId, uint256 _rewardPerPledge, uint256 _winningPledgersLength);
-  event ProposalStatusUpdated(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
+  event ProposalResolved(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
   event DisputeEscalated(uint256 indexed _proposalId);
 
   /// Variables
@@ -179,9 +179,9 @@ contract DisputeManagerTest is Helpers {
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _rewardPerPledge, _pledgesForDispute);
 
-    // It should emit ProposalStatusUpdated
+    // It should emit ProposalResolved
     vm.expectEmit();
-    emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    emit ProposalResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
 
@@ -242,9 +242,9 @@ contract DisputeManagerTest is Helpers {
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _rewardPerPledge, _pledgesAgainstDispute);
 
-    // It should emit ProposalStatusUpdated
+    // It should emit ProposalResolved
     vm.expectEmit();
-    emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    emit ProposalResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
 
@@ -297,9 +297,9 @@ contract DisputeManagerTest is Helpers {
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _pledgeBondSize, _pledgesForDispute + _pledgesAgainstDispute);
 
-    // It should emit ProposalStatusUpdated
+    // It should emit ProposalResolved
     vm.expectEmit();
-    emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit ProposalResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
@@ -360,9 +360,9 @@ contract DisputeManagerTest is Helpers {
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _rewardPerPledge, _pledgesForDispute);
 
-    // It should emit ProposalStatusUpdated
+    // It should emit ProposalResolved
     vm.expectEmit();
-    emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    emit ProposalResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
@@ -423,9 +423,9 @@ contract DisputeManagerTest is Helpers {
     vm.expectEmit();
     emit DisputeSettled(_proposalId, _rewardPerPledge, _pledgesAgainstDispute);
 
-    // It should emit ProposalStatusUpdated
+    // It should emit ProposalResolved
     vm.expectEmit();
-    emit ProposalStatusUpdated(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    emit ProposalResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 

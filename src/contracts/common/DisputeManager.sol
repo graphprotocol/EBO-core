@@ -102,7 +102,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       _release(_proposal.proposer, _proposalId, _proposalBond);
     }
 
-    emit ProposalStatusUpdated(_proposalId, _disputeStatus);
+    emit ProposalResolved(_proposalId, _disputeStatus);
   }
 
   /**
@@ -113,6 +113,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * @param _amountPledgersAgainstDispute The amount of pledges against the dispute
    * @param _disputeCreatedAt The creation time of the dispute
    * @param _disputeParameters The dispute parameters
+   * @return _escalated True if the dispute should be escalated
    */
   function _checkEscalateDispute(
     uint256 _proposalId,
@@ -120,7 +121,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     uint256 _amountPledgersAgainstDispute,
     uint256 _disputeCreatedAt,
     DisputeParameters memory _disputeParameters
-  ) internal {
+  ) internal returns (bool _escalated) {
     if (
       (
         _amountPledgersForDispute == _disputeParameters.maxNumberOfEscalations
@@ -132,6 +133,8 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
         )
     ) {
       proposals[_proposalId].status = ProposalStatus.Escalated;
+      _escalated = true;
+
       emit DisputeEscalated(_proposalId);
     }
   }

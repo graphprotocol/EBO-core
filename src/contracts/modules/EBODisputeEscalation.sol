@@ -52,7 +52,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     // Release the pledge amount to the pledger
     _unbond(_pledger, _pledgeAmount);
 
-    if (_disputePledgers[_proposalId].length() == 0) {
+    if (disputeBalances[_proposalId] == 0) {
       delete _disputePledgers[_proposalId];
     }
 
@@ -97,7 +97,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
     pledges[_proposalId] -= _claimAmount;
 
-    if (_disputePledgers[_proposalId].length() == 0) {
+    if (disputeBalances[_proposalId] == 0) {
       delete _disputePledgers[_proposalId];
     }
 

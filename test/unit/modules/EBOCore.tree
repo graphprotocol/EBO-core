@@ -1,0 +1,54 @@
+EBOCoreTest::Propose
+├── When caller is not valid operator
+│   └── It should revert
+├── When epoch is greater than the current
+│   └── It should revert
+├── When epoch is lower than the start epoch
+│   └── It should revert
+├── When chain is not added
+│   └── It should revert
+├── When proposal is active
+│   └── It should revert
+└── When called create new proposal
+    ├── It should emit ProposalCreated
+    └── It should create and store the proposal
+
+EBOCoreTest::Dispute
+├── When caller is not valid operator
+│   └── It should revert
+├── When proposal is not active
+│   └── It should revert
+├── When proposal is already disputed
+│   └── It should revert
+├── When dispute window is over
+│   └── It should revert
+└── When called dispute a proposal
+    ├── It should emit ProposalDisputed
+    └── It should create and store the dispute
+
+EBOCoreTest::Escalate
+├── When proposal is not disputed
+│   └── It should revert
+├── When proposal cannot be escalated
+│   └── It should revert
+└── When pledgers for and against are in a tie and reach the escalation deadline
+    └── It should emit DisputeEscalated
+
+EBOCoreTest::Resolve
+├── When caller is not arbitrator
+│   └── It should revert
+├── When proposal is not escalated
+│   └── It should revert
+├── When the status is not valid
+│   └── It should revert
+└── When called
+    └── It should resolve dispute
+
+EBOCoreTest::Finalize
+├── When proposal is not active
+│   └── It should revert
+├── When dispute window is not over
+│   └── It should revert
+└── When called finalize a proposal
+    ├── It should emit ProposalFinalized
+    └── It should release the proposer bond

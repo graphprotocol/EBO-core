@@ -1,8 +1,146 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {IEBOStorage} from '../common/IEBOStorage.sol';
+
 /**
  * @title IEBOCore
  * @notice Interface for the EBOCore abstract contract
  */
-interface IEBOCore {}
+interface IEBOCore {
+  /*///////////////////////////////////////////////////////////////
+                              EVENTS
+  //////////////////////////////////////////////////////////////*/
+
+  /**
+   * @notice Emitted when a proposal is created
+   * @param _proposalId The ID of the proposal
+   * @param _epoch The epoch of the proposal
+   * @param _chainId The chain ID of the proposal
+   * @param _blockNumber The block number of the proposed chain ID
+   * @param _serviceProvider The address of the service provider
+   */
+  event ProposalCreated(
+    uint256 indexed _proposalId,
+    uint256 indexed _epoch,
+    string indexed _chainId,
+    uint256 _blockNumber,
+    address _serviceProvider
+  );
+
+  /**
+   * @notice Emitted when a proposal is disputed
+   * @param _proposalId The ID of the proposal
+   */
+  event ProposalDisputed(uint256 indexed _proposalId);
+
+  /**
+   * @notice Emitted when a proposal is escalated
+   * @param _proposalId The ID of the proposal
+   */
+  event ProposalEscalated(uint256 indexed _proposalId);
+
+  /**
+   * @notice Emitted when a proposal is finalized
+   * @param _proposalId The ID of the proposal
+   */
+  event ProposalFinalized(uint256 indexed _proposalId);
+
+  /*///////////////////////////////////////////////////////////////
+                              EVENTS
+  //////////////////////////////////////////////////////////////*/
+
+  /**
+   * @notice Thrown when the epoch is invalid
+   */
+  error EBOCore_InvalidEpoch();
+
+  /**
+   * @notice Thrown when the chain is not added
+   */
+  error EBOCore_ChainNotAdded();
+
+  /**
+   * @notice Thrown when the proposal is already active
+   */
+  error EBOCore_ProposalAlreadyActive();
+
+  /**
+   * @notice Thrown when the proposal is already disputed
+   */
+  error EBOCore_ProposalAlreadyDisputed();
+
+  /**
+   * @notice Thrown when the dispute window is over
+   */
+  error EBOCore_DisputeWindowOver();
+
+  /**
+   * @notice Thrown when the proposal is not active
+   */
+  error EBOCore_ProposalNotActive();
+
+  /**
+   * @notice Thrown when the dispute window is not over
+   */
+  error EBOCore_DisputeWindowNotOver();
+
+  /**
+   * @notice Thrown when the proposal is not disputed
+   */
+  error EBOCore_ProposalNotDisputed();
+
+  /**
+   * @notice Thrown when the proposal cannot be escalated
+   */
+  error EBOCore_ProposalCannotBeEscalated();
+
+  /**
+   * @notice Thrown when the proposal is not escalated
+   */
+  error EBOCore_ProposalNotEscalated();
+
+  /**
+   * @notice Thrown when the proposal cannot be resolved
+   */
+  error EBOCore_ProposalCannotBeResolved();
+
+  /*///////////////////////////////////////////////////////////////
+                              FUNCTIONS
+  //////////////////////////////////////////////////////////////*/
+  /**
+   * @notice Creates a new proposal
+   * @param _epoch The epoch of the proposal
+   * @param _chainId The chain ID of the proposal
+   * @param _blockNumber The block number of the proposed chain ID
+   * @param _serviceProvider The address of the service provider
+   */
+  function propose(uint256 _epoch, string calldata _chainId, uint256 _blockNumber, address _serviceProvider) external;
+
+  /**
+   * @notice Disputes a proposal
+   * @param _proposalId The ID of the proposal
+   * @param _serviceProvider The address of the service provider
+   */
+  function dispute(uint256 _proposalId, address _serviceProvider) external;
+
+  /**
+   * @notice Escalates a proposal
+   * @param _proposalId The ID of the proposal
+   */
+  function escalate(uint256 _proposalId) external;
+
+  /**
+   * @notice Resolves a dispute
+   * @dev Only the arbitrator can resolve a dispute
+   * @param _proposalId The ID of the proposal
+   * @param _status The status of the dispute
+   */
+  function resolve(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external;
+
+  /**
+   * @notice Finalizes a proposal
+   * @param _proposalId The ID of the proposal
+   */
+  function finalize(uint256 _proposalId) external;
+}

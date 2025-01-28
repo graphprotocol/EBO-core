@@ -302,6 +302,7 @@ contract EBODisputeEscalationTest is Helpers {
 
     eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
 
+    assertEq(eboDisputeEscalation.getDisputePledgersLengthForTest(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
@@ -350,17 +351,23 @@ contract EBODisputeEscalationTest is Helpers {
    * @notice Test that claimEscalationReward is called when the dispute is resolved and the disputer won
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
+   * @param _pledgerAgainst The pledger against
    * @param _pledgeBondSize The pledges bond size
    * @param _rewardPerPledge The reward per pledge
    */
   function test_ClaimEscalationRewardWhenCalledDisputeIsResolveDisputerWon(
     uint256 _proposalId,
     address _pledger,
+    address _pledgerAgainst,
     uint256 _pledgeBondSize,
-    uint256 _rewardPerPledge
+    uint256 _rewardPerPledge,
+    uint128 _maxUsersToCheck
   ) external {
+    vm.assume(_pledger != _pledgerAgainst);
+    _proposalId = bound(_proposalId, 1, type(uint256).max);
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    _rewardPerPledge = bound(_rewardPerPledge, _pledgeBondSize, type(uint64).max);
+    _maxUsersToCheck = uint128(bound(_maxUsersToCheck, 2, type(uint16).max));
+    _rewardPerPledge = _pledgeBondSize * 2;
 
     uint256 _rewardAmount = _rewardPerPledge - _pledgeBondSize;
 
@@ -377,13 +384,24 @@ contract EBODisputeEscalationTest is Helpers {
       IEBOStorage.ProposalStatus.DisputerWon
     );
     eboDisputeEscalation.setDisputePledgers(_proposalId, _pledger);
+    eboDisputeEscalation.setDisputePledgers(_proposalId, _pledgerAgainst);
     eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledger, 1);
+    eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledgerAgainst, 1);
     eboDisputeEscalation.setPledgesForTest(_proposalId, _rewardPerPledge);
-    eboDisputeEscalation.setTotalBondedForTest(_pledger, _pledgeBondSize);
-    eboDisputeEscalation.setDisputeBalancesForTest(_proposalId, _rewardAmount);
+    eboDisputeEscalation.setTotalBondedForTest(_pledger, _pledgeBondSize * 2);
+    eboDisputeEscalation.setTotalBondedForTest(_pledgerAgainst, _pledgeBondSize * 2);
+    eboDisputeEscalation.setMaxUsersToCheckForTest(_maxUsersToCheck);
 
     _mockAndExpect(
       address(grt), abi.encodeWithSelector(IERC20.transfer.selector, _pledger, _rewardAmount), abi.encode(true)
+    );
+
+    _mockAndExpect(
+      address(horizonStaking),
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector, _pledgerAgainst, _rewardAmount, _rewardAmount, address(eboDisputeEscalation)
+      ),
+      abi.encode(true)
     );
 
     vm.expectEmit();
@@ -391,9 +409,10 @@ contract EBODisputeEscalationTest is Helpers {
 
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
 
+    assertEq(eboDisputeEscalation.getDisputePledgersLengthForTest(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
     assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
+    assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize);
   }
 
   /**
@@ -441,6 +460,7 @@ contract EBODisputeEscalationTest is Helpers {
 
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
 
+    assertEq(eboDisputeEscalation.getDisputePledgersLengthForTest(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
     assertEq(eboDisputeEscalation.pledges(_proposalId), 0);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);

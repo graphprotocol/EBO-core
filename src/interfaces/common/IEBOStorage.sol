@@ -2,6 +2,8 @@
 pragma solidity 0.8.26;
 
 import {IERC20} from '@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol';
+
+import {IEpochManager} from 'interfaces/external/IEpochManager.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 /**
@@ -42,7 +44,7 @@ interface IEBOStorage {
    * @notice Contains the data of a proposal
    * @param epoch The epoch of the proposal
    * @param chainId The chain ID of the proposal
-   * @param value The value of the proposal
+   * @param blockNumber The block number of the proposed chain ID
    * @param proposer The address of the proposer
    * @param createdAt The creation time of the proposal
    * @param disputeParameters The parameters of the dispute
@@ -51,7 +53,7 @@ interface IEBOStorage {
   struct Proposal {
     uint256 epoch;
     string chainId;
-    uint256 value;
+    uint256 blockNumber;
     address proposer;
     uint256 createdAt;
     uint256 proposalBond;
@@ -159,6 +161,12 @@ interface IEBOStorage {
   function horizonStaking() external view returns (IHorizonStaking _horizonStaking);
 
   /**
+   * @notice Returns the address of the epoch manager
+   * @return _epochManager The address of the epoch manager
+   */
+  function epochManager() external view returns (IEpochManager _epochManager);
+
+  /**
    * @notice Returns the parameters of the dispute
    * @return _pledgeBondSize The bond size of the pledges
    * @return _escalationWindow The escalation window
@@ -204,6 +212,12 @@ interface IEBOStorage {
   function proposalBond() external view returns (uint256 _proposalBond);
 
   /**
+   * @notice Returns the ID of the active proposal
+   * @return _proposalId The ID of the active proposal
+   */
+  function proposalId() external view returns (uint256 _proposalId);
+
+  /**
    * @notice Returns the minimum thawing period
    * @return _minThawingPeriod The minimum thawing period
    */
@@ -214,6 +228,20 @@ interface IEBOStorage {
    * @return _maxUsersToCheck The maximum users to check
    */
   function maxUsersToCheck() external view returns (uint128 _maxUsersToCheck);
+
+  /**
+   * @notice Returns the start epoch
+   * @return _startEpoch The start epoch
+   */
+  function startEpoch() external view returns (uint256 _startEpoch);
+
+  /**
+   * @notice Returns the active proposal for the given epoch and chainId
+   * @param _epoch The epoch
+   * @param _encodedChainId The encoded chainId
+   * @return _proposalId The ID of the active proposal
+   */
+  function activeProposal(uint256 _epoch, bytes32 _encodedChainId) external view returns (uint256 _proposalId);
 
   /**
    * @notice Returns the address of the module with the given hash
@@ -242,7 +270,7 @@ interface IEBOStorage {
    * @param _proposalId The ID of the proposal
    * @return _epoch The epoch of the proposal
    * @return _chainId The chain ID of the proposal
-   * @return _value The value of the proposal
+   * @return _blockNumber The block number of the proposed chain ID
    * @return _proposer The address of the proposer
    * @return _createdAt The creation time of the proposal
    * @return _proposalBond The bond of the proposal
@@ -255,7 +283,7 @@ interface IEBOStorage {
     returns (
       uint256 _epoch,
       string memory _chainId,
-      uint256 _value,
+      uint256 _blockNumber,
       address _proposer,
       uint256 _createdAt,
       uint256 _proposalBond,
@@ -330,4 +358,11 @@ interface IEBOStorage {
    * @return _claimed True if the pledger has claimed
    */
   function pledgerClaimed(uint256 _proposalId, address _pledger) external view returns (bool _claimed);
+
+  /**
+   * @notice Returns true if the chain is allowed
+   * @param _chainId The chain ID
+   * @return _allowed True if the chain is allowed
+   */
+  function chainIdsAllowed(bytes32 _chainId) external view returns (bool _allowed);
 }

@@ -3,7 +3,7 @@ pragma solidity 0.8.26;
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
-import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
+import {IEBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
 /**
  * @title EBOStorage contract
@@ -11,6 +11,7 @@ import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorag
  */
 abstract contract EBOStorage is IEBOStorage {
   using EnumerableSet for EnumerableSet.AddressSet;
+  using EnumerableSet for EnumerableSet.Bytes32Set;
 
   /// @inheritdoc IEBOStorage
   bytes32 public constant ARBITRABLE_MODULE_TYPEHASH = keccak256('ARBITRABLE_MODULE');
@@ -37,6 +38,9 @@ abstract contract EBOStorage is IEBOStorage {
   IHorizonStaking public horizonStaking;
 
   /// @inheritdoc IEBOStorage
+  IEpochManager public epochManager;
+
+  /// @inheritdoc IEBOStorage
   DisputeParameters public disputeParameters;
 
   /// @inheritdoc IEBOStorage
@@ -51,12 +55,21 @@ abstract contract EBOStorage is IEBOStorage {
   /// @inheritdoc IEBOStorage
   uint256 public proposalBond;
 
+  /// @inheritdoc IEBOStorage
+  uint256 public startEpoch;
+
+  /// @inheritdoc IEBOStorage
+  uint256 public proposalId;
+
   // TODO: CREATE A SETTER FUNCTION
   /// @inheritdoc IEBOStorage
   uint64 public minThawingPeriod;
 
   /// @inheritdoc IEBOStorage
   uint128 public maxUsersToCheck;
+
+  /// @inheritdoc IEBOStorage
+  mapping(uint256 _epoch => mapping(bytes32 _encodedChainId => uint256 _proposalId)) public activeProposal;
 
   /// @inheritdoc IEBOStorage
   mapping(bytes32 _moduleHash => address _module) public modules;
@@ -93,6 +106,9 @@ abstract contract EBOStorage is IEBOStorage {
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => mapping(address _pledger => bool _claimed)) public pledgerClaimed;
+
+  /// @inheritdoc IEBOStorage
+  mapping(bytes32 _chainId => bool _allowed) public chainIdsAllowed;
 
   /**
    * @notice Storing the users that have pledged for a dispute
