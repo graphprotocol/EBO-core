@@ -14,10 +14,11 @@ import {BondManager} from 'contracts/common/BondManager.sol';
 abstract contract DisputeManager is BondManager, IDisputeManager {
   /**
    * @notice Resolves a dispute
-   * @dev The states of the dispute are NoResolution, DisputerWon, DisputerLost.
-   * This function, can be also called for the arbitrator to resolve the dispute.
-   * In this case, the arbitrator should call this function with the final status of the dispute
    * @param _proposalId The proposal ID
+   * @param _disputeStatus The final status of the dispute
+   * @dev The possible statuses of a dispute are: NoResolution, DisputerWon, and DisputerLost.
+   * This function can also be called by the arbitrator from a external function to resolve the dispute.
+   * When invoked by the arbitrator, the function should be called with the final status of the dispute.
    */
   function _disputeResolved(uint256 _proposalId, ProposalStatus _disputeStatus) internal {
     Proposal memory _proposal = proposals[_proposalId];
@@ -45,16 +46,14 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       _release(_dispute.disputer, _proposalId, _proposalBond);
     }
 
+    // If the dispute status is None, we need to check if the escalation deadline has passed and the result of votes `for` and `against the dispute
     if (_disputeStatus == ProposalStatus.None) {
-      if (
-        block.timestamp
-          < _dispute.createdAt + _proposal.disputeParameters.escalationDeadline + _proposal.disputeParameters.tyingBuffer
-      ) {
-        revert DisputeManager_EscalationNotOver();
+      if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) {
+        revert DisputeManager_ProposalNotDisputed();
       }
 
-      if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) {
-        revert DisputeManager_EscalationCantBeSettled();
+      if (!_escalationDeadlineHasPassed(_proposal, _dispute)) {
+        revert DisputeManager_EscalationNotOver();
       }
 
       if (_pledgesForDispute == _pledgesAgainstDispute) {
@@ -106,14 +105,14 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   }
 
   /**
-   * @notice Check if the dispute should be escalated
+   * @notice Check if the dispute can be escalated and set the status to Escalated
    * @dev This function is called when a pledge is made for or against a dispute or when the dispute is going to be settled
    * @param _proposalId The ID of the proposal
    * @param _amountPledgersForDispute The amount of pledges for the dispute
    * @param _amountPledgersAgainstDispute The amount of pledges against the dispute
    * @param _disputeCreatedAt The creation time of the dispute
    * @param _disputeParameters The dispute parameters
-   * @return _escalated True if the dispute should be escalated
+   * @return _escalated True if the dispute is escalated
    */
   function _checkEscalateDispute(
     uint256 _proposalId,
@@ -137,5 +136,28 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
       emit DisputeEscalated(_proposalId);
     }
+  }
+
+  /**
+   * @notice Returns true if the dispute window has passed for a proposal
+   * @param _proposal The proposal
+   * @return _passed true if the dispute window has passed
+   */
+  function _disputeWindowHasPassed(Proposal memory _proposal) internal view returns (bool _passed) {
+    return block.timestamp >= _proposal.createdAt + _proposal.disputeParameters.disputeWindow;
+  }
+
+  /**
+   * Returns true if the escalation deadline has passed for a dispute
+   * @param _proposal The proposal
+   * @param _dispute The dispute
+   * @return _passed true if the escalation deadline has passed
+   */
+  function _escalationDeadlineHasPassed(
+    Proposal memory _proposal,
+    Dispute memory _dispute
+  ) internal view returns (bool _passed) {
+    return block.timestamp
+      >= _dispute.createdAt + _proposal.disputeParameters.escalationDeadline + _proposal.disputeParameters.tyingBuffer;
   }
 }

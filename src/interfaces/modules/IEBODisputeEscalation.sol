@@ -5,7 +5,7 @@ import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 
 /**
  * @title EBODisputeEscalation
- * @notice Module allowing to escalate disputes
+ * @notice Interface for the EBODisputeEscalation module
  */
 interface IEBODisputeEscalation {
   /*///////////////////////////////////////////////////////////////
@@ -35,7 +35,7 @@ interface IEBODisputeEscalation {
    * @notice Emitted when a user pledges for a dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _amount The amount
+   * @param _amount The amount of pledges in favor of the dispute
    */
   event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
@@ -101,7 +101,7 @@ interface IEBODisputeEscalation {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Slash the users that have pledged for a dispute
+   * @notice Slash the users that have pledged for a dispute and lost
    * @param _proposalId The proposal ID
    * @param _usersToSlash The number of users to slash
    * @param _maxUsersToSlash The maximum number of users to slash
@@ -109,7 +109,7 @@ interface IEBODisputeEscalation {
   function slash(uint256 _proposalId, uint256 _usersToSlash, uint256 _maxUsersToSlash) external;
 
   /**
-   * @notice Claim the escalation no resolution
+   * @notice Claim the escalation bond when the result is no resolution
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    */
@@ -117,14 +117,14 @@ interface IEBODisputeEscalation {
 
   /**
    * @notice Claim the escalation reward
-   * @dev This function penalizes users who have pledged for the incorrect side
+   * @dev This function penalizes users who have pledged for the losing side
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    */
   function claimEscalationReward(uint256 _proposalId, address _pledger) external;
 
   /**
-   * @notice Pledge for a dispute
+   * @notice Pledge in favor of a dispute
    * @param _proposalId The proposal ID
    * @param _serviceProvider The service provider
    */

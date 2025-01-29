@@ -60,7 +60,7 @@ contract DisputeManagerTest is Helpers {
       0,
       0,
       IEBOStorage.DisputeParameters(0, 0, 0, 0, _escalationDeadline, 0),
-      IEBOStorage.ProposalStatus.Active
+      IEBOStorage.ProposalStatus.Disputed
     );
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
 
@@ -88,7 +88,7 @@ contract DisputeManagerTest is Helpers {
     );
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
 
-    vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_EscalationCantBeSettled.selector));
+    vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_ProposalNotDisputed.selector));
     disputeManager.disputeResolved(_proposalId, IEBOStorage.ProposalStatus.None);
   }
 

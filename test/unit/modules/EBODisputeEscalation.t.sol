@@ -952,7 +952,7 @@ contract EBODisputeEscalationTest is Helpers {
    */
   function test_SettleEscalationWhenCalled(uint256 _proposalId) external {
     eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
-    vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_EscalationCantBeSettled.selector));
+    vm.expectRevert(abi.encodeWithSelector(IDisputeManager.DisputeManager_ProposalNotDisputed.selector));
     eboDisputeEscalation.settleDispute(_proposalId);
   }
 

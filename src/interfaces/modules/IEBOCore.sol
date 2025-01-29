@@ -5,7 +5,7 @@ import {IEBOStorage} from '../common/IEBOStorage.sol';
 
 /**
  * @title IEBOCore
- * @notice Interface for the EBOCore abstract contract
+ * @notice Interface for the EBOCore module
  */
 interface IEBOCore {
   /*///////////////////////////////////////////////////////////////

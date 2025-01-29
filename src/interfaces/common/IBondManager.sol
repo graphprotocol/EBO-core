@@ -19,7 +19,7 @@ interface IBondManager {
   event Bonded(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
 
   /**
-   * @notice Emitted when a user unbonds tokens
+   * @notice Emitted when a user bond is released
    * @param _proposalId The ID of the proposal
    * @param _bonder The address of the user
    * @param _amount The amount of tokens unbonded
@@ -27,7 +27,7 @@ interface IBondManager {
   event Released(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
 
   /**
-   * @notice Emitted when a user pays for a proposal
+   * @notice Emitted when a user pays a receiver the penalization
    * @param _proposalId The ID of the proposal
    * @param _receiver The address of the receiver
    * @param _payer The address of the payer

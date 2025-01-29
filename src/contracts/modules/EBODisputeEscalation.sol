@@ -151,10 +151,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
     uint256 _disputeCreatedAt = _dispute.createdAt;
 
-    if (
-      block.timestamp
-        >= _disputeCreatedAt + _proposal.disputeParameters.escalationDeadline + _proposal.disputeParameters.tyingBuffer
-    ) {
+    if (_escalationDeadlineHasPassed(_proposal, _dispute)) {
       revert EBODisputeEscalation_EscalationOver();
     }
 
