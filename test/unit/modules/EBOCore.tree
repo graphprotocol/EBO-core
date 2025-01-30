@@ -52,3 +52,12 @@ EBOCoreTest::Finalize
 └── When called finalize a proposal
     ├── It should emit ProposalFinalized
     └── It should release the proposer bond
+
+EBOCoreTest::ForceDataAvailability
+├── When caller is not arbitrator
+│   └── It should revert
+├── When chain is not added
+│   └── It should revert
+└── When called force data
+    ├── It should emit ProposalFinalized
+    └── It should update proposal data

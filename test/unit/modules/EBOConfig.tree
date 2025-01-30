@@ -1,0 +1,90 @@
+EBOConfigTest::SetArbitrator
+├── When caller is not council
+│   └── It should revert
+└── When called set arbitrator
+    ├── It should emit ArbitratorSet
+    └── It should set the arbitrator
+
+EBOConfigTest::SetPendingCouncil
+├── When caller is not council
+│   └── It should revert
+└── When called set pending council
+    ├── It should emit PendingCouncilSet
+    └── It should set the pending council
+
+EBOConfigTest::ConfirmCouncil
+├── When caller is not pending council
+│   └── It should revert
+└── When called confirm council
+    ├── It should emit CouncilConfirmed
+    └── It should set the council
+
+EBOConfigTest::SetGRT
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set GRT
+    ├── It should emit GRTSet
+    └── It should set the GRT
+
+EBOConfigTest::SetHorizonStaking
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set HorizonStaking
+    ├── It should emit HorizonStakingSet
+    └── It should set the HorizonStaking
+
+EBOConfigTest::SetEpochManager
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set epoch manager
+    ├── It should emit EpochManagerSet
+    └── It should set the epoch manager
+
+EBOConfigTest::SetDisputeParameters
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set dispute parameters
+    ├── It should emit DisputeParametersSet
+    └── It should set the dispute parameters
+
+EBOConfigTest::SetProposalBond
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set proposal bond
+    ├── It should emit ProposalBondSet
+    └── It should set the proposal bond
+
+EBOConfigTest::SetStartEpoch
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set start epoch
+    ├── It should emit StartEpochSet
+    └── It should set the start epoch
+
+EBOConfigTest::SetMinThawingPeriod
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set min thawing period
+    ├── It should emit MinThawingPeriodSet
+    └── It should set the min thawing period
+
+EBOConfigTest::SetMaxUsersToCheck
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called set max users to check
+    ├── It should emit MaxUsersToCheckSet
+    └── It should set the max users to check
+
+EBOConfigTest::AddChainIds
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called add chain ids
+    ├── It should emit ChainIdAdded
+    └── It should set the chain ids
+
+EBOConfigTest::RemoveChainIds
+├── When caller is not arbitrator
+│   └── It should revert
+└── When called remove chain ids
+    ├── It should emit ChainIdRemoved
+    └── It should set the chain ids

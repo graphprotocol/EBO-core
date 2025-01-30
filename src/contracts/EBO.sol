@@ -26,13 +26,18 @@ abstract contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
     horizonStaking = IHorizonStaking(_init.horizonStaking);
     grt = IERC20(_init.grt);
     // modules
-    modules[ARBITRABLE_MODULE_TYPEHASH] = _init.arbitrableModule;
-    modules[DISPUTE_ESCALATION_MODULE_TYPEHASH] = _init.disputeEscalationModule;
-    modules[HORIZON_BONDING_MODULE_TYPEHASH] = _init.horizonBondingModule;
+    modules[ACCESS_MANAGER_TYPEHASH] = _init.accessManager;
+    modules[BOND_MANAGER_TYPEHASH] = _init.bondManager;
+    modules[DISPUTE_MANAGER_TYPEHASH] = _init.disputeManager;
+    modules[EBO_CONFIG_MODULE_TYPEHASH] = _init.eboConfigModule;
     modules[EBO_CORE_MODULE_TYPEHASH] = _init.eboCoreModule;
-    //
+    modules[EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH] = _init.eboDisputeEscalationModule;
+    // variables
     minThawingPeriod = _init.minThawingPeriod;
     maxUsersToCheck = _init.maxUsersToCheck;
+    startEpoch = _init.startEpoch;
+    proposalBond = _init.proposalBond;
+    disputeParameters = _init.disputeParameters;
 
     __Ownable_init(_init.arbitrator);
   }

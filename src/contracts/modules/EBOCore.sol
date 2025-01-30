@@ -3,8 +3,6 @@ pragma solidity 0.8.26;
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
-import {IERC20} from '@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol';
-
 import {IEBOCore, IEBOStorage} from 'interfaces/modules/IEBOCore.sol';
 
 import {AccessManager} from 'contracts/common/AccessManager.sol';
@@ -120,6 +118,29 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     _release(_proposal.proposer, _proposalId, _proposal.proposalBond);
 
     _proposal.status = IEBOStorage.ProposalStatus.Finalized;
+
+    emit ProposalFinalized(_proposalId);
+  }
+
+  /// @inheritdoc IEBOCore
+  function forceDataAvailability(
+    uint256 _proposalId,
+    uint256 _epoch,
+    string calldata _chainId,
+    uint256 _blockNumber
+  ) external onlyArbitrator {
+    bytes32 _encodedChainId = keccak256(abi.encodePacked(_chainId));
+    if (!chainIdsAllowed[_encodedChainId]) revert EBOCore_ChainNotAdded();
+
+    Proposal memory _proposal = proposals[_proposalId];
+
+    _proposal.epoch = _epoch;
+    _proposal.chainId = _chainId;
+    _proposal.blockNumber = _blockNumber;
+    _proposal.status = IEBOStorage.ProposalStatus.Finalized;
+
+    proposals[_proposalId] = _proposal;
+    activeProposal[_epoch][_encodedChainId] = _proposalId;
 
     emit ProposalFinalized(_proposalId);
   }

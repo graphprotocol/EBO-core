@@ -114,28 +114,40 @@ interface IEBOStorage {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Returns the typehash of the ArbitrableModule
-   * @return _arbitrableModuleTypehash The typehash of the ArbitrableModule
+   * @notice Returns the typehash of the AccessManager
+   * @return _accessManagerTypehash The typehash of the AccessManager
    */
-  function ARBITRABLE_MODULE_TYPEHASH() external view returns (bytes32 _arbitrableModuleTypehash);
+  function ACCESS_MANAGER_TYPEHASH() external view returns (bytes32 _accessManagerTypehash);
 
   /**
-   * @notice Returns the typehash of the DisputeEscalationModule
-   * @return _disputeEscalationModuleTypehash The typehash of the DisputeEscalationModule
+   * @notice Returns the typehash of the BondManager
+   * @return _bondManagerTypehash The typehash of the BondManager
    */
-  function DISPUTE_ESCALATION_MODULE_TYPEHASH() external view returns (bytes32 _disputeEscalationModuleTypehash);
+  function BOND_MANAGER_TYPEHASH() external view returns (bytes32 _bondManagerTypehash);
 
   /**
-   * @notice Returns the typehash of the HorizonBondingModule
-   * @return _horizonBondingModuleTypehash The typehash of the HorizonBondingModule
+   * @notice Returns the typehash of the DisputeManager
+   * @return _disputeManagerTypehash The typehash of the DisputeManager
    */
-  function HORIZON_BONDING_MODULE_TYPEHASH() external view returns (bytes32 _horizonBondingModuleTypehash);
+  function DISPUTE_MANAGER_TYPEHASH() external view returns (bytes32 _disputeManagerTypehash);
+
+  /**
+   * @notice Returns the typehash of the EBOConfigModule
+   * @return _eboConfigModuleTypehash The typehash of the EBOConfigModule
+   */
+  function EBO_CONFIG_MODULE_TYPEHASH() external view returns (bytes32 _eboConfigModuleTypehash);
 
   /**
    * @notice Returns the typehash of the EBOCoreModule
    * @return _eboCoreModuleTypehash The typehash of the EBOCoreModule
    */
   function EBO_CORE_MODULE_TYPEHASH() external view returns (bytes32 _eboCoreModuleTypehash);
+
+  /**
+   * @notice Returns the typehash of the EBODisputeEscalationModule
+   * @return _eboDisputeEscalationModuleTypehash The typehash of the EBODisputeEscalationModule
+   */
+  function EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH() external view returns (bytes32 _eboDisputeEscalationModuleTypehash);
 
   /**
    * @notice Returns the maximum verifier cut

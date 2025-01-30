@@ -143,4 +143,19 @@ interface IEBOCore {
    * @param _proposalId The ID of the proposal
    */
   function finalize(uint256 _proposalId) external;
+
+  /**
+   * @notice Forces data availability
+   * @dev Only the arbitrator can force data availability in case there was a mistake in the system
+   * @param _proposalId The ID of the proposal
+   * @param _epoch The epoch of the proposal
+   * @param _chainId The chain ID of the proposal
+   * @param _blockNumber The block number of the proposed chain ID
+   */
+  function forceDataAvailability(
+    uint256 _proposalId,
+    uint256 _epoch,
+    string calldata _chainId,
+    uint256 _blockNumber
+  ) external;
 }

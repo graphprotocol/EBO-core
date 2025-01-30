@@ -351,6 +351,19 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
+   * @notice Sets the chain IDs allowed
+   *
+   * @param _chainIds The chain IDs
+   */
+  function setChainIdsForTest(string[] memory _chainIds) external {
+    bytes32 _encodedChainId;
+    for (uint256 _i; _i < _chainIds.length; _i++) {
+      _encodedChainId = keccak256(abi.encode(_chainIds[_i]));
+      if (chainIdsAllowed[_encodedChainId] == false) chainIdsAllowed[_encodedChainId] = true;
+    }
+  }
+
+  /**
    * @notice Gets the dispute pledgers length
    *
    * @param _proposalId The proposal ID

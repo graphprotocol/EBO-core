@@ -537,6 +537,91 @@ contract EBOCoreTest is Helpers {
     assertEq(eboCore.bondedForProposal(caller, _proposalId), 0);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
   }
+
+  /**
+   * @notice Revert when the caller is not arbitrator
+   * @param _proposalId The id of the proposal
+   */
+  function test_ForceDataAvailabilityRevertWhen_CallerIsNotArbitrator(uint256 _proposalId) external {
+    _proposalId = bound(_proposalId, 1, type(uint256).max);
+
+    vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyArbitrator.selector));
+    eboCore.forceDataAvailability(_proposalId, 0, '', 0);
+  }
+
+  /**
+   * @notice Revert when the chain is not added
+   * @param _proposalId The id of the proposal
+   * @param _chainId The chain ID
+   */
+  function test_ForceDataAvailabilityRevertWhen_ChainIsNotAdded(uint256 _proposalId, string memory _chainId) external {
+    _proposalId = bound(_proposalId, 1, type(uint256).max);
+
+    vm.prank(arbitrator);
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ChainNotAdded.selector));
+    eboCore.forceDataAvailability(_proposalId, 0, _chainId, 0);
+  }
+
+  /**
+   * @notice When called, it should emit ProposalFinalized and update proposal data
+   * @param _proposalId The id of the proposal
+   * @param _oldEpoch The old epoch of the proposal
+   * @param _chainId The chain ID of the proposal
+   * @param _oldBlockNumber The old block number of the proposed chain ID
+   * @param _newEpoch The new epoch of the proposal
+   * @param _newBlockNumber The new block number of the proposed chain ID
+   */
+  function test_ForceDataAvailabilityWhenCalledForceData(
+    uint256 _proposalId,
+    uint256 _oldEpoch,
+    string memory _chainId,
+    uint256 _oldBlockNumber,
+    uint256 _newEpoch,
+    uint256 _newBlockNumber
+  ) external {
+    _proposalId = bound(_proposalId, 1, type(uint256).max);
+    _oldEpoch = bound(_oldEpoch, 0, type(uint256).max);
+    _oldBlockNumber = bound(_oldBlockNumber, 0, type(uint256).max);
+    _newEpoch = bound(_newEpoch, 0, type(uint256).max);
+    _newBlockNumber = bound(_newBlockNumber, 0, type(uint256).max);
+
+    eboCore.setProposalForTest(
+      _proposalId,
+      _oldEpoch,
+      _chainId,
+      _oldBlockNumber,
+      caller,
+      block.timestamp,
+      0,
+      IEBOStorage.DisputeParameters(0, 0, 0, 0, 0, 0),
+      IEBOStorage.ProposalStatus.Finalized
+    );
+
+    eboCore.setChainIdsAllowedForTest(_chainId);
+
+    vm.expectEmit();
+    emit ProposalFinalized(_proposalId);
+
+    vm.prank(arbitrator);
+    eboCore.forceDataAvailability(_proposalId, _newEpoch, _chainId, _newBlockNumber);
+
+    (
+      uint256 _afterEpoch,
+      string memory _afterChainId,
+      uint256 _afterBlockNumber,
+      ,
+      ,
+      ,
+      ,
+      IEBOStorage.ProposalStatus _afterStatus
+    ) = eboCore.proposals(_proposalId);
+
+    assertEq(_afterEpoch, _newEpoch);
+    assertEq(_afterChainId, _chainId);
+    assertEq(_afterBlockNumber, _newBlockNumber);
+    assertEq(uint8(_afterStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
+    assertEq(eboCore.activeProposal(_newEpoch, keccak256(abi.encodePacked(_chainId))), _proposalId);
+  }
 }
 
 contract EBOCoreForTest is EBOCore, StorageHelper {}
