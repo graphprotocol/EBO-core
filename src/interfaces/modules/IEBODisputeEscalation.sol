@@ -92,21 +92,18 @@ interface IEBODisputeEscalation {
   error EBODisputeEscalation_CannotBreakTieDuringTyingBuffer();
 
   /**
+   * @notice Thrown when the escalation period is not over
+   */
+  error EBODisputeEscalation_EscalationNotOver();
+
+  /**
    * @notice Thrown when the proposal is not disputed
    */
-  error EBODisputeEscalation_ProposalIsNotDisputed();
+  error EBODisputeEscalation_ProposalNotDisputed();
 
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
   //////////////////////////////////////////////////////////////*/
-
-  /**
-   * @notice Slash the users that have pledged for a dispute and lost
-   * @param _proposalId The proposal ID
-   * @param _usersToSlash The number of users to slash
-   * @param _maxUsersToSlash The maximum number of users to slash
-   */
-  function slash(uint256 _proposalId, uint256 _usersToSlash, uint256 _maxUsersToSlash) external;
 
   /**
    * @notice Claim the escalation bond when the result is no resolution

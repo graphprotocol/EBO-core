@@ -26,15 +26,6 @@ interface IBondManager {
    */
   event Released(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
 
-  /**
-   * @notice Emitted when a user pays a receiver the penalization
-   * @param _proposalId The ID of the proposal
-   * @param _receiver The address of the receiver
-   * @param _payer The address of the payer
-   * @param _amount The amount of tokens paid
-   */
-  event Paid(uint256 indexed _proposalId, address indexed _receiver, address indexed _payer, uint256 _amount);
-
   /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/

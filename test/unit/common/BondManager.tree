@@ -26,9 +26,3 @@ BondManagerTest::Release
 └── When called
     └── It should emit Released event
 
-BondManagerTest::Pay
-├── When amount is greater than bonded for proposal
-│   └── It should revert
-└── When called
-    └── It should emit Paid event
-

@@ -19,7 +19,7 @@ abstract contract BondManager is EBOStorage, IBondManager {
   function _bond(address _bonder, uint256 _proposalId, uint256 _amount) internal {
     bondedForProposal[_bonder][_proposalId] += _amount;
 
-    _horizonBond(_bonder, _amount);
+    _horizonBond({_bonder: _bonder, _amount: _amount});
 
     emit Bonded(_proposalId, _bonder, _amount);
   }
@@ -43,7 +43,9 @@ abstract contract BondManager is EBOStorage, IBondManager {
     IHorizonStaking.Provision memory _provisionData = horizonStaking.getProvision(_bonder, address(this));
 
     if (_provisionData.maxVerifierCut != MAX_VERIFIER_CUT) revert BondManager_InvalidMaxVerifierCut();
-    if (_provisionData.thawingPeriod < minThawingPeriod) revert BondManager_InvalidThawingPeriod();
+    if (_provisionData.thawingPeriod < parametersSnapshots[eboParametersNonce].minThawingPeriod) {
+      revert BondManager_InvalidThawingPeriod();
+    }
 
     uint256 _availableTokens = _provisionData.tokens - _provisionData.tokensThawing;
     if (_amount > _availableTokens) revert BondManager_InsufficientTokens();
@@ -69,35 +71,9 @@ abstract contract BondManager is EBOStorage, IBondManager {
     // Release the bond amount for the proposal for the user
     bondedForProposal[_bonder][_proposalId] -= _amount;
 
-    _unbond(_bonder, _amount);
+    _unbond({_bonder: _bonder, _amount: _amount});
 
     emit Released(_proposalId, _bonder, _amount);
-  }
-
-  /**
-   * @notice Pays the receiver with the bond amount of the payer
-   * @dev Slashes the payer to pay the receiver, tokens are not transferred to the receiver yet in this function
-   * @param _proposalId The ID of the proposal
-   * @param _payer The address of the payer
-   * @param _receiver The address of the receiver
-   * @param _amount The amount of tokens to pay
-   */
-  function _pay(
-    uint256 _proposalId,
-    address _payer,
-    address _receiver,
-    uint256 _amount
-  ) internal sufficientBondForProposal(_payer, _proposalId, _amount) {
-    // Decrease the payer bondedForProposal
-    bondedForProposal[_payer][_proposalId] -= _amount;
-
-    // Decrease the payer totalBonded
-    _unbond(_payer, _amount);
-
-    // Slash a payer to pay the receiver
-    horizonStaking.slash(_payer, _amount, _amount, _receiver);
-
-    emit Paid(_proposalId, _receiver, _payer, _amount);
   }
 
   /**

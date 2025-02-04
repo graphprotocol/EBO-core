@@ -49,34 +49,16 @@ contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /// @inheritdoc IEBOConfig
-  function setDisputeParameters(IEBOStorage.DisputeParameters calldata _disputeParameters) external onlyArbitrator {
-    disputeParameters = _disputeParameters;
-    emit DisputeParametersSet(_disputeParameters);
-  }
-
-  /// @inheritdoc IEBOConfig
-  function setProposalBond(uint256 _proposalBond) external onlyArbitrator {
-    proposalBond = _proposalBond;
-    emit ProposalBondSet(_proposalBond);
+  function setParametersSnapshot(IEBOStorage.Parameters calldata _parameters) external onlyArbitrator {
+    uint256 _eboParametersNonce = ++eboParametersNonce;
+    parametersSnapshots[_eboParametersNonce] = _parameters;
+    emit ParametersSnapshotSet(_parameters, _eboParametersNonce);
   }
 
   /// @inheritdoc IEBOConfig
   function setStartEpoch(uint256 _startEpoch) external onlyArbitrator {
     startEpoch = _startEpoch;
     emit StartEpochSet(_startEpoch);
-  }
-
-  /// @inheritdoc IEBOConfig
-  function setMinThawingPeriod(uint64 _minThawingPeriod) external onlyArbitrator {
-    minThawingPeriod = _minThawingPeriod;
-    emit MinThawingPeriodSet(_minThawingPeriod);
-  }
-
-  /// @inheritdoc IEBOConfig
-  function setMaxUsersToCheck(uint128 _maxUsersToCheck) external onlyArbitrator {
-    maxUsersToCheck = _maxUsersToCheck;
-
-    emit MaxUsersToCheckSet(_maxUsersToCheck);
   }
 
   /// @inheritdoc IEBOConfig

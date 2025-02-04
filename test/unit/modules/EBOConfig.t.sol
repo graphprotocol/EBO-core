@@ -20,11 +20,9 @@ contract EBOConfigTest is Helpers {
   event GRTSet(IERC20 indexed _grt);
   event HorizonStakingSet(IHorizonStaking indexed _horizonStaking);
   event EpochManagerSet(IEpochManager indexed _epochManager);
-  event DisputeParametersSet(IEBOStorage.DisputeParameters _disputeParameters);
-  event ProposalBondSet(uint256 _proposalBond);
+  event ParametersSnapshotSet(IEBOStorage.Parameters _parameters, uint256 _eboParametersNonce);
   event StartEpochSet(uint256 _startEpoch);
   event MinThawingPeriodSet(uint64 _minThawingPeriod);
-  event MaxUsersToCheckSet(uint128 _maxUsersToCheck);
   event ChainIdAdded(string indexed _chainId);
   event ChainIdRemoved(string indexed _chainId);
 
@@ -178,67 +176,50 @@ contract EBOConfigTest is Helpers {
     assertEq(address(eboConfig.epochManager()), address(_newEpochManager));
   }
 
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   * @param _newDisputeParameters The new dispute parameters
-   */
-  function test_SetDisputeParametersRevertWhen_CallerIsNotArbitrator(
-    IEBOStorage.DisputeParameters calldata _newDisputeParameters
-  ) external {
+  function test_SetParametersRevertWhen_CallerIsNotArbitrator() external {
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setDisputeParameters(_newDisputeParameters);
+    eboConfig.setParametersSnapshot(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0));
   }
 
-  /**
-   * @notice Tests that the dispute parameters can be set
-   * @param _newDisputeParameters The new dispute parameters
-   */
-  function test_SetDisputeParametersWhenCalledSetDisputeParameters(
-    IEBOStorage.DisputeParameters calldata _newDisputeParameters
+  function test_SetParametersWhenCalledSetParameters(
+    uint256 _newProposalBond,
+    uint256 _newMinThawingPeriod,
+    uint256 _newPledgeBondSize,
+    uint256 _newEscalationWindow,
+    uint256 _newTyingBuffer,
+    uint256 _newMaxNumberOfEscalations,
+    uint256 _newEscalationDeadline,
+    uint256 _newDisputeWindow
   ) external {
+    _newProposalBond = bound(_newProposalBond, 0, type(uint256).max);
+    _newMinThawingPeriod = bound(_newMinThawingPeriod, 0, type(uint256).max);
+    _newPledgeBondSize = bound(_newPledgeBondSize, 0, type(uint256).max);
+    _newEscalationWindow = bound(_newEscalationWindow, 0, type(uint256).max);
+    _newTyingBuffer = bound(_newTyingBuffer, 0, type(uint256).max);
+    _newMaxNumberOfEscalations = bound(_newMaxNumberOfEscalations, 0, type(uint256).max);
+    _newEscalationDeadline = bound(_newEscalationDeadline, 0, type(uint256).max);
+    _newDisputeWindow = bound(_newDisputeWindow, 0, type(uint256).max);
+
+    IEBOStorage.Parameters memory _newParameters = IEBOStorage.Parameters(
+      _newProposalBond,
+      _newMinThawingPeriod,
+      _newPledgeBondSize,
+      _newEscalationWindow,
+      _newTyingBuffer,
+      _newMaxNumberOfEscalations,
+      _newEscalationDeadline,
+      _newDisputeWindow
+    );
+
+    uint256 _expectedNonce = eboConfig.eboParametersNonce() + 1;
+
     vm.expectEmit();
-    emit DisputeParametersSet(_newDisputeParameters);
+    emit ParametersSnapshotSet(_newParameters, _expectedNonce);
 
     vm.prank(arbitrator);
-    eboConfig.setDisputeParameters(_newDisputeParameters);
+    eboConfig.setParametersSnapshot(_newParameters);
 
-    (
-      uint256 _disputePledgeBondSize,
-      uint256 _disputeEscalationWindow,
-      uint256 _disputeTyingBuffer,
-      uint256 _disputeMaxNumberOfEscalations,
-      uint256 _disputeEscalationDeadline,
-      uint256 _disputeDisputeWindow
-    ) = eboConfig.disputeParameters();
-
-    assertEq(_disputePledgeBondSize, _newDisputeParameters.pledgeBondSize);
-    assertEq(_disputeEscalationWindow, _newDisputeParameters.escalationWindow);
-    assertEq(_disputeTyingBuffer, _newDisputeParameters.tyingBuffer);
-    assertEq(_disputeMaxNumberOfEscalations, _newDisputeParameters.maxNumberOfEscalations);
-    assertEq(_disputeEscalationDeadline, _newDisputeParameters.escalationDeadline);
-    assertEq(_disputeDisputeWindow, _newDisputeParameters.disputeWindow);
-  }
-
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   */
-  function test_SetProposalBondRevertWhen_CallerIsNotArbitrator(uint256 _newProposalBond) external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setProposalBond(_newProposalBond);
-  }
-
-  /**
-   * @notice Tests that the proposal bond can be set
-   * @param _newProposalBond The new proposal bond
-   */
-  function test_SetProposalBondWhenCalledSetProposalBond(uint256 _newProposalBond) external {
-    vm.expectEmit();
-    emit ProposalBondSet(_newProposalBond);
-
-    vm.prank(arbitrator);
-    eboConfig.setProposalBond(_newProposalBond);
-
-    assertEq(eboConfig.proposalBond(), _newProposalBond);
+    assertEq(eboConfig.eboParametersNonce(), _expectedNonce);
   }
 
   /**
@@ -261,50 +242,6 @@ contract EBOConfigTest is Helpers {
     eboConfig.setStartEpoch(_newStartEpoch);
 
     assertEq(eboConfig.startEpoch(), _newStartEpoch);
-  }
-
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   */
-  function test_SetMinThawingPeriodRevertWhen_CallerIsNotArbitrator(uint64 _newMinThawingPeriod) external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setMinThawingPeriod(_newMinThawingPeriod);
-  }
-
-  /**
-   * @notice Tests that the min thawing period can be set
-   * @param _newMinThawingPeriod The new min thawing period
-   */
-  function test_SetMinThawingPeriodWhenCalledSetMinThawingPeriod(uint64 _newMinThawingPeriod) external {
-    vm.expectEmit();
-    emit MinThawingPeriodSet(_newMinThawingPeriod);
-
-    vm.prank(arbitrator);
-    eboConfig.setMinThawingPeriod(_newMinThawingPeriod);
-
-    assertEq(eboConfig.minThawingPeriod(), _newMinThawingPeriod);
-  }
-
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   */
-  function test_SetMaxUsersToCheckRevertWhen_CallerIsNotArbitrator(uint128 _newMaxUsersToCheck) external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setMaxUsersToCheck(_newMaxUsersToCheck);
-  }
-
-  /**
-   * @notice Tests that the max users to check can be set
-   * @param _newMaxUsersToCheck The new max users to check
-   */
-  function test_SetMaxUsersToCheckWhenCalledSetMaxUsersToCheck(uint128 _newMaxUsersToCheck) external {
-    vm.expectEmit();
-    emit MaxUsersToCheckSet(_newMaxUsersToCheck);
-
-    vm.prank(arbitrator);
-    eboConfig.setMaxUsersToCheck(_newMaxUsersToCheck);
-
-    assertEq(eboConfig.maxUsersToCheck(), _newMaxUsersToCheck);
   }
 
   /**

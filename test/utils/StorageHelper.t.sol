@@ -79,26 +79,11 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the proposal bond
+   * @notice Sets the parameters for proposals and disputes
    *
+   * @param _nonce The nonce
    * @param _proposalBond The proposal bond
-   */
-  function setProposalBondForTest(uint256 _proposalBond) external {
-    proposalBond = _proposalBond;
-  }
-
-  /**
-   * @notice Sets the min thawing period
-   *
    * @param _minThawingPeriod The min thawing period
-   */
-  function setMinThawingPeriodForTest(uint64 _minThawingPeriod) external {
-    minThawingPeriod = _minThawingPeriod;
-  }
-
-  /**
-   * @notice Sets the dispute parameters
-   *
    * @param _pledgeBondSize The pledges bond size
    * @param _escalationWindow The escalation window
    * @param _tyingBuffer The tying buffer
@@ -106,7 +91,10 @@ contract StorageHelper is EBOStorage {
    * @param _escalationDeadline The escalation deadline
    * @param _disputeWindow The dispute window
    */
-  function setDisputeParametersForTest(
+  function setNonceParametersForTest(
+    uint256 _nonce,
+    uint256 _proposalBond,
+    uint256 _minThawingPeriod,
     uint256 _pledgeBondSize,
     uint256 _escalationWindow,
     uint256 _tyingBuffer,
@@ -114,7 +102,9 @@ contract StorageHelper is EBOStorage {
     uint256 _escalationDeadline,
     uint256 _disputeWindow
   ) external {
-    disputeParameters = DisputeParameters({
+    Parameters memory _parameters = Parameters({
+      proposalBond: _proposalBond,
+      minThawingPeriod: _minThawingPeriod,
       pledgeBondSize: _pledgeBondSize,
       escalationWindow: _escalationWindow,
       tyingBuffer: _tyingBuffer,
@@ -122,6 +112,16 @@ contract StorageHelper is EBOStorage {
       escalationDeadline: _escalationDeadline,
       disputeWindow: _disputeWindow
     });
+    parametersSnapshots[_nonce] = _parameters;
+  }
+
+  /**
+   * @notice Sets the eboParametersNonce
+   *
+   * @param _eboParametersNonce The eboParametersNonce
+   */
+  function setEboParametersNonceForTest(uint256 _eboParametersNonce) external {
+    eboParametersNonce = _eboParametersNonce;
   }
 
   /**
@@ -164,8 +164,7 @@ contract StorageHelper is EBOStorage {
    * @param _blockNumber The block number
    * @param _proposer The proposer
    * @param _createdAt The created at
-   * @param _proposalBond The proposal bond
-   * @param _disputeParameters The dispute parameters
+   * @param _nonce The nonce
    * @param _status The status
    */
   function setProposalForTest(
@@ -175,8 +174,7 @@ contract StorageHelper is EBOStorage {
     uint256 _blockNumber,
     address _proposer,
     uint256 _createdAt,
-    uint256 _proposalBond,
-    DisputeParameters memory _disputeParameters,
+    uint256 _nonce,
     ProposalStatus _status
   ) external {
     proposals[_proposalId] = Proposal({
@@ -185,8 +183,7 @@ contract StorageHelper is EBOStorage {
       blockNumber: _blockNumber,
       proposer: _proposer,
       createdAt: _createdAt,
-      proposalBond: _proposalBond,
-      disputeParameters: _disputeParameters,
+      nonce: _nonce,
       status: _status
     });
   }
@@ -265,16 +262,6 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the dispute parameters
-   *
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   */
-  function setDisputePledgers(uint256 _proposalId, address _pledger) external {
-    _disputePledgers[_proposalId].add(_pledger);
-  }
-
-  /**
    * @notice Sets the pledger claimed
    *
    * @param _proposalId The proposal ID
@@ -342,15 +329,6 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the max users to check
-   *
-   * @param _maxUsersToCheck The max users to check
-   */
-  function setMaxUsersToCheckForTest(uint128 _maxUsersToCheck) external {
-    maxUsersToCheck = _maxUsersToCheck;
-  }
-
-  /**
    * @notice Sets the chain IDs allowed
    *
    * @param _chainIds The chain IDs
@@ -364,12 +342,42 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Gets the dispute pledgers length
+   * @notice Sets the dispute pledgers for
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function setDisputePledgersForForTest(uint256 _proposalId, address _pledger) external {
+    _disputePledgersFor[_proposalId].add(_pledger);
+  }
+
+  /**
+   * @notice Sets the dispute pledgers against
+   *
+   * @param _proposalId The proposal ID
+   * @param _pledger The pledger
+   */
+  function setDisputePledgersAgainstForTest(uint256 _proposalId, address _pledger) external {
+    _disputePledgersAgainst[_proposalId].add(_pledger);
+  }
+
+  /**
+   * @notice Gets the dispute pledgers for
    *
    * @param _proposalId The proposal ID
    * @return _length The dispute pledgers length
    */
-  function getDisputePledgersLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
-    _length = _disputePledgers[_proposalId].length();
+  function getDisputePledgersForLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
+    _length = _disputePledgersFor[_proposalId].length();
+  }
+
+  /**
+   * @notice Gets the dispute pledgers against length
+   *
+   * @param _proposalId The proposal ID
+   * @return _length The dispute pledgers against length
+   */
+  function getDisputePledgersAgainstLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
+    _length = _disputePledgersAgainst[_proposalId].length();
   }
 }

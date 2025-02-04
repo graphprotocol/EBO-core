@@ -47,7 +47,7 @@ interface IEBOStorage {
    * @param blockNumber The block number of the proposed chain ID
    * @param proposer The address of the proposer
    * @param createdAt The creation time of the proposal
-   * @param disputeParameters The parameters of the dispute
+   * @param nonce The nonce of the proposal and dispute parameters
    * @param status The status of the proposal
    */
   struct Proposal {
@@ -56,8 +56,7 @@ interface IEBOStorage {
     uint256 blockNumber;
     address proposer;
     uint256 createdAt;
-    uint256 proposalBond;
-    DisputeParameters disputeParameters; // TODO: change to dispute nonce/snapshot single value
+    uint256 nonce;
     ProposalStatus status;
   }
 
@@ -72,15 +71,19 @@ interface IEBOStorage {
   }
 
   /**
-   * @notice Contains the parameters of a dispute
-   * @param pledgeBondSize The size of the pledges bond
-   * @param escalationWindow The period of time where the dispute can be escalated
-   * @param tyingBuffer The buffer of time to allow the pledgers to tie the dispute
-   * @param maxNumberOfEscalations The maximum number of escalations for a dispute
-   * @param escalationDeadline The deadline for the  escalation
-   * @param disputeWindow The period of time where a proposal can be disputed
+   * @notice Contains the parameters for proposals and disputes
+   * @param proposalBond The bond of the proposal
+   * @param minThawingPeriod The minimum thawing period
+   * @param pledgeBondSize The bond size of the pledges
+   * @param escalationWindow The escalation window
+   * @param tyingBuffer The tying buffer
+   * @param maxNumberOfEscalations The max number of escalations for disputes
+   * @param escalationDeadline The escalation deadline
+   * @param disputeWindow The dispute window
    */
-  struct DisputeParameters {
+  struct Parameters {
+    uint256 proposalBond;
+    uint256 minThawingPeriod;
     uint256 pledgeBondSize;
     uint256 escalationWindow;
     uint256 tyingBuffer;
@@ -179,27 +182,6 @@ interface IEBOStorage {
   function epochManager() external view returns (IEpochManager _epochManager);
 
   /**
-   * @notice Returns the current config parameters for disputes
-   * @return _pledgeBondSize The bond size of the pledges
-   * @return _escalationWindow The escalation window
-   * @return _tyingBuffer The tying buffer
-   * @return _maxNumberOfEscalations The max number of escalations
-   * @return _escalationDeadline The escalation deadline
-   * @return _disputeWindow The dispute window
-   */
-  function disputeParameters()
-    external
-    view
-    returns (
-      uint256 _pledgeBondSize,
-      uint256 _escalationWindow,
-      uint256 _tyingBuffer,
-      uint256 _maxNumberOfEscalations,
-      uint256 _escalationDeadline,
-      uint256 _disputeWindow
-    );
-
-  /**
    * @notice Returns the address of the council
    * @return _council The address of the council
    */
@@ -218,28 +200,16 @@ interface IEBOStorage {
   function arbitrator() external view returns (address _arbitrator);
 
   /**
-   * @notice Returns the bond of the proposal
-   * @return _proposalBond The bond of the proposal
-   */
-  function proposalBond() external view returns (uint256 _proposalBond);
-
-  /**
    * @notice Returns the ID of the active proposal
    * @return _proposalId The ID of the active proposal
    */
   function proposalId() external view returns (uint256 _proposalId);
 
   /**
-   * @notice Returns the minimum thawing period
-   * @return _minThawingPeriod The minimum thawing period
+   * @notice Returns the nonce of the current parameters snapshot
+   * @return _eboParametersNonce The nonce of the current parameters snapshot
    */
-  function minThawingPeriod() external view returns (uint64 _minThawingPeriod);
-
-  /**
-   * @notice Returns the maximum users to check
-   * @return _maxUsersToCheck The maximum users to check
-   */
-  function maxUsersToCheck() external view returns (uint128 _maxUsersToCheck);
+  function eboParametersNonce() external view returns (uint256 _eboParametersNonce);
 
   /**
    * @notice Returns the start epoch
@@ -285,8 +255,7 @@ interface IEBOStorage {
    * @return _blockNumber The block number of the proposed chain ID
    * @return _proposer The address of the proposer
    * @return _createdAt The creation time of the proposal
-   * @return _proposalBond The bond of the proposal
-   * @return _disputeParameters The parameters of the dispute
+   * @return _nonce The nonce of the proposal and dispute parameters
    * @return _status The status of the proposal
    */
   function proposals(uint256 _proposalId)
@@ -298,11 +267,35 @@ interface IEBOStorage {
       uint256 _blockNumber,
       address _proposer,
       uint256 _createdAt,
-      uint256 _proposalBond,
-      DisputeParameters memory _disputeParameters,
+      uint256 _nonce,
       ProposalStatus _status
     );
 
+  /**
+   * @notice Returns the parameters of the proposal and dispute for the given eboParametersNonce
+   * @param _eboParametersNonce The eboParametersNonce
+   * @return _proposalBond The bond of the proposal
+   * @return _minThawingPeriod The minimum thawing period
+   * @return _pledgeBondSize The bond size of the pledges
+   * @return _escalationWindow The escalation window
+   * @return _tyingBuffer The tying buffer
+   * @return _maxNumberOfEscalations The max number of escalations
+   * @return _escalationDeadline The escalation deadline
+   * @return _disputeWindow The dispute window
+   */
+  function parametersSnapshots(uint256 _eboParametersNonce)
+    external
+    view
+    returns (
+      uint256 _proposalBond,
+      uint256 _minThawingPeriod,
+      uint256 _pledgeBondSize,
+      uint256 _escalationWindow,
+      uint256 _tyingBuffer,
+      uint256 _maxNumberOfEscalations,
+      uint256 _escalationDeadline,
+      uint256 _disputeWindow
+    );
   /**
    * @notice The escalation result of a dispute
    * @param _proposalId The ID of the dispute

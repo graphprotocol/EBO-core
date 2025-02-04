@@ -64,22 +64,11 @@ interface IEBOConfig {
   event StartEpochSet(uint256 _startEpoch);
 
   /**
-   * @notice Emitted when the dispute parameters are set
-   * @param _disputeParameters The dispute parameters
+   * @notice Emitted when the parameters for proposal and disputes are set
+   * @param _parameters The parameters for proposals and disputes
+   * @param _eboParametersNonce The nonce of the parameters
    */
-  event DisputeParametersSet(IEBOStorage.DisputeParameters _disputeParameters);
-
-  /**
-   * @notice Emitted when the min thawing period is set
-   * @param _minThawingPeriod The min thawing period
-   */
-  event MinThawingPeriodSet(uint64 _minThawingPeriod);
-
-  /**
-   * @notice Emitted when the max users to check is set
-   * @param _maxUsersToCheck The max users to check
-   */
-  event MaxUsersToCheckSet(uint128 _maxUsersToCheck);
+  event ParametersSnapshotSet(IEBOStorage.Parameters _parameters, uint256 _eboParametersNonce);
 
   /**
    * @notice Emitted when the chain ID is added
@@ -133,34 +122,16 @@ interface IEBOConfig {
   function setGRT(IERC20 _grt) external;
 
   /**
-   * @notice Sets the proposal bond
-   * @param _proposalBond The proposal bond
-   */
-  function setProposalBond(uint256 _proposalBond) external;
-
-  /**
    * @notice Sets the start epoch
    * @param _startEpoch The start epoch
    */
   function setStartEpoch(uint256 _startEpoch) external;
 
   /**
-   * @notice Sets the dispute parameters
-   * @param _disputeParameters The dispute parameters
+   * @notice Sets the parameters snapshot
+   * @param _parameters The parameters snapshot
    */
-  function setDisputeParameters(IEBOStorage.DisputeParameters calldata _disputeParameters) external;
-
-  /**
-   * @notice Sets the min thawing period
-   * @param _minThawingPeriod The min thawing period
-   */
-  function setMinThawingPeriod(uint64 _minThawingPeriod) external;
-
-  /**
-   * @notice Sets the max users to check
-   * @param _maxUsersToCheck The max users to check
-   */
-  function setMaxUsersToCheck(uint128 _maxUsersToCheck) external;
+  function setParametersSnapshot(IEBOStorage.Parameters calldata _parameters) external;
 
   /**
    * @notice Add an array of chain IDs

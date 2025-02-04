@@ -1,25 +1,20 @@
 DisputeManagerTest::ResolveDispute
-├── When escalation is not over
-│   └── It should revert
-├── When proposal status is not active
-│   └── It should revert
-├── When dispute should be escalated
-│   └── It should revert
-├── When disputer won pay disputer and pledgers for 
+├── When exceed thawing period
+│   ├── It should refund disputer proposer and pledgers
 │   ├── It should emit DisputeSettled
-│   └── It should emit ProposalResolved
-├── When disputer lost pay proposer and pledgers against 
+│   └── It should emit DisputeResolved
+├── When no resolution 
+│   ├── It should refund disputer proposer and pledgers
 │   ├── It should emit DisputeSettled
-│   └── It should emit ProposalResolved
-├── When arbitrator no resolution refund disputer proposer and pledgers
+│   └── It should emit DisputeResolved
+├── When disputer won 
+│   ├── It should pay disputer and pledgers for
 │   ├── It should emit DisputeSettled
-│   └── It should emit ProposalResolved
-├── When arbitrator disputer won pay disputer and pledgers for
-│   ├── It should emit DisputeSettled
-│   └── It should emit ProposalResolved
-└── When arbitrator disputer lost pay proposer and pledgers against
+│   └── It should emit DisputeResolved
+└── When disputer lost 
+    ├── It should pay proposer and pledgers against
     ├── It should emit DisputeSettled
-    └── It should emit ProposalResolved
+    └── It should emit DisputeResolved
 
 DisputeManagerTest::CheckEscalateDispute
 ├── When pledgers for and against reach the max

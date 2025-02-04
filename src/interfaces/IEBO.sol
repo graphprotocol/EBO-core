@@ -22,8 +22,8 @@ interface IEBO is IEBODisputeEscalation, IEBOCore, ISemver {
    * @param eboConfigModule The address of the EBOConfigModule
    * @param eboDisputeEscalationModule The address of the EBODisputeEscalationModule
    * @param eboCoreModule The address of the EBOCoreModule
-   * @param minThawingPeriod The minimum thawing period for the staking
-   * @param maxUsersToCheck The maximum number of users to check
+   * @param startEpoch The start epoch
+   * @param parameters The parameters for proposals and disputes
    */
   struct EBOInitializationParams {
     address arbitrator;
@@ -37,11 +37,8 @@ interface IEBO is IEBODisputeEscalation, IEBOCore, ISemver {
     address eboConfigModule;
     address eboCoreModule;
     address eboDisputeEscalationModule;
-    //
-    uint64 minThawingPeriod;
-    uint128 maxUsersToCheck;
+    // variables
     uint256 startEpoch;
-    uint256 proposalBond;
-    IEBOStorage.DisputeParameters disputeParameters;
+    IEBOStorage.Parameters parameters;
   }
 }

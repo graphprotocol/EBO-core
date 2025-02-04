@@ -33,11 +33,8 @@ abstract contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
     modules[EBO_CORE_MODULE_TYPEHASH] = _init.eboCoreModule;
     modules[EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH] = _init.eboDisputeEscalationModule;
     // variables
-    minThawingPeriod = _init.minThawingPeriod;
-    maxUsersToCheck = _init.maxUsersToCheck;
     startEpoch = _init.startEpoch;
-    proposalBond = _init.proposalBond;
-    disputeParameters = _init.disputeParameters;
+    parametersSnapshots[eboParametersNonce++] = _init.parameters;
 
     __Ownable_init(_init.arbitrator);
   }

@@ -40,19 +40,12 @@ EBOConfigTest::SetEpochManager
     ├── It should emit EpochManagerSet
     └── It should set the epoch manager
 
-EBOConfigTest::SetDisputeParameters
+EBOConfigTest::SetParameters
 ├── When caller is not arbitrator
 │   └── It should revert
-└── When called set dispute parameters
-    ├── It should emit DisputeParametersSet
-    └── It should set the dispute parameters
-
-EBOConfigTest::SetProposalBond
-├── When caller is not arbitrator
-│   └── It should revert
-└── When called set proposal bond
-    ├── It should emit ProposalBondSet
-    └── It should set the proposal bond
+└── When called set parameters
+    ├── It should emit ParametersSet
+    └── It should set the dispute parameters and increment nonce
 
 EBOConfigTest::SetStartEpoch
 ├── When caller is not arbitrator
@@ -60,20 +53,6 @@ EBOConfigTest::SetStartEpoch
 └── When called set start epoch
     ├── It should emit StartEpochSet
     └── It should set the start epoch
-
-EBOConfigTest::SetMinThawingPeriod
-├── When caller is not arbitrator
-│   └── It should revert
-└── When called set min thawing period
-    ├── It should emit MinThawingPeriodSet
-    └── It should set the min thawing period
-
-EBOConfigTest::SetMaxUsersToCheck
-├── When caller is not arbitrator
-│   └── It should revert
-└── When called set max users to check
-    ├── It should emit MaxUsersToCheckSet
-    └── It should set the max users to check
 
 EBOConfigTest::AddChainIds
 ├── When caller is not arbitrator

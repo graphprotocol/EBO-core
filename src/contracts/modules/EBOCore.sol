@@ -33,7 +33,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
 
     uint256 _proposalId = ++proposalId;
 
-    _bond(_serviceProvider, _proposalId, proposalBond);
+    _bond(_serviceProvider, _proposalId, parametersSnapshots[eboParametersNonce].proposalBond);
 
     activeProposal[_epoch][_encodedChainId] = _proposalId;
 
@@ -43,8 +43,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
       blockNumber: _blockNumber,
       proposer: _serviceProvider,
       createdAt: block.timestamp,
-      proposalBond: proposalBond,
-      disputeParameters: disputeParameters,
+      nonce: eboParametersNonce,
       status: IEBOStorage.ProposalStatus.Active
     });
 
@@ -60,11 +59,13 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
 
     if (disputes[_proposalId].disputer != address(0)) revert EBOCore_ProposalAlreadyDisputed();
 
-    if (_disputeWindowHasPassed(_proposal)) {
+    IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
+
+    if (_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
       revert EBOCore_DisputeWindowOver();
     }
 
-    _bond(_serviceProvider, _proposalId, _proposal.proposalBond);
+    _bond({_bonder: _serviceProvider, _proposalId: _proposalId, _amount: _parameters.proposalBond});
 
     disputes[_proposalId] = Dispute({disputer: _serviceProvider, createdAt: block.timestamp});
     _proposal.status = IEBOStorage.ProposalStatus.Disputed;
@@ -80,16 +81,17 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) revert EBOCore_ProposalNotDisputed();
 
     Escalation memory _escalation = escalations[_proposalId];
-    DisputeParameters memory _disputeParameters = _proposal.disputeParameters;
+    IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
 
     if (
-      !_checkEscalateDispute(
-        _proposalId,
-        _escalation.amountOfPledgesForDispute,
-        _escalation.amountOfPledgesAgainstDispute,
-        disputes[_proposalId].createdAt,
-        _disputeParameters
-      )
+      !_checkEscalateDispute({
+        _proposalId: _proposalId,
+        _pledgesForDisputeAmount: _escalation.amountOfPledgesForDispute,
+        _pledgesAgainstDisputeAmount: _escalation.amountOfPledgesAgainstDispute,
+        _disputeCreatedAt: disputes[_proposalId].createdAt,
+        _maxNumberOfEscalations: _parameters.maxNumberOfEscalations,
+        _escalationDeadline: _parameters.escalationDeadline
+      })
     ) revert EBOCore_ProposalCannotBeEscalated();
   }
 
@@ -103,7 +105,19 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
         && _status != IEBOStorage.ProposalStatus.NoResolution
     ) revert EBOCore_ProposalCannotBeResolved();
 
-    _disputeResolved(_proposalId, _status);
+    Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
+    Escalation memory _escalation = escalations[_proposalId];
+
+    _disputeResolved({
+      _proposalId: _proposalId,
+      _createdAt: _proposal.createdAt,
+      _parameters: _parameters,
+      _proposer: _proposal.proposer,
+      _disputer: disputes[_proposalId].disputer,
+      _pledgesForDispute: _escalation.amountOfPledgesForDispute,
+      _pledgesAgainstDispute: _escalation.amountOfPledgesAgainstDispute,
+      _disputeStatus: _status
+    });
   }
 
   /// @inheritdoc IEBOCore
@@ -111,11 +125,13 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != IEBOStorage.ProposalStatus.Active) revert EBOCore_ProposalNotActive();
 
-    if (!_disputeWindowHasPassed(_proposal)) {
+    IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
+
+    if (!_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
       revert EBOCore_DisputeWindowNotOver();
     }
 
-    _release(_proposal.proposer, _proposalId, _proposal.proposalBond);
+    _release({_bonder: _proposal.proposer, _proposalId: _proposalId, _amount: _parameters.proposalBond});
 
     _proposal.status = IEBOStorage.ProposalStatus.Finalized;
 

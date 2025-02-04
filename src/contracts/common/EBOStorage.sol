@@ -47,9 +47,6 @@ abstract contract EBOStorage is IEBOStorage {
   IEpochManager public epochManager;
 
   /// @inheritdoc IEBOStorage
-  DisputeParameters public disputeParameters;
-
-  /// @inheritdoc IEBOStorage
   address public council;
 
   /// @inheritdoc IEBOStorage
@@ -59,19 +56,13 @@ abstract contract EBOStorage is IEBOStorage {
   address public arbitrator;
 
   /// @inheritdoc IEBOStorage
-  uint256 public proposalBond;
-
-  /// @inheritdoc IEBOStorage
   uint256 public startEpoch;
 
   /// @inheritdoc IEBOStorage
   uint256 public proposalId;
 
   /// @inheritdoc IEBOStorage
-  uint64 public minThawingPeriod;
-
-  /// @inheritdoc IEBOStorage
-  uint128 public maxUsersToCheck;
+  uint256 public eboParametersNonce;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _epoch => mapping(bytes32 _encodedChainId => uint256 _proposalId)) public activeProposal;
@@ -89,13 +80,16 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(uint256 _proposalId => Proposal _proposal) public proposals;
 
   /// @inheritdoc IEBOStorage
+  mapping(uint256 _eboParametersNonce => Parameters _parameters) public parametersSnapshots;
+
+  /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => EscalationResult _escalationResults) public escalationResults;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => mapping(address _pledger => uint256 pledges)) public pledgesForDispute;
+  mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledges)) public pledgesForDispute;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => mapping(address _pledger => uint256 pledges)) public pledgesAgainstDispute;
+  mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledges)) public pledgesAgainstDispute;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => uint256 _amount) public pledges;
@@ -118,5 +112,10 @@ abstract contract EBOStorage is IEBOStorage {
   /**
    * @notice Storing the users that have pledged for a dispute
    */
-  mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgers) internal _disputePledgers;
+  mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgersForDispute) internal _disputePledgersFor;
+
+  /**
+   * @notice Storing the users that have pledged against a dispute
+   */
+  mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgersAgainstDispute) internal _disputePledgersAgainst;
 }
