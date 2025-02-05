@@ -24,10 +24,9 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
   ) external onlyOperator(_serviceProvider) {
     if (_epoch > epochManager.currentEpoch() || startEpoch > _epoch) revert EBOCore_InvalidEpoch();
 
-    bytes32 _encodedChainId = keccak256(abi.encodePacked(_chainId));
-    if (!chainIdsAllowed[_encodedChainId]) revert EBOCore_ChainNotAdded();
+    if (!chainIdsAllowed[_chainId]) revert EBOCore_ChainNotAdded();
 
-    if (activeProposal[_epoch][_encodedChainId] != 0) {
+    if (activeProposal[_epoch][_chainId] != 0) {
       revert EBOCore_ProposalAlreadyActive();
     }
 
@@ -35,7 +34,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
 
     _bond(_serviceProvider, _proposalId, parametersSnapshots[eboParametersNonce].proposalBond);
 
-    activeProposal[_epoch][_encodedChainId] = _proposalId;
+    activeProposal[_epoch][_chainId] = _proposalId;
 
     Proposal memory _proposal = Proposal({
       epoch: _epoch,
@@ -70,7 +69,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     disputes[_proposalId] = Dispute({disputer: _serviceProvider, createdAt: block.timestamp});
     _proposal.status = IEBOStorage.ProposalStatus.Disputed;
 
-    activeProposal[_proposal.epoch][keccak256(abi.encodePacked(_proposal.chainId))] = 0;
+    activeProposal[_proposal.epoch][_proposal.chainId] = 0;
 
     emit ProposalDisputed(_proposalId);
   }
@@ -145,8 +144,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     string calldata _chainId,
     uint256 _blockNumber
   ) external onlyArbitrator {
-    bytes32 _encodedChainId = keccak256(abi.encodePacked(_chainId));
-    if (!chainIdsAllowed[_encodedChainId]) revert EBOCore_ChainNotAdded();
+    if (!chainIdsAllowed[_chainId]) revert EBOCore_ChainNotAdded();
 
     Proposal memory _proposal = proposals[_proposalId];
 
@@ -156,7 +154,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     _proposal.status = IEBOStorage.ProposalStatus.Finalized;
 
     proposals[_proposalId] = _proposal;
-    activeProposal[_epoch][_encodedChainId] = _proposalId;
+    activeProposal[_epoch][_chainId] = _proposalId;
 
     emit ProposalFinalized(_proposalId);
   }

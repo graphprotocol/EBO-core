@@ -63,24 +63,26 @@ contract EBOConfig is AccessManager, IEBOConfig {
 
   /// @inheritdoc IEBOConfig
   function addChainIds(string[] calldata _chainIds) external onlyArbitrator {
-    bytes32 _encodedChainId;
-    for (uint256 _i; _i < _chainIds.length; _i++) {
-      _encodedChainId = keccak256(abi.encode(_chainIds[_i]));
-      if (!chainIdsAllowed[_encodedChainId]) {
-        chainIdsAllowed[_encodedChainId] = true;
-        emit ChainIdAdded(_chainIds[_i]);
+    string memory _chainId;
+    for (uint256 _i; _i < _chainIds.length; ++_i) {
+      _chainId = _chainIds[_i];
+
+      if (!chainIdsAllowed[_chainId]) {
+        chainIdsAllowed[_chainId] = true;
+        emit ChainIdAdded(_chainId);
       }
     }
   }
 
   /// @inheritdoc IEBOConfig
   function removeChainIds(string[] calldata _chainIds) external onlyArbitrator {
-    bytes32 _encodedChainId;
-    for (uint256 _i; _i < _chainIds.length; _i++) {
-      _encodedChainId = keccak256(abi.encode(_chainIds[_i]));
-      if (chainIdsAllowed[_encodedChainId]) {
-        chainIdsAllowed[_encodedChainId] = false;
-        emit ChainIdRemoved(_chainIds[_i]);
+    string memory _chainId;
+    for (uint256 _i; _i < _chainIds.length; ++_i) {
+      _chainId = _chainIds[_i];
+
+      if (chainIdsAllowed[_chainId]) {
+        chainIdsAllowed[_chainId] = false;
+        emit ChainIdRemoved(_chainId);
       }
     }
   }

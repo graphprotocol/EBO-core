@@ -218,12 +218,12 @@ interface IEBOStorage {
   function startEpoch() external view returns (uint256 _startEpoch);
 
   /**
-   * @notice Returns the active proposal for the given epoch and chainId
+   * @notice Returns the active proposal for the given epoch and chain ID
    * @param _epoch The epoch
-   * @param _encodedChainId The encoded chainId
+   * @param _chainId The chain ID
    * @return _proposalId The ID of the active proposal
    */
-  function activeProposal(uint256 _epoch, bytes32 _encodedChainId) external view returns (uint256 _proposalId);
+  function activeProposal(uint256 _epoch, string calldata _chainId) external view returns (uint256 _proposalId);
 
   /**
    * @notice Returns the address of the module with the given hash
@@ -369,5 +369,5 @@ interface IEBOStorage {
    * @param _chainId The chain ID
    * @return _allowed True if the chain is allowed
    */
-  function chainIdsAllowed(bytes32 _chainId) external view returns (bool _allowed);
+  function chainIdsAllowed(string calldata _chainId) external view returns (bool _allowed);
 }

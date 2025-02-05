@@ -112,7 +112,7 @@ contract EBOCoreTest is Helpers {
 
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_epoch));
 
-    eboCore.setActiveProposalForTest(_epoch, keccak256(abi.encodePacked(_chainId)), 1);
+    eboCore.setActiveProposalForTest(_epoch, _chainId, 1);
     eboCore.setChainIdsAllowedForTest(_chainId);
 
     vm.prank(caller);
@@ -173,7 +173,7 @@ contract EBOCoreTest is Helpers {
 
     /// Variables to avoid stack too deep
     uint256 _epochStackTooDeep = _epoch;
-    bytes32 _chainIdStackTooDeep = keccak256(abi.encodePacked(_chainId));
+    string memory _chainIdStackTooDeep = _chainId;
     uint256 _blockNumberStackTooDeep = _blockNumber;
     uint256 _proposalBondStackTooDeep = _proposalBond;
     uint256 _minThawingPeriodStackTooDeep = _minThawingPeriod;
@@ -183,7 +183,7 @@ contract EBOCoreTest is Helpers {
 
     assertEq(eboCore.activeProposal(_epochStackTooDeep, _chainIdStackTooDeep), _proposalIdStackTooDeep);
     assertEq(_proposalEpoch, _epochStackTooDeep);
-    assertEq(keccak256(abi.encodePacked(_proposalChainId)), _chainIdStackTooDeep);
+    assertEq(_proposalChainId, _chainIdStackTooDeep);
     assertEq(_proposalBlockNumber, _blockNumberStackTooDeep);
     assertEq(_proposalProposer, caller);
     assertEq(_proposalCreatedAt, block.timestamp);
@@ -282,7 +282,7 @@ contract EBOCoreTest is Helpers {
     assertEq(_disputeDisputer, caller);
     assertEq(_disputeCreatedAt, block.timestamp);
 
-    assertEq(eboCore.activeProposal(0, keccak256(abi.encodePacked(''))), 0);
+    assertEq(eboCore.activeProposal(0, ''), 0);
   }
 
   /**
@@ -550,7 +550,7 @@ contract EBOCoreTest is Helpers {
     assertEq(_afterChainId, _chainId);
     assertEq(_afterBlockNumber, _newBlockNumber);
     assertEq(uint8(_afterStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
-    assertEq(eboCore.activeProposal(_newEpoch, keccak256(abi.encodePacked(_chainId))), _proposalId);
+    assertEq(eboCore.activeProposal(_newEpoch, _chainId), _proposalId);
   }
 }
 

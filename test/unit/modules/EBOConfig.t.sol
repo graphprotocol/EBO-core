@@ -288,7 +288,7 @@ contract EBOConfigTest is Helpers {
   function test_RemoveChainIdsWhenCalledRemoveChainIds(string[] memory _chainIds) external {
     vm.assume(_chainIds.length > 0 && _chainIds.length <= 30);
 
-    eboConfig.setChainIdsForTest(_chainIds);
+    eboConfig.setChainIdsAllowedForTest(_chainIds);
 
     bytes32 _encodedChainId;
     for (uint256 _i; _i < _chainIds.length; _i++) {

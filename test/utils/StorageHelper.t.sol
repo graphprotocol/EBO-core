@@ -285,11 +285,11 @@ contract StorageHelper is EBOStorage {
    * @notice Sets the active proposal
    *
    * @param _epoch The epoch
-   * @param _encodedChainId The encoded chain ID
+   * @param _chainId The chain ID
    * @param _proposalId The proposal ID
    */
-  function setActiveProposalForTest(uint256 _epoch, bytes32 _encodedChainId, uint256 _proposalId) external {
-    activeProposal[_epoch][_encodedChainId] = _proposalId;
+  function setActiveProposalForTest(uint256 _epoch, string calldata _chainId, uint256 _proposalId) external {
+    activeProposal[_epoch][_chainId] = _proposalId;
   }
 
   /**
@@ -315,8 +315,19 @@ contract StorageHelper is EBOStorage {
    *
    * @param _chainId The chain ID
    */
-  function setChainIdsAllowedForTest(string memory _chainId) external {
-    chainIdsAllowed[keccak256(abi.encodePacked(_chainId))] = true;
+  function setChainIdsAllowedForTest(string calldata _chainId) external {
+    chainIdsAllowed[_chainId] = true;
+  }
+
+  /**
+   * @notice Sets the chain IDs allowed
+   *
+   * @param _chainIds The chain IDs
+   */
+  function setChainIdsAllowedForTest(string[] calldata _chainIds) external {
+    for (uint256 _i; _i < _chainIds.length; ++_i) {
+      chainIdsAllowed[_chainIds[_i]] = true;
+    }
   }
 
   /**
@@ -326,19 +337,6 @@ contract StorageHelper is EBOStorage {
    */
   function setStartEpochForTest(uint256 _startEpoch) external {
     startEpoch = _startEpoch;
-  }
-
-  /**
-   * @notice Sets the chain IDs allowed
-   *
-   * @param _chainIds The chain IDs
-   */
-  function setChainIdsForTest(string[] memory _chainIds) external {
-    bytes32 _encodedChainId;
-    for (uint256 _i; _i < _chainIds.length; _i++) {
-      _encodedChainId = keccak256(abi.encode(_chainIds[_i]));
-      if (chainIdsAllowed[_encodedChainId] == false) chainIdsAllowed[_encodedChainId] = true;
-    }
   }
 
   /**

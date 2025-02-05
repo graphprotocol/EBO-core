@@ -65,7 +65,7 @@ abstract contract EBOStorage is IEBOStorage {
   uint256 public eboParametersNonce;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _epoch => mapping(bytes32 _encodedChainId => uint256 _proposalId)) public activeProposal;
+  mapping(uint256 _epoch => mapping(string _chainId => uint256 _proposalId)) public activeProposal;
 
   /// @inheritdoc IEBOStorage
   mapping(bytes32 _moduleHash => address _module) public modules;
@@ -107,7 +107,7 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(uint256 _proposalId => mapping(address _pledger => bool _claimed)) public pledgerClaimed;
 
   /// @inheritdoc IEBOStorage
-  mapping(bytes32 _chainId => bool _allowed) public chainIdsAllowed;
+  mapping(string _chainId => bool _allowed) public chainIdsAllowed;
 
   /**
    * @notice Storing the users that have pledged for a dispute
