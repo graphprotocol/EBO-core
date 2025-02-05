@@ -7,8 +7,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MAINNET_RPC: ${{ secrets.MAINNET_RPC }}
-  SEPOLIA_RPC: ${{ secrets.SEPOLIA_RPC }}
+  ARBITRUM_RPC: ${{ secrets.ARBITRUM_RPC }}
 
 jobs:
   unit-tests:
@@ -39,33 +38,9 @@ jobs:
         run: yarn test:unit
 
   integration-tests:
+    # TODO: Remove the following line whenever integration tests exist
+    if: false
     name: Run Integration Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
-        with:
-          version: nightly
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20.x
-          cache: 'yarn'
-
-      - name: Install dependencies
-        run: yarn --frozen-lockfile --network-concurrency 1
-
-      - name: Precompile
-        run: yarn build
-
-      - name: Run tests
-        run: yarn test:integration
-
-  halmos-tests:
-    name: Run symbolic execution tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -1,3 +1,3 @@
 # 🤖 Linear
 
-Closes EBO-XXX
+Closes GRT-XXX
