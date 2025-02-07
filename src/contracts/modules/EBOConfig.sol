@@ -86,4 +86,11 @@ contract EBOConfig is AccessManager, IEBOConfig {
       }
     }
   }
+
+  /// @inheritdoc IEBOConfig
+  function setModule(bytes32 _moduleTypeHash, address _module) external onlyArbitrator {
+    if (modules[_moduleTypeHash] == _module) revert EBOConfig_SetModule_AlreadySet();
+    modules[_moduleTypeHash] = _module;
+    emit ModuleSet(_moduleTypeHash, _module);
+  }
 }

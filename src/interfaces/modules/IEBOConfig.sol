@@ -82,6 +82,22 @@ interface IEBOConfig {
    */
   event ChainIdRemoved(string indexed _chainId);
 
+  /**
+   * @notice Emitted when a module is set
+   * @param _moduleTypeHash The type hash of the module
+   * @param _module The address of the module
+   */
+  event ModuleSet(bytes32 _moduleTypeHash, address _module);
+
+  /*///////////////////////////////////////////////////////////////
+                              ERRORS
+  //////////////////////////////////////////////////////////////*/
+
+  /**
+   * @notice Thrown when attempting to set a module that is already set
+   */
+  error EBOConfig_SetModule_AlreadySet();
+
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
   //////////////////////////////////////////////////////////////*/
@@ -144,4 +160,11 @@ interface IEBOConfig {
    * @param _chainIds The chain IDs
    */
   function removeChainIds(string[] calldata _chainIds) external;
+
+  /**
+   * @notice Sets a module
+   * @param _moduleTypeHash The type hash of the module
+   * @param _module The address of the module
+   */
+  function setModule(bytes32 _moduleTypeHash, address _module) external;
 }

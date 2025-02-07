@@ -70,4 +70,57 @@ contract Helpers is Test {
   function _expectEmit(address _contract) internal {
     vm.expectEmit(true, true, true, true, _contract);
   }
+
+  /**
+   * @notice Excludes address(0) from the address
+   *
+   * @param _addr The address to exclude
+   * @return _boundedAddress The address excluding address(0)
+   *
+   */
+  function _excludingAddressZero(address _addr) internal returns (address _boundedAddress) {
+    _boundedAddress = _boundAddressBetween(_addr, address(1), address(type(uint160).max));
+  }
+
+  /**
+   * @notice Clamps an address between a start and end range
+   *
+   * @param _addr The address to clamp
+   * @param _startRange The start of the range
+   * @param _endRange The end of the range
+   * @return _boundedAddress The clamped address
+   *
+   */
+  function _boundAddressBetween(
+    address _addr,
+    address _startRange,
+    address _endRange
+  ) internal returns (address _boundedAddress) {
+    _boundedAddress = address(uint160(bound(uint160(_addr), uint160(_startRange), uint160(_endRange))));
+
+    vm.label(_boundedAddress, 'random address');
+  }
+
+  /**
+   * @notice Generates a random address that is not equal to a specific address (ie contract)
+   *
+   * @param _address1 The address to bound
+   * @param _constantAddress The constant address to bound against
+   * @return _address1 The bounded address
+   */
+  function _boundNotEq(address _address1, address _constantAddress) internal returns (address) {
+    _address1 = _excludingAddressZero(_address1);
+
+    while (_address1 == _constantAddress) {
+      unchecked {
+        uint160 _seed = uint160(bytes20(keccak256(abi.encodePacked(_address1, _constantAddress))));
+        _address1 = address(_seed);
+      }
+      _address1 = _excludingAddressZero(_address1);
+    }
+
+    vm.label(_address1, 'random address');
+
+    return _address1;
+  }
 }
