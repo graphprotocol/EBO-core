@@ -22,12 +22,12 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     uint256 _blockNumber,
     address _serviceProvider
   ) external onlyOperator(_serviceProvider) {
-    if (_epoch > epochManager.currentEpoch() || startEpoch > _epoch) revert EBOCore_InvalidEpoch();
+    if (_epoch > epochManager.currentEpoch() || startEpoch > _epoch) revert EBOCore_Propose_InvalidEpoch();
 
     if (!chainIdsAllowed[_chainId]) revert EBOCore_ChainNotAdded();
 
     if (activeProposal[_epoch][_chainId] != 0) {
-      revert EBOCore_ProposalAlreadyActive();
+      revert EBOCore_Propose_ProposalAlreadyActive();
     }
 
     uint256 _proposalId = ++proposalId;
@@ -56,12 +56,12 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != IEBOStorage.ProposalStatus.Active) revert EBOCore_ProposalNotActive();
 
-    if (disputes[_proposalId].disputer != address(0)) revert EBOCore_ProposalAlreadyDisputed();
+    if (disputes[_proposalId].disputer != address(0)) revert EBOCore_Dispute_ProposalAlreadyDisputed();
 
     IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
 
     if (_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
-      revert EBOCore_DisputeWindowOver();
+      revert EBOCore_Dispute_DisputeWindowOver();
     }
 
     _bond({_bonder: _serviceProvider, _proposalId: _proposalId, _amount: _parameters.proposalBond});
@@ -77,7 +77,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function escalate(uint256 _proposalId) external {
     Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) revert EBOCore_ProposalNotDisputed();
+    if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) revert EBOCore_Escalate_ProposalNotDisputed();
 
     Escalation memory _escalation = escalations[_proposalId];
     IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
@@ -91,18 +91,18 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
         _maxNumberOfEscalations: _parameters.maxNumberOfEscalations,
         _escalationDeadline: _parameters.escalationDeadline
       })
-    ) revert EBOCore_ProposalCannotBeEscalated();
+    ) revert EBOCore_Escalate_ProposalCannotBeEscalated();
   }
 
   /// @inheritdoc IEBOCore
   function resolve(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external onlyArbitrator {
     Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != IEBOStorage.ProposalStatus.Escalated) revert EBOCore_ProposalNotEscalated();
+    if (_proposal.status != IEBOStorage.ProposalStatus.Escalated) revert EBOCore_Resolve_ProposalNotEscalated();
 
     if (
       _status != IEBOStorage.ProposalStatus.DisputerWon && _status != IEBOStorage.ProposalStatus.DisputerLost
         && _status != IEBOStorage.ProposalStatus.NoResolution
-    ) revert EBOCore_ProposalCannotBeResolved();
+    ) revert EBOCore_Resolve_InvalidStatus();
 
     Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
     Escalation memory _escalation = escalations[_proposalId];
@@ -127,7 +127,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
 
     if (!_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
-      revert EBOCore_DisputeWindowNotOver();
+      revert EBOCore_Finalize_DisputeWindowNotOver();
     }
 
     _release({_bonder: _proposal.proposer, _proposalId: _proposalId, _amount: _parameters.proposalBond});

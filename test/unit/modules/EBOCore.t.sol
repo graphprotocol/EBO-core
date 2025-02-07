@@ -68,7 +68,7 @@ contract EBOCoreTest is Helpers {
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(0));
 
     vm.prank(caller);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_InvalidEpoch.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
     eboCore.propose(_epoch, '', 0, caller);
   }
 
@@ -86,7 +86,7 @@ contract EBOCoreTest is Helpers {
     eboCore.setStartEpochForTest(_startEpoch);
 
     vm.prank(caller);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_InvalidEpoch.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
     eboCore.propose(_epoch, '', 0, caller);
   }
 
@@ -116,7 +116,7 @@ contract EBOCoreTest is Helpers {
     eboCore.setChainIdsAllowedForTest(_chainId);
 
     vm.prank(caller);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalAlreadyActive.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_ProposalAlreadyActive.selector));
     eboCore.propose(_epoch, _chainId, 0, caller);
   }
 
@@ -224,7 +224,7 @@ contract EBOCoreTest is Helpers {
     eboCore.setDisputeForTest(_proposalId, caller, block.timestamp);
 
     vm.prank(caller);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalAlreadyDisputed.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_ProposalAlreadyDisputed.selector));
     eboCore.dispute(_proposalId, caller);
   }
 
@@ -238,7 +238,7 @@ contract EBOCoreTest is Helpers {
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
 
     vm.prank(caller);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_DisputeWindowOver.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_DisputeWindowOver.selector));
     eboCore.dispute(_proposalId, caller);
   }
 
@@ -292,7 +292,7 @@ contract EBOCoreTest is Helpers {
   function test_EscalateRevertWhen_ProposalIsNotDisputed(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalNotDisputed.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Escalate_ProposalNotDisputed.selector));
     eboCore.escalate(_proposalId);
   }
 
@@ -315,7 +315,7 @@ contract EBOCoreTest is Helpers {
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Disputed);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalCannotBeEscalated.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Escalate_ProposalCannotBeEscalated.selector));
     eboCore.escalate(_proposalId);
   }
 
@@ -367,7 +367,7 @@ contract EBOCoreTest is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
     vm.prank(arbitrator);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalNotEscalated.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_ProposalNotEscalated.selector));
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_status));
   }
 
@@ -391,7 +391,7 @@ contract EBOCoreTest is Helpers {
     );
 
     vm.prank(arbitrator);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalCannotBeResolved.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_InvalidStatus.selector));
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_nextStatus));
   }
 
@@ -436,7 +436,7 @@ contract EBOCoreTest is Helpers {
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_DisputeWindowNotOver.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Finalize_DisputeWindowNotOver.selector));
     eboCore.finalize(_proposalId);
   }
 

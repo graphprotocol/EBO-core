@@ -51,9 +51,9 @@ interface IEBOCore {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Thrown when the epoch is invalid
+   * @notice Thrown when proposing and the epoch is invalid
    */
-  error EBOCore_InvalidEpoch();
+  error EBOCore_Propose_InvalidEpoch();
 
   /**
    * @notice Thrown when the chain is not added
@@ -61,19 +61,19 @@ interface IEBOCore {
   error EBOCore_ChainNotAdded();
 
   /**
-   * @notice Thrown when the proposal is already active
+   * @notice Thrown when proposing and the proposal is already active
    */
-  error EBOCore_ProposalAlreadyActive();
+  error EBOCore_Propose_ProposalAlreadyActive();
 
   /**
-   * @notice Thrown when the proposal is already disputed
+   * @notice Thrown when disputing and the proposal is already disputed
    */
-  error EBOCore_ProposalAlreadyDisputed();
+  error EBOCore_Dispute_ProposalAlreadyDisputed();
 
   /**
-   * @notice Thrown when the dispute window is over
+   * @notice Thrown when disputing and the dispute window is over
    */
-  error EBOCore_DisputeWindowOver();
+  error EBOCore_Dispute_DisputeWindowOver();
 
   /**
    * @notice Thrown when the proposal is not active
@@ -81,29 +81,29 @@ interface IEBOCore {
   error EBOCore_ProposalNotActive();
 
   /**
-   * @notice Thrown when the dispute window is not over
+   * @notice Thrown when finalizing and the dispute window is not over
    */
-  error EBOCore_DisputeWindowNotOver();
+  error EBOCore_Finalize_DisputeWindowNotOver();
 
   /**
-   * @notice Thrown when the proposal is not disputed
+   * @notice Thrown when escalating and the proposal is not disputed
    */
-  error EBOCore_ProposalNotDisputed();
+  error EBOCore_Escalate_ProposalNotDisputed();
 
   /**
-   * @notice Thrown when the proposal cannot be escalated
+   * @notice Thrown when escalating and the proposal cannot be escalated
    */
-  error EBOCore_ProposalCannotBeEscalated();
+  error EBOCore_Escalate_ProposalCannotBeEscalated();
 
   /**
-   * @notice Thrown when the proposal is not escalated
+   * @notice Thrown when calling resolve and the proposal is not escalated
    */
-  error EBOCore_ProposalNotEscalated();
+  error EBOCore_Resolve_ProposalNotEscalated();
 
   /**
-   * @notice Thrown when the proposal cannot be resolved
+   * @notice Thrown when calling resolve with an invalid status
    */
-  error EBOCore_ProposalCannotBeResolved();
+  error EBOCore_Resolve_InvalidStatus();
 
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS

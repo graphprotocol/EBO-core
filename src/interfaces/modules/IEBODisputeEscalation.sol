@@ -52,34 +52,24 @@ interface IEBODisputeEscalation {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Thrown when the reward is already claimed
+   * @notice Thrown when claiming the escalation reward and the reward is already claimed
    */
-  error EBODisputeEscalation_AlreadyClaimed();
-
-  /**
-   * @notice Thrown when the dispute has no resolution
-   */
-  error EBODisputeEscalation_DisputeHasNoResolution();
+  error EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
   /**
    * @notice Thrown when the dispute has resolution
    */
-  error EBODisputeEscalation_DisputeHasResolution();
+  error EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
 
   /**
-   * @notice Thrown when the dispute is not escalated
+   * @notice Thrown when pledging and the escalation is over
    */
-  error EBODisputeEscalation_ShouldBeEscalated();
+  error EBODisputeEscalation_Pledge_EscalationOver();
 
   /**
-   * @notice Thrown when the escalation is over
+   * @notice Thrown when pledging and the max number of escalations is reached
    */
-  error EBODisputeEscalation_EscalationOver();
-
-  /**
-   * @notice Thrown when the max number of escalations is reached
-   */
-  error EBODisputeEscalation_MaxNumberOfEscalationsReached();
+  error EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached();
 
   /**
    * @notice Thrown when attempting to surpass by more than one pledge
@@ -92,9 +82,9 @@ interface IEBODisputeEscalation {
   error EBODisputeEscalation_CannotBreakTieDuringTyingBuffer();
 
   /**
-   * @notice Thrown when the escalation period is not over
+   * @notice Thrown when settling the dispute and the escalation period is not over
    */
-  error EBODisputeEscalation_EscalationNotOver();
+  error EBODisputeEscalation_SettleDispute_EscalationNotOver();
 
   /**
    * @notice Thrown when the proposal is not disputed

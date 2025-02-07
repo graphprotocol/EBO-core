@@ -54,7 +54,11 @@ contract EBODisputeEscalationTest is Helpers {
   ) external {
     eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_DisputeHasResolution.selector));
+    vm.expectRevert(
+      abi.encodeWithSelector(
+        IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution.selector
+      )
+    );
     eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
   }
 
@@ -73,7 +77,9 @@ contract EBODisputeEscalationTest is Helpers {
     );
     eboDisputeEscalation.setPledgerClaimedForTest(_proposalId, _pledger, true);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_AlreadyClaimed.selector));
+    vm.expectRevert(
+      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed.selector)
+    );
     eboDisputeEscalation.claimEscalationNoResolution(_proposalId, _pledger);
   }
 
@@ -128,7 +134,11 @@ contract EBODisputeEscalationTest is Helpers {
   ) external {
     eboDisputeEscalation.setEscalationResultsForTest(_proposalId, 0, 0);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_DisputeHasNoResolution.selector));
+    vm.expectRevert(
+      abi.encodeWithSelector(
+        IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution.selector
+      )
+    );
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
   }
 
@@ -144,7 +154,9 @@ contract EBODisputeEscalationTest is Helpers {
     );
     eboDisputeEscalation.setPledgerClaimedForTest(_proposalId, _pledger, true);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_AlreadyClaimed.selector));
+    vm.expectRevert(
+      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed.selector)
+    );
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
   }
 
@@ -282,7 +294,7 @@ contract EBODisputeEscalationTest is Helpers {
       _proposalId, 0, '', 0, address(0), 0, 0, IEBOStorage.ProposalStatus.Disputed
     );
 
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_EscalationOver.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_Pledge_EscalationOver.selector));
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
   }
@@ -342,7 +354,7 @@ contract EBODisputeEscalationTest is Helpers {
     );
 
     vm.expectRevert(
-      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_MaxNumberOfEscalationsReached.selector)
+      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached.selector)
     );
 
     vm.prank(_pledger);
@@ -490,7 +502,7 @@ contract EBODisputeEscalationTest is Helpers {
       _proposalId, 0, '', 0, address(0), 0, 0, IEBOStorage.ProposalStatus.Disputed
     );
 
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_EscalationOver.selector));
+    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_Pledge_EscalationOver.selector));
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
   }
@@ -550,7 +562,7 @@ contract EBODisputeEscalationTest is Helpers {
     );
 
     vm.expectRevert(
-      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_MaxNumberOfEscalationsReached.selector)
+      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached.selector)
     );
 
     vm.prank(_pledger);
@@ -677,7 +689,9 @@ contract EBODisputeEscalationTest is Helpers {
 
     eboDisputeEscalation.setNonceParametersForTest(0, 0, 0, 0, 0, 0, 0, block.timestamp + 1, 0);
 
-    vm.expectRevert(abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_EscalationNotOver.selector));
+    vm.expectRevert(
+      abi.encodeWithSelector(IEBODisputeEscalation.EBODisputeEscalation_SettleDispute_EscalationNotOver.selector)
+    );
     eboDisputeEscalation.settleDispute(_proposalId);
   }
 

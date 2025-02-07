@@ -22,9 +22,11 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
   /// @inheritdoc IEBODisputeEscalation
   function claimEscalationNoResolution(uint256 _proposalId, address _pledger) external {
     Proposal memory _proposal = proposals[_proposalId];
-    if (_proposal.status != ProposalStatus.NoResolution) revert EBODisputeEscalation_DisputeHasResolution();
+    if (_proposal.status != ProposalStatus.NoResolution) {
+      revert EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
+    }
 
-    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_AlreadyClaimed();
+    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
     EscalationResult memory _result = escalationResults[_proposalId];
 
@@ -52,9 +54,9 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     ProposalStatus _status = _proposal.status;
 
     if (_status != ProposalStatus.DisputerLost && _status != ProposalStatus.DisputerWon) {
-      revert EBODisputeEscalation_DisputeHasNoResolution();
+      revert EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
     }
-    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_AlreadyClaimed();
+    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
     EscalationResult memory _result = escalationResults[_proposalId];
 
@@ -115,7 +117,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       revert EBODisputeEscalation_ProposalNotDisputed();
     }
     if (!_escalationDeadlineHasPassed(_dispute.createdAt, _parameters.escalationDeadline, _parameters.tyingBuffer)) {
-      revert EBODisputeEscalation_EscalationNotOver();
+      revert EBODisputeEscalation_SettleDispute_EscalationNotOver();
     }
     if (_pledgesForDispute == 0 && _pledgesAgainstDispute == 0) {
       _status = ProposalStatus.NoResolution;
@@ -167,7 +169,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
         _tyingBuffer: _parameters.tyingBuffer
       })
     ) {
-      revert EBODisputeEscalation_EscalationOver();
+      revert EBODisputeEscalation_Pledge_EscalationOver();
     }
 
     uint256 _pledgesForDisputeAmount = _escalation.amountOfPledgesForDispute;
@@ -184,7 +186,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
     if (_forDispute) {
       if (_pledgesForDisputeAmount == _parameters.maxNumberOfEscalations) {
-        revert EBODisputeEscalation_MaxNumberOfEscalationsReached();
+        revert EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached();
       }
       if (_pledgesForDisputeAmount > _pledgesAgainstDisputeAmount) {
         revert EBODisputeEscalation_CanOnlySurpassByOnePledge();
@@ -195,7 +197,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       pledgesForDispute[_proposalId][_pledger] += 1;
     } else {
       if (_pledgesAgainstDisputeAmount == _parameters.maxNumberOfEscalations) {
-        revert EBODisputeEscalation_MaxNumberOfEscalationsReached();
+        revert EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached();
       }
       if (_pledgesAgainstDisputeAmount > _pledgesForDisputeAmount) {
         revert EBODisputeEscalation_CanOnlySurpassByOnePledge();
