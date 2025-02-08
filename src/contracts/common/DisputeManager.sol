@@ -120,34 +120,36 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     uint256 _pledgeBondSize,
     bool _disputerWon
   ) internal returns (uint256 _totalSlashedAmount) {
-    EnumerableSet.AddressSet storage _users =
+    EnumerableSet.AddressSet storage _pledgersToSlash =
       _disputerWon ? _disputePledgersAgainst[_proposalId] : _disputePledgersFor[_proposalId];
 
-    address _user;
+    mapping(address => uint256) storage _pledgesToSlash =
+      _disputerWon ? pledgesAgainstDispute[_proposalId] : pledgesForDispute[_proposalId];
+
+    address _pledgerToSlash;
     uint256 _numberOfPledges;
     uint256 _slashAmount;
 
-    for (uint256 _i; _i < _users.length(); ++_i) {
-      _user = _users.at(0);
+    uint256 _pledgersToSlashLength = _pledgersToSlash.length();
 
-      // Check if the user is actually slashable
-      // If Won, it slashes the `against pledges`, if Lost, it slashes the `for pledges`
-      _numberOfPledges =
-        _disputerWon ? pledgesAgainstDispute[_proposalId][_user] : pledgesForDispute[_proposalId][_user];
+    for (uint256 _i; _i < _pledgersToSlashLength; ++_i) {
+      _pledgerToSlash = _pledgersToSlash.at(0);
+
+      _numberOfPledges = _pledgesToSlash[_pledgerToSlash];
 
       _slashAmount = _pledgeBondSize * _numberOfPledges;
-      // Slash the user
-      horizonStaking.slash(_user, _slashAmount, _slashAmount, address(this));
 
-      _unbond({_bonder: _user, _amount: _slashAmount});
+      // Slash the user
+      horizonStaking.slash(_pledgerToSlash, _slashAmount, _slashAmount, address(this));
+
+      _unbond({_bonder: _pledgerToSlash, _amount: _slashAmount});
 
       _totalSlashedAmount += _slashAmount;
 
-      // Remove the user from the list of users
-      _users.remove(_user);
+      _pledgersToSlash.remove(_pledgerToSlash);
     }
 
-    disputeBalances[_proposalId] += _totalSlashedAmount;
+    disputeBalances[_proposalId] = _totalSlashedAmount;
   }
 
   /**
@@ -157,17 +159,23 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * @param _disputerWon True if the disputer won
    */
   function _releasePledges(uint256 _proposalId, uint256 _pledgeBondSize, bool _disputerWon) internal {
-    EnumerableSet.AddressSet storage _users =
+    EnumerableSet.AddressSet storage _pledgersToRelease =
       _disputerWon ? _disputePledgersFor[_proposalId] : _disputePledgersAgainst[_proposalId];
 
-    address _user;
-    for (uint256 _i; _i < _users.length(); ++_i) {
-      _user = _users.at(0);
+    mapping(address => uint256) storage _pledgesToRelease =
+      _disputerWon ? pledgesForDispute[_proposalId] : pledgesAgainstDispute[_proposalId];
 
-      uint256 _numberOfPledges =
-        _disputerWon ? pledgesAgainstDispute[_proposalId][_user] : pledgesForDispute[_proposalId][_user];
+    address _pledgerToRelease;
+    uint256 _pledgersToReleaseLength = _pledgersToRelease.length();
 
-      _unbond({_bonder: _user, _amount: _pledgeBondSize * _numberOfPledges});
+    for (uint256 _i; _i < _pledgersToReleaseLength; ++_i) {
+      _pledgerToRelease = _pledgersToRelease.at(0);
+
+      uint256 _numberOfPledges = _pledgesToRelease[_pledgerToRelease];
+
+      _unbond({_bonder: _pledgerToRelease, _amount: _pledgeBondSize * _numberOfPledges});
+
+      _pledgersToRelease.remove(_pledgerToRelease);
     }
   }
 

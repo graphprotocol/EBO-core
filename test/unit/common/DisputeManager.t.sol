@@ -277,7 +277,8 @@ contract DisputeManagerTest is Helpers {
     disputeManager.setPledgesForTest(_proposalId, (_pledgesForDispute + _pledgesAgainstDispute) * _pledgeBondSize);
     disputeManager.setTotalBondedForTest(proposer, _proposalBond);
     disputeManager.setTotalBondedForTest(disputer, _proposalBond);
-    disputeManager.setTotalBondedForTest(pledgerFor, _pledgeBondSize);
+    disputeManager.setTotalBondedForTest(pledgerFor, _pledgeBondSize * _pledgesForDispute);
+    disputeManager.setTotalBondedForTest(pledgerAgainst, _pledgeBondSize * _pledgesAgainstDispute);
     disputeManager.setBondedForProposalForTest(disputer, _proposalId, _proposalBond);
     disputeManager.setBondedForProposalForTest(proposer, _proposalId, _proposalBond);
     disputeManager.setDisputeForTest(_proposalId, disputer, 0);
@@ -410,6 +411,9 @@ contract DisputeManagerTest is Helpers {
     _amount = disputeManager.bondedForProposal(proposer, _proposalId);
     assertEq(_totalBonded, 0);
     assertEq(_amount, 0);
+
+    assertEq(disputeManager.getDisputePledgersForLengthForTest(_proposalId), 0);
+    assertEq(disputeManager.getDisputePledgersAgainstLengthForTest(_proposalId), 0);
   }
 }
 
