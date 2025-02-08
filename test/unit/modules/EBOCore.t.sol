@@ -472,85 +472,78 @@ contract EBOCoreTest is Helpers {
 
   /**
    * @notice Revert when the caller is not arbitrator
-   * @param _proposalId The id of the proposal
+   * @param _proposalId The ID of the proposal
+   * @param _blockNumber The amending block number for the proposal
    */
-  function test_ForceDataAvailabilityRevertWhen_CallerIsNotArbitrator(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-
+  function test_AmendEpochBlockRevertWhen_CallerIsNotArbitrator(uint256 _proposalId, uint256 _blockNumber) external {
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyArbitrator.selector));
-    eboCore.forceDataAvailability(_proposalId, 0, '', 0);
+    eboCore.amendEpochBlock(_proposalId, _blockNumber);
+  }
+
+  modifier givenCallerIsArbitrator() {
+    vm.startPrank(arbitrator);
+    _;
   }
 
   /**
-   * @notice Revert when the chain is not added
-   * @param _proposalId The id of the proposal
-   * @param _chainId The chain ID
+   * @notice Revert when the proposal is not finalized
+   * @param _proposalId The ID of the proposal
+   * @param _blockNumber The amending block number for the proposal
    */
-  function test_ForceDataAvailabilityRevertWhen_ChainIsNotAdded(uint256 _proposalId, string memory _chainId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-
-    vm.prank(arbitrator);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ChainNotAdded.selector));
-    eboCore.forceDataAvailability(_proposalId, 0, _chainId, 0);
-  }
-
-  /**
-   * @notice When called, it should emit ProposalFinalized and update proposal data
-   * @param _proposalId The id of the proposal
-   * @param _oldEpoch The old epoch of the proposal
-   * @param _chainId The chain ID of the proposal
-   * @param _oldBlockNumber The old block number of the proposed chain ID
-   * @param _newEpoch The new epoch of the proposal
-   * @param _newBlockNumber The new block number of the proposed chain ID
-   */
-  function test_ForceDataAvailabilityWhenCalledForceData(
+  function test_AmendEpochBlockRevertWhen_ProposalIsNotFinalized(
     uint256 _proposalId,
-    uint256 _oldEpoch,
+    uint256 _blockNumber
+  ) external givenCallerIsArbitrator {
+    // It should revert
+    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_AmendEpochBlock_ProposalNotFinalized.selector));
+    eboCore.amendEpochBlock(_proposalId, _blockNumber);
+  }
+
+  /**
+   * @notice When called, it should emit ProposalAmended and update proposal data
+   * @param _proposalId The ID of the proposal
+   * @param _epoch The epoch of the proposal
+   * @param _chainId The chain ID of the proposal
+   * @param _oldBlockNumber The block number of the proposal
+   * @param _newBlockNumber The amending block number for the proposal
+   */
+  function test_AmendEpochBlockWhenProposalIsFinalized(
+    uint256 _proposalId,
+    uint256 _epoch,
     string memory _chainId,
     uint256 _oldBlockNumber,
-    uint256 _newEpoch,
     uint256 _newBlockNumber
-  ) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _oldEpoch = bound(_oldEpoch, 0, type(uint256).max);
-    _oldBlockNumber = bound(_oldBlockNumber, 0, type(uint256).max);
-    _newEpoch = bound(_newEpoch, 0, type(uint256).max);
-    _newBlockNumber = bound(_newBlockNumber, 0, type(uint256).max);
-
+  ) external givenCallerIsArbitrator {
     eboCore.setProposalForTest(
-      _proposalId,
-      _oldEpoch,
-      _chainId,
-      _oldBlockNumber,
-      caller,
-      block.timestamp,
-      0,
-      IEBOStorage.ProposalStatus.Finalized
+      _proposalId, _epoch, _chainId, _oldBlockNumber, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Finalized
     );
 
-    eboCore.setChainIdsAllowedForTest(_chainId);
-
+    // It should emit ProposalAmended
     vm.expectEmit();
-    emit ProposalFinalized(_proposalId);
+    emit IEBOCore.ProposalAmended(_proposalId, _newBlockNumber);
 
-    vm.prank(arbitrator);
-    eboCore.forceDataAvailability(_proposalId, _newEpoch, _chainId, _newBlockNumber);
+    eboCore.amendEpochBlock(_proposalId, _newBlockNumber);
 
+    IEBOStorage.Proposal memory _proposal;
     (
-      uint256 _afterEpoch,
-      string memory _afterChainId,
-      uint256 _afterBlockNumber,
-      ,
-      ,
-      ,
-      IEBOStorage.ProposalStatus _afterStatus
+      _proposal.epoch,
+      _proposal.chainId,
+      _proposal.blockNumber,
+      _proposal.proposer,
+      _proposal.createdAt,
+      _proposal.nonce,
+      _proposal.status
     ) = eboCore.proposals(_proposalId);
 
-    assertEq(_afterEpoch, _newEpoch);
-    assertEq(_afterChainId, _chainId);
-    assertEq(_afterBlockNumber, _newBlockNumber);
-    assertEq(uint8(_afterStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
-    assertEq(eboCore.activeProposal(_newEpoch, _chainId), _proposalId);
+    // It should update the block number of the proposal
+    assertEq(_proposal.epoch, _epoch);
+    assertEq(_proposal.chainId, _chainId);
+    assertEq(_proposal.blockNumber, _newBlockNumber);
+    assertEq(_proposal.proposer, caller);
+    assertEq(_proposal.createdAt, block.timestamp);
+    assertEq(_proposal.nonce, 0);
+    assertEq(uint8(_proposal.status), uint8(IEBOStorage.ProposalStatus.Finalized));
   }
 }
 

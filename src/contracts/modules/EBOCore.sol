@@ -138,24 +138,12 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
   }
 
   /// @inheritdoc IEBOCore
-  function forceDataAvailability(
-    uint256 _proposalId,
-    uint256 _epoch,
-    string calldata _chainId,
-    uint256 _blockNumber
-  ) external onlyArbitrator {
-    if (!chainIdsAllowed[_chainId]) revert EBOCore_ChainNotAdded();
+  function amendEpochBlock(uint256 _proposalId, uint256 _blockNumber) external onlyArbitrator {
+    Proposal storage _proposal = proposals[_proposalId];
+    if (_proposal.status != IEBOStorage.ProposalStatus.Finalized) revert EBOCore_AmendEpochBlock_ProposalNotFinalized();
 
-    Proposal memory _proposal = proposals[_proposalId];
-
-    _proposal.epoch = _epoch;
-    _proposal.chainId = _chainId;
     _proposal.blockNumber = _blockNumber;
-    _proposal.status = IEBOStorage.ProposalStatus.Finalized;
 
-    proposals[_proposalId] = _proposal;
-    activeProposal[_epoch][_chainId] = _proposalId;
-
-    emit ProposalFinalized(_proposalId);
+    emit ProposalAmended(_proposalId, _blockNumber);
   }
 }

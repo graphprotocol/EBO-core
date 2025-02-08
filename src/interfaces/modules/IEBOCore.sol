@@ -46,6 +46,13 @@ interface IEBOCore {
    */
   event ProposalFinalized(uint256 indexed _proposalId);
 
+  /**
+   * @notice Emitted when a proposal is amended
+   * @param _proposalId The ID of the proposal
+   * @param _blockNumber The block number of the proposal
+   */
+  event ProposalAmended(uint256 indexed _proposalId, uint256 _blockNumber);
+
   /*///////////////////////////////////////////////////////////////
                               EVENTS
   //////////////////////////////////////////////////////////////*/
@@ -79,6 +86,11 @@ interface IEBOCore {
    * @notice Thrown when the proposal is not active
    */
   error EBOCore_ProposalNotActive();
+
+  /**
+   * @notice Thrown when amending the epoch block and the proposal is not finalized
+   */
+  error EBOCore_AmendEpochBlock_ProposalNotFinalized();
 
   /**
    * @notice Thrown when finalizing and the dispute window is not over
@@ -145,17 +157,10 @@ interface IEBOCore {
   function finalize(uint256 _proposalId) external;
 
   /**
-   * @notice Forces data availability
+   * @notice Amends the epoch block of a proposal
    * @dev Only the arbitrator can force data availability in case there was a mistake in the system
    * @param _proposalId The ID of the proposal
-   * @param _epoch The epoch of the proposal
-   * @param _chainId The chain ID of the proposal
-   * @param _blockNumber The block number of the proposed chain ID
+   * @param _blockNumber The amending block number for the proposal
    */
-  function forceDataAvailability(
-    uint256 _proposalId,
-    uint256 _epoch,
-    string calldata _chainId,
-    uint256 _blockNumber
-  ) external;
+  function amendEpochBlock(uint256 _proposalId, uint256 _blockNumber) external;
 }

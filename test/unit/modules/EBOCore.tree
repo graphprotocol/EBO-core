@@ -53,11 +53,12 @@ EBOCoreTest::Finalize
     ├── It should emit ProposalFinalized
     └── It should release the proposer bond
 
-EBOCoreTest::ForceDataAvailability
+EBOCoreTest::AmendEpochBlock
 ├── When caller is not arbitrator
 │   └── It should revert
-├── When chain is not added
-│   └── It should revert
-└── When called force data
-    ├── It should emit ProposalFinalized
-    └── It should update proposal data
+└── Given caller is arbitrator
+    ├── When proposal is not finalized
+    │   └── It should revert
+    └── When proposal is finalized
+        ├── It should emit ProposalAmended
+        └── It should update the block number of the proposal
