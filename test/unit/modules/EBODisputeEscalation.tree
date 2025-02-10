@@ -1,4 +1,4 @@
-EBODisputeEscalationTest::ClaimEscalationReward
+EBODisputeEscalationUnit::ClaimEscalationReward
 ├── When proposal status has no resolution
 │   └── It should revert
 ├── When pledger already claim
@@ -12,7 +12,7 @@ EBODisputeEscalationTest::ClaimEscalationReward
     └── It should unbound the pledge amount
     └── It should transfer the reward
 
-EBODisputeEscalationTest::PledgeForDispute
+EBODisputeEscalationUnit::PledgeForDispute
 ├── When caller is not valid operator
 │   └── It should revert
 ├── When proposal is not disputed
@@ -31,7 +31,7 @@ EBODisputeEscalationTest::PledgeForDispute
     └── It should emit PledgedForDispute
     └── It should emit DisputeEscalated
 
-EBODisputeEscalationTest::PledgeAgainstDispute
+EBODisputeEscalationUnit::PledgeAgainstDispute
 ├── When caller is not valid operator
 │   └── It should revert
 ├── When proposal is not disputed
@@ -50,7 +50,7 @@ EBODisputeEscalationTest::PledgeAgainstDispute
     └── It should emit PledgedAgainstDispute
     └── It should emit DisputeEscalated
 
-EBODisputeEscalationTest::SettleEscalation
+EBODisputeEscalationUnit::SettleEscalation
 ├── When proposal is not disputed
 │   └── It should revert
 ├── When escalation is not over

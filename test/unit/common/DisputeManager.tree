@@ -1,4 +1,4 @@
-DisputeManagerTest::ResolveDispute
+DisputeManagerUnit::ResolveDispute
 ├── When exceed thawing period
 │   ├── It should refund disputer proposer and pledgers
 │   └── It should emit DisputeResolved
@@ -12,7 +12,7 @@ DisputeManagerTest::ResolveDispute
     ├── It should pay proposer and pledgers against
     └── It should emit DisputeResolved
 
-DisputeManagerTest::CheckEscalateDispute
+DisputeManagerUnit::CheckEscalateDispute
 ├── When pledgers for and against reach the max
 │   └── It should emit DisputeEscalated
 └── When pledgers for and against are in a tie and reach the escalation deadline

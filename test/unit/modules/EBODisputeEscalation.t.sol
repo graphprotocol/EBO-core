@@ -11,8 +11,6 @@ import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet
 
 import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
-import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
-
 import {Helpers} from 'test/utils/Helpers.t.sol';
 
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
@@ -20,7 +18,7 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 /**
  * @title EBODisputeEscalation Unit tests
  */
-contract EBODisputeEscalationTest is Helpers {
+contract EBODisputeEscalationUnit is Helpers {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /// Contracts

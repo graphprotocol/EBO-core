@@ -1,4 +1,4 @@
-EBOCoreTest::Propose
+EBOCoreUnit::Propose
 ├── When caller is not valid operator
 │   └── It should revert
 ├── When epoch is greater than the current
@@ -13,7 +13,7 @@ EBOCoreTest::Propose
     ├── It should emit ProposalCreated
     └── It should create and store the proposal
 
-EBOCoreTest::Dispute
+EBOCoreUnit::Dispute
 ├── When caller is not valid operator
 │   └── It should revert
 ├── When proposal is not active
@@ -26,7 +26,7 @@ EBOCoreTest::Dispute
     ├── It should emit ProposalDisputed
     └── It should create and store the dispute
 
-EBOCoreTest::Escalate
+EBOCoreUnit::Escalate
 ├── When proposal is not disputed
 │   └── It should revert
 ├── When proposal cannot be escalated
@@ -34,7 +34,7 @@ EBOCoreTest::Escalate
 └── When pledgers for and against are in a tie and reach the escalation deadline
     └── It should emit DisputeEscalated
 
-EBOCoreTest::Resolve
+EBOCoreUnit::Resolve
 ├── When caller is not arbitrator
 │   └── It should revert
 ├── When proposal is not escalated
@@ -44,7 +44,7 @@ EBOCoreTest::Resolve
 └── When called
     └── It should resolve dispute
 
-EBOCoreTest::Finalize
+EBOCoreUnit::Finalize
 ├── When proposal is not active
 │   └── It should revert
 ├── When dispute window is not over
@@ -53,7 +53,7 @@ EBOCoreTest::Finalize
     ├── It should emit ProposalFinalized
     └── It should release the proposer bond
 
-EBOCoreTest::AmendEpochBlock
+EBOCoreUnit::AmendEpochBlock
 ├── When caller is not arbitrator
 │   └── It should revert
 └── Given caller is arbitrator

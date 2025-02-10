@@ -11,7 +11,7 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
 import {Helpers} from 'test/utils/Helpers.t.sol';
 
-contract EBOConfigTest is Helpers {
+contract EBOConfigUnit is Helpers {
   /// Contracts
   EBOConfigForTest public eboConfig;
 

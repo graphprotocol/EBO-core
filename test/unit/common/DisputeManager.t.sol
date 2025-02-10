@@ -11,7 +11,7 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 /**
  * @title DisputeManager Unit tests
  */
-contract DisputeManagerTest is Helpers {
+contract DisputeManagerUnit is Helpers {
   /// Contracts
   DisputeManagerForTest public disputeManager;
 

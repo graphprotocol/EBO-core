@@ -17,7 +17,7 @@ import {Helpers} from 'test/utils/Helpers.t.sol';
 /**
  * @title EBOCore Unit tests
  */
-contract EBOCoreTest is Helpers {
+contract EBOCoreUnit is Helpers {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /// Contracts

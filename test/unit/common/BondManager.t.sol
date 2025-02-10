@@ -10,7 +10,7 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 /**
  * @title BondManager Unit tests
  */
-contract BondManagerTest is Helpers {
+contract BondManagerUnit is Helpers {
   /// Contracts
   BondManagerForTest public bondManager;
 

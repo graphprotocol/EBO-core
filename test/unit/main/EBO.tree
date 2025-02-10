@@ -2,10 +2,6 @@ EBOUnit::Initialize
 └── When called
    └── It should initialize the EBO with the correct initial parameters
 
-EBOUnit::ClaimEscalationNoResolution
-└── When called
-   └── It should delegate to the EBODisputeEscalation module
-
 EBOUnit::ClaimEscalationReward
 └── When called
    └── It should delegate to the EBODisputeEscalation module
@@ -19,10 +15,6 @@ EBOUnit::PledgeAgainstDispute
    └── It should delegate to the EBODisputeEscalation module
 
 EBOUnit::SettleDispute
-└── When called
-   └── It should delegate to the EBODisputeEscalation module
-
-EBOUnit::GetEscalationResult
 └── When called
    └── It should delegate to the EBODisputeEscalation module
 

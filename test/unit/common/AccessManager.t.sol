@@ -9,7 +9,7 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 /**
  * @title AccessManager Unit tests
  */
-contract AccessManagerTest is Helpers {
+contract AccessManagerUnit is Helpers {
   /// Contracts
   AccessManagerForTest public accessManager;
 

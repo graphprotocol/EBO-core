@@ -1,4 +1,4 @@
-AccessManagerTest::OnlyOperator
+AccessManagerUnit::OnlyOperator
 ├── When is not authorized
 │   └── It should revert
 ├── When service provider is authorized
@@ -6,19 +6,19 @@ AccessManagerTest::OnlyOperator
 └── When service provider is sender
     └── It should return true
 
-AccessManagerTest::OnlyArbitrator
+AccessManagerUnit::OnlyArbitrator
 ├── When caller is not arbitrator
 │   └── It should revert
 └── When caller is arbitrator
     └── It should return true
 
-AccessManagerTest::OnlyCouncil
+AccessManagerUnit::OnlyCouncil
 ├── When caller is not council
 │   └── It should revert
 └── When caller is council
     └── It should return true
 
-AccessManagerTest::OnlyPendingCouncil
+AccessManagerUnit::OnlyPendingCouncil
 ├── When caller is not pending council
 │   └── It should revert
 └── When caller is pending counci

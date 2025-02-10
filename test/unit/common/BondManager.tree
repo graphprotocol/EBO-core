@@ -1,10 +1,10 @@
-BondManagerTest::Unbond
+BondManagerUnit::Unbond
 ├── When amount is greater than total bonded
 │   └── It should revert
 └── When called
     └── It should decrease total bonded
 
-BondManagerTest::HorizonBond
+BondManagerUnit::HorizonBond
 ├── When max verifier cut is invalid
 │   └── It should revert
 ├── When thawing period is invalid 
