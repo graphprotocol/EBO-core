@@ -7,26 +7,6 @@ pragma solidity 0.8.26;
  */
 interface IBondManager {
   /*///////////////////////////////////////////////////////////////
-                              EVENTS
-  //////////////////////////////////////////////////////////////*/
-
-  /**
-   * @notice Emitted when a user bonds tokens for a proposal
-   * @param _proposalId The ID of the proposal
-   * @param _bonder The address of the user
-   * @param _amount The amount of tokens bonded
-   */
-  event Bonded(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
-
-  /**
-   * @notice Emitted when a user bond is released
-   * @param _proposalId The ID of the proposal
-   * @param _bonder The address of the user
-   * @param _amount The amount of tokens unbonded
-   */
-  event Released(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
-
-  /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/
   /**

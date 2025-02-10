@@ -17,11 +17,6 @@ contract BondManagerTest is Helpers {
   /// EOAs
   address public bonder;
 
-  /// Events
-  event Bonded(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
-  event Released(uint256 indexed _proposalId, address indexed _bonder, uint256 _amount);
-  event Paid(uint256 indexed _proposalId, address indexed _receiver, address indexed _payer, uint256 _amount);
-
   /// Variables
   IHorizonStaking.Provision internal _provisionData;
 
