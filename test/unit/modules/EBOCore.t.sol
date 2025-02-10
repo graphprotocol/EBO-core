@@ -453,7 +453,6 @@ contract EBOCoreTest is Helpers {
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
     eboCore.setTotalBondedForTest(caller, _proposalBond);
-    eboCore.setBondedForProposalForTest(caller, _proposalId, _proposalBond);
 
     vm.warp(block.timestamp + 1);
 
@@ -466,7 +465,6 @@ contract EBOCoreTest is Helpers {
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
     assertEq(eboCore.totalBonded(caller), 0);
-    assertEq(eboCore.bondedForProposal(caller, _proposalId), 0);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
   }
 

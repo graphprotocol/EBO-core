@@ -32,7 +32,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
 
     uint256 _proposalId = ++proposalId;
 
-    _bond(_serviceProvider, _proposalId, parametersSnapshots[eboParametersNonce].proposalBond);
+    _horizonBond({_bonder: _serviceProvider, _amount: parametersSnapshots[eboParametersNonce].proposalBond});
 
     activeProposal[_epoch][_chainId] = _proposalId;
 
@@ -64,7 +64,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
       revert EBOCore_Dispute_DisputeWindowOver();
     }
 
-    _bond({_bonder: _serviceProvider, _proposalId: _proposalId, _amount: _parameters.proposalBond});
+    _horizonBond({_bonder: _serviceProvider, _amount: _parameters.proposalBond});
 
     disputes[_proposalId] = Dispute({disputer: _serviceProvider, createdAt: block.timestamp});
     _proposal.status = IEBOStorage.ProposalStatus.Disputed;
@@ -107,16 +107,18 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
     Escalation memory _escalation = escalations[_proposalId];
 
-    _disputeResolved({
-      _proposalId: _proposalId,
-      _createdAt: _proposal.createdAt,
-      _parameters: _parameters,
-      _proposer: _proposal.proposer,
-      _disputer: disputes[_proposalId].disputer,
-      _pledgesForDispute: _escalation.amountOfPledgesForDispute,
-      _pledgesAgainstDispute: _escalation.amountOfPledgesAgainstDispute,
-      _disputeStatus: _status
-    });
+    _resolveDispute(
+      ResolveDisputeParams({
+        proposalId: _proposalId,
+        createdAt: _proposal.createdAt,
+        parameters: _parameters,
+        proposer: _proposal.proposer,
+        disputer: disputes[_proposalId].disputer,
+        pledgesForDispute: _escalation.amountOfPledgesForDispute,
+        pledgesAgainstDispute: _escalation.amountOfPledgesAgainstDispute,
+        disputeStatus: _status
+      })
+    );
   }
 
   /// @inheritdoc IEBOCore
@@ -130,7 +132,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
       revert EBOCore_Finalize_DisputeWindowNotOver();
     }
 
-    _release({_bonder: _proposal.proposer, _proposalId: _proposalId, _amount: _parameters.proposalBond});
+    _unbond({_bonder: _proposal.proposer, _amount: _parameters.proposalBond});
 
     _proposal.status = IEBOStorage.ProposalStatus.Finalized;
 

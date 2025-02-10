@@ -13,23 +13,12 @@ interface IEBODisputeEscalation {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Emitted when a dispute has no resolution and a pledger claims the bond
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   * @param _released The amount released
-   */
-  event EscalationNoResolutionClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _released);
-
-  /**
    * @notice Emitted when a dispute is claimed by a pledger
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _reward The reward
-   * @param _released The amount released
    */
-  event EscalationRewardClaimed(
-    uint256 indexed _proposalId, address indexed _pledger, uint256 _reward, uint256 _released
-  );
+  event EscalationRewardClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _reward);
 
   /**
    * @notice Emitted when a user pledges for a dispute
@@ -91,17 +80,14 @@ interface IEBODisputeEscalation {
    */
   error EBODisputeEscalation_ProposalNotDisputed();
 
+  /**
+   * @notice Thrown when claiming the escalation reward and there is no reward to claim for the pledger
+   */
+  error EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim();
+
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
   //////////////////////////////////////////////////////////////*/
-
-  /**
-   * @notice Claim the escalation bond when the result is no resolution
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   */
-  function claimEscalationNoResolution(uint256 _proposalId, address _pledger) external;
-
   /**
    * @notice Claim the escalation reward
    * @dev This function penalizes users who have pledged for the losing side
@@ -129,11 +115,4 @@ interface IEBODisputeEscalation {
    * @param _proposalId The proposal ID
    */
   function settleDispute(uint256 _proposalId) external;
-
-  /**
-   * @notice Get the escalation result
-   * @param _proposalId The proposal ID
-   * @return _result The result
-   */
-  function getEscalationResult(uint256 _proposalId) external returns (IEBOStorage.EscalationResult memory _result);
 }

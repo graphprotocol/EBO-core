@@ -26,9 +26,6 @@ abstract contract EBOStorage is IEBOStorage {
   uint32 public constant MAX_VERIFIER_CUT = 1_000_000;
 
   /// @inheritdoc IEBOStorage
-  uint32 public constant MAX_USERS_TO_SLASH = 1;
-
-  /// @inheritdoc IEBOStorage
   IERC20 public grt;
 
   /// @inheritdoc IEBOStorage
@@ -62,9 +59,6 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(bytes32 _moduleHash => address _module) public modules;
 
   /// @inheritdoc IEBOStorage
-  mapping(address _bonder => mapping(uint256 _proposalId => uint256 _amount)) public bondedForProposal;
-
-  /// @inheritdoc IEBOStorage
   mapping(address _bonder => uint256 _totalBonded) public totalBonded;
 
   /// @inheritdoc IEBOStorage
@@ -74,25 +68,16 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(uint256 _eboParametersNonce => Parameters _parameters) public parametersSnapshots;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => EscalationResult _escalationResults) public escalationResults;
-
-  /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledges)) public pledgesForDispute;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledges)) public pledgesAgainstDispute;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => uint256 _amount) public pledges;
-
-  /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => Dispute _dispute) public disputes;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => Escalation _escalation) public escalations;
-
-  /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => uint256 _balances) public disputeBalances;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => mapping(address _pledger => bool _claimed)) public pledgerClaimed;

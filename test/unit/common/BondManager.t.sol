@@ -35,47 +35,6 @@ contract BondManagerTest is Helpers {
   }
 
   /**
-   * @notice Tests that _bond emits a Bonded event
-   * @dev The logic inside _bondHorizon is mocked because is going to be tested in another test
-   * @param _proposalId The ID of the proposal
-   * @param _tokens The amount of tokens in the provision
-   * @param _bondedForProposal The amount of tokens bonded for the proposal
-   * @param _amountToBond The amount of tokens to bond
-   * @param _minThawingPeriod The minimum thawing period
-   */
-  function test_BondWhenCalled(
-    uint256 _proposalId,
-    uint256 _tokens,
-    uint256 _bondedForProposal,
-    uint256 _amountToBond,
-    uint64 _minThawingPeriod
-  ) external {
-    _tokens = bound(_tokens, 1, type(uint128).max - 1);
-    _amountToBond = bound(_amountToBond, 1, _tokens);
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _bondedForProposal = bound(_bondedForProposal, 1, _tokens);
-
-    bondManager.setNonceParametersForTest(0, 0, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
-    bondManager.setBondedForProposalForTest(bonder, _proposalId, _bondedForProposal);
-
-    IHorizonStaking.Provision memory _provision =
-      IHorizonStaking.Provision(_tokens, 0, 0, bondManager.MAX_VERIFIER_CUT(), _minThawingPeriod, 0, 0, 0);
-
-    _mockAndExpect(
-      horizonStaking,
-      abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
-      abi.encode(_provision)
-    );
-
-    vm.expectEmit();
-    emit Bonded(_proposalId, bonder, _amountToBond);
-    bondManager.bond(bonder, _proposalId, _amountToBond);
-
-    assertEq(bondManager.totalBonded(bonder), _amountToBond);
-    assertEq(bondManager.bondedForProposal(bonder, _proposalId), _amountToBond + _bondedForProposal);
-  }
-
-  /**
    * @notice Tests that _unbond reverts if the amount is greater than the total bonded tokens
    * @param _totalBonded The amount of tokens bonded
    * @param _amountToUnbound The amount of tokens to unbond
@@ -231,72 +190,14 @@ contract BondManagerTest is Helpers {
 
     assertEq(bondManager.totalBonded(bonder), _amountToBond);
   }
-
-  /**
-   * @notice Tests that _release reverts if the amount is greater than the bonded tokens for the proposal
-   * @param _bondedForProposal The amount of tokens bonded for the proposal
-   * @param _amountToRelease The amount of tokens to release
-   * @param _proposalId The ID of the proposal
-   */
-  function test_ReleaseRevertWhen_AmountIsGreaterThanBondedForProposal(
-    uint256 _bondedForProposal,
-    uint256 _amountToRelease,
-    uint256 _proposalId
-  ) external {
-    _bondedForProposal = bound(_bondedForProposal, 1, type(uint256).max - 1);
-    _amountToRelease = bound(_amountToRelease, _bondedForProposal + 1, type(uint256).max);
-
-    bondManager.setBondedForProposalForTest(bonder, _proposalId, _bondedForProposal);
-
-    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
-    bondManager.release(bonder, _proposalId, _amountToRelease);
-  }
-
-  /**
-   * @notice Tests that _release emits a Released event
-   * @dev The logic inside _unbond is mocked because is going to be tested in another test
-   * @param _totalBonded The amount of tokens bonded
-   * @param _bondedForProposal The amount of tokens bonded for the proposal
-   * @param _amountToRelease The amount of tokens to release
-   * @param _proposalId The ID of the proposal
-   */
-  function test_ReleaseWhenCalled(
-    uint256 _totalBonded,
-    uint256 _bondedForProposal,
-    uint256 _amountToRelease,
-    uint256 _proposalId
-  ) external {
-    _totalBonded = bound(_totalBonded, 1, type(uint256).max);
-    _bondedForProposal = _totalBonded;
-    _amountToRelease = bound(_amountToRelease, 1, _totalBonded);
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-
-    bondManager.setTotalBondedForTest(bonder, _totalBonded);
-    bondManager.setBondedForProposalForTest(bonder, _proposalId, _bondedForProposal);
-
-    vm.expectEmit();
-    emit Released(_proposalId, bonder, _amountToRelease);
-    bondManager.release(bonder, _proposalId, _amountToRelease);
-
-    assertEq(bondManager.totalBonded(bonder), _totalBonded - _amountToRelease);
-    assertEq(bondManager.bondedForProposal(bonder, _proposalId), _bondedForProposal - _amountToRelease);
-  }
 }
 
 contract BondManagerForTest is BondManager, StorageHelper {
-  function bond(address _bonder, uint256 _proposalId, uint256 _amount) external {
-    _bond(_bonder, _proposalId, _amount);
-  }
-
   function unbond(address _bonder, uint256 _amount) external {
     _unbond(_bonder, _amount);
   }
 
   function horizonBond(address _bonder, uint256 _amount) external {
     _horizonBond(_bonder, _amount);
-  }
-
-  function release(address _bonder, uint256 _proposalId, uint256 _amount) external {
-    _release(_bonder, _proposalId, _amount);
   }
 }

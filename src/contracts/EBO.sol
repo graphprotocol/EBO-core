@@ -44,11 +44,6 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
   ////////////////////////////////////////////////////////
 
   /// @inheritdoc IEBODisputeEscalation
-  function claimEscalationNoResolution(uint256, /* _proposalId */ address /* _pledger */ ) external {
-    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
   function claimEscalationReward(uint256, /* _proposalId */ address /* _pledger */ ) external {
     _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
   }
@@ -65,14 +60,6 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
 
   /// @inheritdoc IEBODisputeEscalation
   function settleDispute(uint256 /* _proposalId */ ) external {
-    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
-  function getEscalationResult(uint256 /* _proposalId */ )
-    external /* view */
-    returns (IEBOStorage.EscalationResult memory /* _escalationResult */ )
-  {
     _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
   }
 

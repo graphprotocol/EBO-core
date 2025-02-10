@@ -114,17 +114,6 @@ contract EBOUnit is Helpers {
     assertEq(_disputeWindow, _parameters.disputeWindow);
   }
 
-  function test_ClaimEscalationNoResolutionWhenCalled(uint256 _proposalId, address _pledger) external {
-    // It should delegate to the EBODisputeEscalation module
-    _mockAndExpect(
-      eboDisputeEscalationModule,
-      abi.encodeCall(IEBODisputeEscalation.claimEscalationNoResolution, (_proposalId, _pledger)),
-      ''
-    );
-
-    ebo.claimEscalationNoResolution(_proposalId, _pledger);
-  }
-
   function test_ClaimEscalationRewardWhenCalled(uint256 _proposalId, address _pledger) external {
     // It should delegate to the EBODisputeEscalation module
     _mockAndExpect(
@@ -161,19 +150,6 @@ contract EBOUnit is Helpers {
     _mockAndExpect(eboDisputeEscalationModule, abi.encodeCall(IEBODisputeEscalation.settleDispute, (_proposalId)), '');
 
     ebo.settleDispute(_proposalId);
-  }
-
-  function test_GetEscalationResultWhenCalled(uint256 _proposalId) external {
-    bytes memory _escalationResult = abi.encode(IEBOStorage.EscalationResult({rewardPerPledge: 1, pledgeBondSize: 1}));
-
-    // It should delegate to the EBODisputeEscalation module
-    _mockAndExpect(
-      eboDisputeEscalationModule,
-      abi.encodeCall(IEBODisputeEscalation.getEscalationResult, (_proposalId)),
-      _escalationResult
-    );
-
-    ebo.getEscalationResult(_proposalId);
   }
 
   function test_ProposeWhenCalled(

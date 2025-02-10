@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity 0.8.26;
 
+import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
+
 import {IERC20, SafeERC20} from '@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol';
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
@@ -20,35 +22,6 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /// @inheritdoc IEBODisputeEscalation
-  function claimEscalationNoResolution(uint256 _proposalId, address _pledger) external {
-    Proposal memory _proposal = proposals[_proposalId];
-    if (_proposal.status != ProposalStatus.NoResolution) {
-      revert EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
-    }
-
-    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
-
-    EscalationResult memory _result = escalationResults[_proposalId];
-
-    uint256 _numberOfPledges = pledgesForDispute[_proposalId][_pledger] + pledgesAgainstDispute[_proposalId][_pledger];
-    uint256 _pledgeAmount = _result.pledgeBondSize * _numberOfPledges;
-
-    pledgerClaimed[_proposalId][_pledger] = true;
-
-    pledges[_proposalId] -= _pledgeAmount;
-
-    // Release the pledge amount to the pledger
-    _unbond({_bonder: _pledger, _amount: _pledgeAmount});
-
-    if (pledges[_proposalId] == 0) {
-      delete _disputePledgersFor[_proposalId];
-      delete _disputePledgersAgainst[_proposalId];
-    }
-
-    emit EscalationNoResolutionClaimed(_proposalId, _pledger, _pledgeAmount);
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
   function claimEscalationReward(uint256 _proposalId, address _pledger) external {
     Proposal memory _proposal = proposals[_proposalId];
     ProposalStatus _status = _proposal.status;
@@ -56,39 +29,39 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     if (_status != ProposalStatus.DisputerLost && _status != ProposalStatus.DisputerWon) {
       revert EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
     }
-    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
-    EscalationResult memory _result = escalationResults[_proposalId];
+    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
     pledgerClaimed[_proposalId][_pledger] = true;
 
-    uint256 _rewardPerPledge = _result.rewardPerPledge;
-    uint256 _numberOfPledges;
-    uint256 _pledgeAmount;
-    uint256 _claimAmount;
+    Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
+
     uint256 _rewardAmount;
 
-    _numberOfPledges = _status == ProposalStatus.DisputerWon
-      ? pledgesForDispute[_proposalId][_pledger]
-      : pledgesAgainstDispute[_proposalId][_pledger];
+    if (_status == ProposalStatus.DisputerWon) {
+      uint256 _rewardPerPledge = FixedPointMathLib.mulDivDown(
+        pledgesAgainstDispute[_proposalId][_pledger],
+        _parameters.pledgeBondSize,
+        pledgesForDispute[_proposalId][_pledger]
+      );
+      _rewardAmount = _rewardPerPledge * pledgesForDispute[_proposalId][_pledger];
+    } else {
+      uint256 _rewardPerPledge = FixedPointMathLib.mulDivDown(
+        pledgesForDispute[_proposalId][_pledger],
+        _parameters.pledgeBondSize,
+        pledgesAgainstDispute[_proposalId][_pledger]
+      );
+      _rewardAmount = _rewardPerPledge * pledgesAgainstDispute[_proposalId][_pledger];
+    }
 
-    _pledgeAmount = _result.pledgeBondSize * _numberOfPledges;
-    _claimAmount = _rewardPerPledge * _numberOfPledges;
-    _rewardAmount = _claimAmount - _pledgeAmount;
-
-    disputeBalances[_proposalId] -= _rewardAmount;
-
-    pledges[_proposalId] -= _claimAmount;
-
-    if (pledges[_proposalId] == 0) {
-      delete _disputePledgersFor[_proposalId];
-      delete _disputePledgersAgainst[_proposalId];
+    if (_rewardAmount == 0) {
+      revert EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim();
     }
 
     // Send the user the amount they won by participating in the dispute
     grt.safeTransfer(_pledger, _rewardAmount);
 
-    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount, _pledgeAmount);
+    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount);
   }
 
   /// @inheritdoc IEBODisputeEscalation
@@ -125,21 +98,18 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       _status = _pledgesForDispute > _pledgesAgainstDispute ? ProposalStatus.DisputerWon : ProposalStatus.DisputerLost;
     }
 
-    _disputeResolved({
-      _proposalId: _proposalId,
-      _createdAt: _proposal.createdAt,
-      _parameters: _parameters,
-      _proposer: _proposal.proposer,
-      _disputer: _dispute.disputer,
-      _pledgesForDispute: _pledgesForDispute,
-      _pledgesAgainstDispute: _pledgesAgainstDispute,
-      _disputeStatus: _status
-    });
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
-  function getEscalationResult(uint256 _proposalId) external view returns (EscalationResult memory _escalationResult) {
-    _escalationResult = escalationResults[_proposalId];
+    _resolveDispute(
+      ResolveDisputeParams({
+        proposalId: _proposalId,
+        createdAt: _proposal.createdAt,
+        parameters: _parameters,
+        proposer: _proposal.proposer,
+        disputer: _dispute.disputer,
+        pledgesForDispute: _pledgesForDispute,
+        pledgesAgainstDispute: _pledgesAgainstDispute,
+        disputeStatus: _status
+      })
+    );
   }
 
   /**
@@ -207,8 +177,6 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
       _escalation.amountOfPledgesAgainstDispute += 1;
       pledgesAgainstDispute[_proposalId][_pledger] += 1;
     }
-
-    pledges[_proposalId] += _amount;
 
     // Check if the dispute should be escalated
     _checkEscalateDispute({

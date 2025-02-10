@@ -141,12 +141,6 @@ interface IEBOStorage {
   function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
 
   /**
-   * @notice Returns the maximum users to slash
-   * @return _maxUsersToSlash The maximum users to slash
-   */
-  function MAX_USERS_TO_SLASH() external view returns (uint32 _maxUsersToSlash);
-
-  /**
    * @notice Returns the address of the GRT token
    * @return _grt The address of the GRT token
    */
@@ -215,14 +209,6 @@ interface IEBOStorage {
   function modules(bytes32 _moduleHash) external view returns (address _module);
 
   /**
-   * @notice Returns the amount that a user bonded for the proposal
-   * @param _bonder The address of the bonder
-   * @param _proposalId The ID of the proposal
-   * @return _amount The amount bonded
-   */
-  function bondedForProposal(address _bonder, uint256 _proposalId) external view returns (uint256 _amount);
-
-  /**
    * @notice Returns the total amount bonded by a user
    * @param _bonder The address of the bonder
    * @return _totalBonded The total amount bonded
@@ -278,16 +264,6 @@ interface IEBOStorage {
       uint256 _escalationDeadline,
       uint256 _disputeWindow
     );
-  /**
-   * @notice The escalation result of a dispute
-   * @param _proposalId The ID of the dispute
-   * @return _rewardPerPledge The amount of token reward per pledge
-   * @return _pledgeBondSize The pledge bond size
-   */
-  function escalationResults(uint256 _proposalId)
-    external
-    view
-    returns (uint256 _rewardPerPledge, uint256 _pledgeBondSize);
 
   /**
    * @notice Returns the amount of pledges of a user for a given dispute
@@ -304,13 +280,6 @@ interface IEBOStorage {
    * @return _numPledges The number of pledges made by the pledger against the dispute
    */
   function pledgesAgainstDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _numPledges);
-
-  /**
-   * @notice Returns the total amount of tokens pledged for and against a given dispute
-   * @param _proposalId The ID of the proposal
-   * @return _amount The total pledged tokens
-   */
-  function pledges(uint256 _proposalId) external view returns (uint256 _amount);
 
   /**
    * @notice Returns the data of the dispute
@@ -330,13 +299,6 @@ interface IEBOStorage {
     external
     view
     returns (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute);
-
-  /**
-   * @notice Returns the balance of the disputed proposal
-   * @param _proposalId The ID of the proposal
-   * @return _balance The balance of the dispute
-   */
-  function disputeBalances(uint256 _proposalId) external view returns (uint256 _balance);
 
   /**
    * @notice Returns true if the pledger has claimed the escalation reward

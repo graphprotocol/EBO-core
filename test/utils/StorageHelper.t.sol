@@ -135,17 +135,6 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the bonded amount for the proposal
-   *
-   * @param _bonder The bonder address
-   * @param _proposalId The proposal ID
-   * @param _amount The amount
-   */
-  function setBondedForProposalForTest(address _bonder, uint256 _proposalId, uint256 _amount) external {
-    bondedForProposal[_bonder][_proposalId] = _amount;
-  }
-
-  /**
    * @notice Sets the total bonded amount
    *
    * @param _bonder The bonder address
@@ -189,18 +178,6 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the escalation results
-   *
-   * @param _proposalId The proposal ID
-   * @param _rewardPerPledge The reward per pledge
-   * @param _pledgeBondSize The pledges bond size
-   */
-  function setEscalationResultsForTest(uint256 _proposalId, uint256 _rewardPerPledge, uint256 _pledgeBondSize) external {
-    escalationResults[_proposalId] =
-      EscalationResult({rewardPerPledge: _rewardPerPledge, pledgeBondSize: _pledgeBondSize});
-  }
-
-  /**
    * @notice Sets the pledges for dispute
    *
    * @param _proposalId The proposal ID
@@ -220,16 +197,6 @@ contract StorageHelper is EBOStorage {
    */
   function setPledgesAgainstDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
     pledgesAgainstDispute[_proposalId][_pledger] = _pledges;
-  }
-
-  /**
-   * @notice Sets the pledges
-   *
-   * @param _proposalId The proposal ID
-   * @param _amount The amount of the tokens pledged
-   */
-  function setPledgesForTest(uint256 _proposalId, uint256 _amount) external {
-    pledges[_proposalId] = _amount;
   }
 
   /**
@@ -269,16 +236,6 @@ contract StorageHelper is EBOStorage {
    */
   function setPledgerClaimedForTest(uint256 _proposalId, address _pledger, bool _claimed) external {
     pledgerClaimed[_proposalId][_pledger] = _claimed;
-  }
-
-  /**
-   * @notice Sets the dispute balances
-   *
-   * @param _proposalId The proposal ID
-   * @param _amount The amount
-   */
-  function setDisputeBalancesForTest(uint256 _proposalId, uint256 _amount) external {
-    disputeBalances[_proposalId] = _amount;
   }
 
   /**

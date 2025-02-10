@@ -1,26 +1,16 @@
-EBODisputeEscalationTest::ClaimEscalationNoResolution
-├── When proposal status has resolution
-│   └── It should revert
-├── When pledger already claim
-│   └── It should revert
-└── When called 
-    └── It should unbound the pledge amount
-    └── It should reduce pledges
-    └── It should emit EscalationNoResolutionClaimed
-
 EBODisputeEscalationTest::ClaimEscalationReward
 ├── When proposal status has no resolution
 │   └── It should revert
 ├── When pledger already claim
 │   └── It should revert
+├── When there is no reward to claim
+│   └── It should revert
 ├── When called dispute is resolve disputerWon
 │   └── It should unbound the pledge amount
-│   └── It should transfer the reward
-│   └── It should emit EscalationNoResolutionClaimed
+│   └── It should transfer the reward 
 └── When called dispute is resolve disputerLost
     └── It should unbound the pledge amount
     └── It should transfer the reward
-    └── It should emit EscalationNoResolutionClaimed
 
 EBODisputeEscalationTest::PledgeForDispute
 ├── When caller is not valid operator
@@ -69,7 +59,3 @@ EBODisputeEscalationTest::SettleEscalation
 │   └── It should resolve dispute with no resolution
 └── When called and is not a tie
     └── It should resolve dispute
-
-EBODisputeEscalationTest::GetEscalationResult
-└── When called
-    └── It should return the escalation result

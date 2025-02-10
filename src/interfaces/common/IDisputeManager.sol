@@ -9,19 +9,36 @@ import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
  */
 interface IDisputeManager {
   /*///////////////////////////////////////////////////////////////
-                              EVENTS
+                              STRUCTS
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Emitted when a dispute is settled
-   * @param _proposalId The proposal ID
-   * @param _rewardPerPledge The reward per pledge
-   * @param _winningPledgersLength The length of the winning pledgers
+   * @notice Read only parameters for resolving a dispute
+   * @param createdAt The creation time of the proposal
+   * @param parameters The parameters of the proposal and the dispute
+   * @param proposer The proposer of the proposal
+   * @param disputer The disputer of the proposal
+   * @param pledgesForDispute The number of pledges for the dispute
+   * @param pledgesAgainstDispute The number of pledges against the dispute
+   * @param disputeStatus The status of the dispute to be set
+   * @param proposalId The proposal ID
    */
-  event DisputeSettled(uint256 indexed _proposalId, uint256 _rewardPerPledge, uint256 _winningPledgersLength);
+  struct ResolveDisputeParams {
+    uint256 createdAt;
+    IEBOStorage.Parameters parameters;
+    address proposer;
+    address disputer;
+    uint256 pledgesForDispute;
+    uint256 pledgesAgainstDispute;
+    IEBOStorage.ProposalStatus disputeStatus;
+    uint256 proposalId;
+  }
 
+  /*///////////////////////////////////////////////////////////////
+                              EVENTS
+  //////////////////////////////////////////////////////////////*/
   /**
-   * @notice Emitted when a proposal is resolved
+   * @notice Emitted when a dispute is resolved
    * @param _proposalId The proposal ID
    * @param _status The proposal status
    */

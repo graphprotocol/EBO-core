@@ -11,30 +11,6 @@ import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
  */
 abstract contract BondManager is EBOStorage, IBondManager {
   /**
-   * @notice Bonds the tokens of the user for a proposal
-   * @param _bonder The address of the user
-   * @param _proposalId The ID of the proposal
-   * @param _amount The amount of tokens to bond
-   */
-  function _bond(address _bonder, uint256 _proposalId, uint256 _amount) internal {
-    bondedForProposal[_bonder][_proposalId] += _amount;
-
-    _horizonBond({_bonder: _bonder, _amount: _amount});
-
-    emit Bonded(_proposalId, _bonder, _amount);
-  }
-
-  /**
-   * @notice Unbonds the tokens of the user
-   * @param _bonder The address of the user
-   * @param _amount The amount of tokens to unbond
-   */
-  function _unbond(address _bonder, uint256 _amount) internal {
-    if (_amount > totalBonded[_bonder]) revert BondManager_InsufficientBondedTokens();
-    totalBonded[_bonder] -= _amount;
-  }
-
-  /**
    * @notice Bonds the tokens of the user calling the Horizon Staking contract
    * @param _bonder The address of the bonder
    * @param _amount The amount of tokens to bond
@@ -58,32 +34,12 @@ abstract contract BondManager is EBOStorage, IBondManager {
   }
 
   /**
-   * @notice Releases the bond amount for the proposal
-   * @param _bonder The address of the bonder
-   * @param _proposalId The ID of the proposal
-   * @param _amount The amount of tokens to release
+   * @notice Unbonds the tokens of the user
+   * @param _bonder The address of the user
+   * @param _amount The amount of tokens to unbond
    */
-  function _release(
-    address _bonder,
-    uint256 _proposalId,
-    uint256 _amount
-  ) internal sufficientBondForProposal(_bonder, _proposalId, _amount) {
-    // Release the bond amount for the proposal for the user
-    bondedForProposal[_bonder][_proposalId] -= _amount;
-
-    _unbond({_bonder: _bonder, _amount: _amount});
-
-    emit Released(_proposalId, _bonder, _amount);
-  }
-
-  /**
-   * @notice Modifier to check if the bonder has enough bonded tokens for the proposal
-   * @param _bonder The address of the bonder
-   * @param _proposalId The ID of the proposal
-   * @param _amount The amount of tokens to check
-   */
-  modifier sufficientBondForProposal(address _bonder, uint256 _proposalId, uint256 _amount) {
-    if (_amount > bondedForProposal[_bonder][_proposalId]) revert BondManager_InsufficientBondedTokens();
-    _;
+  function _unbond(address _bonder, uint256 _amount) internal {
+    if (_amount > totalBonded[_bonder]) revert BondManager_InsufficientBondedTokens();
+    totalBonded[_bonder] -= _amount;
   }
 }

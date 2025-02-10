@@ -3,8 +3,6 @@ pragma solidity 0.8.26;
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
-import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
-
 import {IDisputeManager, IEBOStorage} from 'interfaces/common/IDisputeManager.sol';
 
 import {BondManager} from 'contracts/common/BondManager.sol';
@@ -18,164 +16,148 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
   /**
    * @notice Resolves a dispute
-   * @param _createdAt The creation time of the proposal
-   * @param _parameters The parameters of the dispute
-   * @param _proposer The proposer of the proposal
-   * @param _disputer The disputer of the proposal
-   * @param _pledgesForDispute The number of pledges for the dispute
-   * @param _pledgesAgainstDispute The number of pledges against the dispute
-   * @param _disputeStatus The final status of the dispute
-   * @param _proposalId The proposal ID
+   * @param  _resolveParams The parameters for
    * @dev The possible statuses of a dispute are: NoResolution, DisputerWon, and DisputerLost.
    * This function can also be called by the arbitrator from a external function to resolve the dispute.
    * When invoked by the arbitrator, the function should be called with the final status of the dispute.
    */
-  function _disputeResolved(
-    uint256 _createdAt,
-    IEBOStorage.Parameters memory _parameters,
-    address _proposer,
-    address _disputer,
-    uint256 _pledgesForDispute,
-    uint256 _pledgesAgainstDispute,
-    ProposalStatus _disputeStatus,
-    uint256 _proposalId
-  ) internal {
-    uint256 _pledgesLength = _pledgesForDispute + _pledgesAgainstDispute;
-    bool _disputerWon;
+  function _resolveDispute(ResolveDisputeParams memory _resolveParams) internal {
+    uint256 _pledgesLength = _resolveParams.pledgesForDispute + _resolveParams.pledgesAgainstDispute;
 
     // If the dispute is resolved after the thawing period, set the status to NoResolution
-    if (block.timestamp > _createdAt + _parameters.minThawingPeriod) {
-      _disputeStatus = ProposalStatus.NoResolution;
+    if (block.timestamp > _resolveParams.createdAt + _resolveParams.parameters.minThawingPeriod) {
+      _resolveParams.disputeStatus = ProposalStatus.NoResolution;
     }
 
-    _disputerWon = _disputeStatus == ProposalStatus.DisputerWon;
-
-    if (_disputeStatus == ProposalStatus.NoResolution) {
-      escalationResults[_proposalId] =
-        EscalationResult({rewardPerPledge: _parameters.pledgeBondSize, pledgeBondSize: _parameters.pledgeBondSize});
-
-      _release({_bonder: _disputer, _proposalId: _proposalId, _amount: _parameters.proposalBond});
-
-      emit DisputeSettled(_proposalId, _parameters.pledgeBondSize, _pledgesLength);
+    if (_resolveParams.disputeStatus == ProposalStatus.NoResolution) {
+      // Unbond the pledgers of both sides
+      _unbondPledges({
+        _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+        _pledgersToUnbond: _disputePledgersFor[_resolveParams.proposalId],
+        _pledgesToUnbond: pledgesForDispute[_resolveParams.proposalId]
+      });
+      _unbondPledges({
+        _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+        _pledgersToUnbond: _disputePledgersAgainst[_resolveParams.proposalId],
+        _pledgesToUnbond: pledgesAgainstDispute[_resolveParams.proposalId]
+      });
     } else {
-      address _payer = _disputerWon ? _proposer : _disputer;
-      address _receiver = _disputerWon ? _disputer : _proposer;
+      address _payer;
+      address _receiver;
 
-      // Pay the winner (proposer/disputer) and the pledgers, the bond escalation status changes to DisputerWon/DisputerLost
-      // Decrease the payer bondedForProposal
-      bondedForProposal[_payer][_proposalId] -= _parameters.proposalBond;
+      if (_resolveParams.disputeStatus == ProposalStatus.DisputerWon) {
+        _payer = _resolveParams.proposer;
+        _receiver = _resolveParams.disputer;
+      } else {
+        _payer = _resolveParams.disputer;
+        _receiver = _resolveParams.proposer;
+      }
 
-      // Decrease the payer totalBonded
-      _unbond({_bonder: _payer, _amount: _parameters.proposalBond});
-
-      // Slash a payer to pay the receiver
-      horizonStaking.slash(_payer, _parameters.proposalBond, _parameters.proposalBond, _receiver);
+      // Slash the payer and pay the receiver
+      horizonStaking.slash({
+        _serviceProvider: _payer,
+        _tokens: _resolveParams.parameters.proposalBond,
+        _tokensVerifier: _resolveParams.parameters.proposalBond,
+        _verifierDestination: _receiver
+      });
 
       if (_pledgesLength > 0) {
-        uint256 _winningPledges = _disputerWon ? _pledgesForDispute : _pledgesAgainstDispute;
-        uint256 _losingPledges = _disputerWon ? _pledgesAgainstDispute : _pledgesForDispute;
+        uint256 _losingPledges;
+        uint256 _winningPledges;
+        EnumerableSet.AddressSet storage _pledgersToSlash;
+        EnumerableSet.AddressSet storage _pledgersToUnbond;
 
-        uint256 _rewardPerPledge = _parameters.pledgeBondSize
-          + FixedPointMathLib.mulDivDown(_losingPledges, _parameters.pledgeBondSize, _winningPledges);
+        if (_resolveParams.disputeStatus == ProposalStatus.DisputerWon) {
+          _winningPledges = _resolveParams.pledgesForDispute;
+          _losingPledges = _resolveParams.pledgesAgainstDispute;
+          _pledgersToSlash = _disputePledgersAgainst[_resolveParams.proposalId];
+          _pledgersToUnbond = _disputePledgersFor[_resolveParams.proposalId];
+        } else {
+          _winningPledges = _resolveParams.pledgesAgainstDispute;
+          _losingPledges = _resolveParams.pledgesForDispute;
+          _pledgersToSlash = _disputePledgersFor[_resolveParams.proposalId];
+          _pledgersToUnbond = _disputePledgersAgainst[_resolveParams.proposalId];
+        }
 
-        escalationResults[_proposalId] =
-          EscalationResult({rewardPerPledge: _rewardPerPledge, pledgeBondSize: _parameters.pledgeBondSize});
-
-        // Slash the users of the losing side
-        _slash({_proposalId: _proposalId, _pledgeBondSize: _parameters.pledgeBondSize, _disputerWon: _disputerWon});
-
-        // Release the pledges of the winning side
-        _releasePledges({
-          _proposalId: _proposalId,
-          _pledgeBondSize: _parameters.pledgeBondSize,
-          _disputerWon: _disputerWon
+        // Slash the pledgers of the losing side, after each slash the slashed users are unbonded
+        _slash({
+          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgersToSlash: _pledgersToSlash,
+          _pledgesToSlash: _resolveParams.disputeStatus == ProposalStatus.DisputerWon
+            ? pledgesAgainstDispute[_resolveParams.proposalId]
+            : pledgesForDispute[_resolveParams.proposalId]
         });
 
-        emit DisputeSettled(_proposalId, _rewardPerPledge, _winningPledges);
+        // Unbond the pledges of the winning side
+        _unbondPledges({
+          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgersToUnbond: _pledgersToUnbond,
+          _pledgesToUnbond: _resolveParams.disputeStatus == ProposalStatus.DisputerWon
+            ? pledgesForDispute[_resolveParams.proposalId]
+            : pledgesAgainstDispute[_resolveParams.proposalId]
+        });
       }
     }
-    // If the disputer won release the bond to the disputer
-    // If the disputer lost or there was no resolution, release the bond to the proposer
-    if (_disputerWon) {
-      _release({_bonder: _disputer, _proposalId: _proposalId, _amount: _parameters.proposalBond});
-    } else {
-      _release({_bonder: _proposer, _proposalId: _proposalId, _amount: _parameters.proposalBond});
-    }
+
+    // Unbond the disputer and proposer bonds
+    _unbond({_bonder: _resolveParams.disputer, _amount: _resolveParams.parameters.proposalBond});
+    _unbond({_bonder: _resolveParams.proposer, _amount: _resolveParams.parameters.proposalBond});
 
     // Update the dispute status
-    proposals[_proposalId].status = _disputeStatus;
+    proposals[_resolveParams.proposalId].status = _resolveParams.disputeStatus;
 
-    emit DisputeResolved(_proposalId, _disputeStatus);
+    emit DisputeResolved(_resolveParams.proposalId, _resolveParams.disputeStatus);
   }
 
   /**
    * @notice Slash the users of the losing dispute side
-   * @param _proposalId The dispute id
    * @param _pledgeBondSize The bond size of the pledges
-   * @param _disputerWon True if the disputer won
-   * @return _totalSlashedAmount The total amount slashed
+   * @param _pledgersToSlash The pledgers to slash
+   * @param _pledgesToSlash The pledges to slash
    */
   function _slash(
-    uint256 _proposalId,
     uint256 _pledgeBondSize,
-    bool _disputerWon
-  ) internal returns (uint256 _totalSlashedAmount) {
-    EnumerableSet.AddressSet storage _pledgersToSlash =
-      _disputerWon ? _disputePledgersAgainst[_proposalId] : _disputePledgersFor[_proposalId];
-
-    mapping(address => uint256) storage _pledgesToSlash =
-      _disputerWon ? pledgesAgainstDispute[_proposalId] : pledgesForDispute[_proposalId];
-
+    EnumerableSet.AddressSet storage _pledgersToSlash,
+    mapping(address => uint256) storage _pledgesToSlash
+  ) internal {
     address _pledgerToSlash;
-    uint256 _numberOfPledges;
     uint256 _slashAmount;
 
     uint256 _pledgersToSlashLength = _pledgersToSlash.length();
 
     for (uint256 _i; _i < _pledgersToSlashLength; ++_i) {
-      _pledgerToSlash = _pledgersToSlash.at(0);
+      _pledgerToSlash = _pledgersToSlash.at(_i);
+      _slashAmount = _pledgeBondSize * _pledgesToSlash[_pledgerToSlash];
 
-      _numberOfPledges = _pledgesToSlash[_pledgerToSlash];
-
-      _slashAmount = _pledgeBondSize * _numberOfPledges;
-
-      // Slash the user
-      horizonStaking.slash(_pledgerToSlash, _slashAmount, _slashAmount, address(this));
+      // Slash the user and get the GRT slashed amount in the EBO contract
+      horizonStaking.slash({
+        _serviceProvider: _pledgerToSlash,
+        _tokens: _slashAmount,
+        _tokensVerifier: _slashAmount,
+        _verifierDestination: address(this)
+      });
 
       _unbond({_bonder: _pledgerToSlash, _amount: _slashAmount});
-
-      _totalSlashedAmount += _slashAmount;
-
-      _pledgersToSlash.remove(_pledgerToSlash);
     }
-
-    disputeBalances[_proposalId] = _totalSlashedAmount;
   }
 
   /**
    * @notice Releases the pledges of the winning side
-   * @param _proposalId The proposal ID
    * @param _pledgeBondSize The bond size of the pledges
-   * @param _disputerWon True if the disputer won
+   * @param _pledgersToUnbond The pledgers to unbond
+   * @param _pledgesToUnbond The pledges to unbond
    */
-  function _releasePledges(uint256 _proposalId, uint256 _pledgeBondSize, bool _disputerWon) internal {
-    EnumerableSet.AddressSet storage _pledgersToRelease =
-      _disputerWon ? _disputePledgersFor[_proposalId] : _disputePledgersAgainst[_proposalId];
+  function _unbondPledges(
+    uint256 _pledgeBondSize,
+    EnumerableSet.AddressSet storage _pledgersToUnbond,
+    mapping(address => uint256) storage _pledgesToUnbond
+  ) internal {
+    address _pledgerToUnbond;
+    uint256 _pledgersToUnbondLength = _pledgersToUnbond.length();
 
-    mapping(address => uint256) storage _pledgesToRelease =
-      _disputerWon ? pledgesForDispute[_proposalId] : pledgesAgainstDispute[_proposalId];
-
-    address _pledgerToRelease;
-    uint256 _pledgersToReleaseLength = _pledgersToRelease.length();
-
-    for (uint256 _i; _i < _pledgersToReleaseLength; ++_i) {
-      _pledgerToRelease = _pledgersToRelease.at(0);
-
-      uint256 _numberOfPledges = _pledgesToRelease[_pledgerToRelease];
-
-      _unbond({_bonder: _pledgerToRelease, _amount: _pledgeBondSize * _numberOfPledges});
-
-      _pledgersToRelease.remove(_pledgerToRelease);
+    for (uint256 _i; _i < _pledgersToUnbondLength; ++_i) {
+      _pledgerToUnbond = _pledgersToUnbond.at(_i);
+      _unbond({_bonder: _pledgerToUnbond, _amount: _pledgeBondSize * _pledgesToUnbond[_pledgerToUnbond]});
     }
   }
 
