@@ -1,0 +1,105 @@
+EBOUnit::Initialize
+└── When called
+   └── It should initialize the EBO with the correct initial parameters
+
+EBOUnit::ClaimEscalationNoResolution
+└── When called
+   └── It should delegate to the EBODisputeEscalation module
+
+EBOUnit::ClaimEscalationReward
+└── When called
+   └── It should delegate to the EBODisputeEscalation module
+
+EBOUnit::PledgeForDispute
+└── When called
+   └── It should delegate to the EBODisputeEscalation module
+
+EBOUnit::PledgeAgainstDispute
+└── When called
+   └── It should delegate to the EBODisputeEscalation module
+
+EBOUnit::SettleDispute
+└── When called
+   └── It should delegate to the EBODisputeEscalation module
+
+EBOUnit::GetEscalationResult
+└── When called
+   └── It should delegate to the EBODisputeEscalation module
+
+EBOUnit::Propose
+└── When called
+   └── It should delegate to the EBOCore module
+
+EBOUnit::Dispute
+└── When called
+   └── It should delegate to the EBOCore module
+
+EBOUnit::Escalate
+└── When called
+   └── It should delegate to the EBOCore module
+
+EBOUnit::Resolve
+└── When called
+   └── It should delegate to the EBOCore module
+
+EBOUnit::Finalize
+└── When called
+  └── It should delegate to the EBOCore module
+
+EBOUnit::AmendEpochBlock
+└── When called
+   └── It should delegate to the EBOCore module
+
+EBOUnit::SetArbitrator
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::SetPendingCouncil
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::ConfirmCouncil
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::SetGRT
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::SetStartEpoch
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::SetHorizonStaking
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::SetEpochManager
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::SetParametersSnapshot
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::AddChainIds
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::RemoveChainIds
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::SetModule
+└── When called
+   └── It should delegate to the EBOConfig module
+
+EBOUnit::Version
+└── When called
+   └── It should return the semantic version
+
+EBOUnit::UpgradeToAndCall
+├── Given caller is not council
+   └── It should revert
+└── Given caller is council
+    └── It should upgrade the EBO contract to the implementation address

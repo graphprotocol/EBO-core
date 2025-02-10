@@ -117,24 +117,6 @@ interface IEBOStorage {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Returns the typehash of the AccessManager
-   * @return _accessManagerTypehash The typehash of the AccessManager
-   */
-  function ACCESS_MANAGER_TYPEHASH() external view returns (bytes32 _accessManagerTypehash);
-
-  /**
-   * @notice Returns the typehash of the BondManager
-   * @return _bondManagerTypehash The typehash of the BondManager
-   */
-  function BOND_MANAGER_TYPEHASH() external view returns (bytes32 _bondManagerTypehash);
-
-  /**
-   * @notice Returns the typehash of the DisputeManager
-   * @return _disputeManagerTypehash The typehash of the DisputeManager
-   */
-  function DISPUTE_MANAGER_TYPEHASH() external view returns (bytes32 _disputeManagerTypehash);
-
-  /**
    * @notice Returns the typehash of the EBOConfigModule
    * @return _eboConfigModuleTypehash The typehash of the EBOConfigModule
    */

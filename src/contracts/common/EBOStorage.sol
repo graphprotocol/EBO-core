@@ -14,15 +14,6 @@ abstract contract EBOStorage is IEBOStorage {
   using EnumerableSet for EnumerableSet.Bytes32Set;
 
   /// @inheritdoc IEBOStorage
-  bytes32 public constant ACCESS_MANAGER_TYPEHASH = keccak256('ACCESS_MANAGER');
-
-  /// @inheritdoc IEBOStorage
-  bytes32 public constant BOND_MANAGER_TYPEHASH = keccak256('BOND_MANAGER');
-
-  /// @inheritdoc IEBOStorage
-  bytes32 public constant DISPUTE_MANAGER_TYPEHASH = keccak256('DISPUTE_MANAGER');
-
-  /// @inheritdoc IEBOStorage
   bytes32 public constant EBO_CONFIG_MODULE_TYPEHASH = keccak256('EBO_CONFIG_MODULE');
 
   /// @inheritdoc IEBOStorage

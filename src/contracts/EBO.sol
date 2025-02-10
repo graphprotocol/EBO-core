@@ -6,16 +6,19 @@ import {UUPSUpgradeable} from '@openzeppelin/contracts-upgradeable/proxy/utils/U
 import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
 
 import {IEBO} from 'interfaces/IEBO.sol';
+import {IEpochManager} from 'interfaces/external/IEpochManager.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
+import {IEBOConfig} from 'interfaces/modules/IEBOConfig.sol';
+import {IEBOCore} from 'interfaces/modules/IEBOCore.sol';
+import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.sol';
 
-import {EBOStorage} from 'contracts/common/EBOStorage.sol';
+import {EBOStorage, IEBOStorage} from 'contracts/common/EBOStorage.sol';
 
 /**
  * @title EBO contract
  * @notice Contains all the EBO logic and delegates the calls to the respective modules
  */
-//TODO : REMOVE ABSTRACT ONCE ALL MODULES ARE IMPLEMENTED
-abstract contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
+contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
   constructor() {
     _disableInitializers();
   }
@@ -26,17 +29,149 @@ abstract contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
     horizonStaking = IHorizonStaking(_init.horizonStaking);
     grt = IERC20(_init.grt);
     // modules
-    modules[ACCESS_MANAGER_TYPEHASH] = _init.accessManager;
-    modules[BOND_MANAGER_TYPEHASH] = _init.bondManager;
-    modules[DISPUTE_MANAGER_TYPEHASH] = _init.disputeManager;
     modules[EBO_CONFIG_MODULE_TYPEHASH] = _init.eboConfigModule;
     modules[EBO_CORE_MODULE_TYPEHASH] = _init.eboCoreModule;
     modules[EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH] = _init.eboDisputeEscalationModule;
     // variables
     startEpoch = _init.startEpoch;
-    parametersSnapshots[eboParametersNonce++] = _init.parameters;
+    parametersSnapshots[eboParametersNonce] = _init.parameters;
 
-    __Ownable_init(_init.arbitrator);
+    __Ownable_init(_init.council);
+  }
+
+  ////////////////////////////////////////////////////////
+  //////           EBO DISPUTE ESCALATION           //////
+  ////////////////////////////////////////////////////////
+
+  /// @inheritdoc IEBODisputeEscalation
+  function claimEscalationNoResolution(uint256, /* _proposalId */ address /* _pledger */ ) external {
+    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function claimEscalationReward(uint256, /* _proposalId */ address /* _pledger */ ) external {
+    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function pledgeForDispute(uint256, /* _proposalId */ address /* _pledger */ ) external {
+    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function pledgeAgainstDispute(uint256, /* _proposalId */ address /* _pledger */ ) external {
+    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function settleDispute(uint256 /* _proposalId */ ) external {
+    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function getEscalationResult(uint256 /* _proposalId */ )
+    external /* view */
+    returns (IEBOStorage.EscalationResult memory /* _escalationResult */ )
+  {
+    _delegate(EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH);
+  }
+
+  /////////////////////////////////////////////////////////
+  //////                 EBO CORE                   //////
+  ///////////////////////////////////////////////////////
+
+  /// @inheritdoc IEBOCore
+  function propose(
+    uint256, /* _epoch */
+    string calldata, /* _chainId */
+    uint256, /* _blockNumber */
+    address /* _serviceProvider */
+  ) external {
+    _delegate(EBO_CORE_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOCore
+  function dispute(uint256, /* _proposalId */ address /* _serviceProvider */ ) external {
+    _delegate(EBO_CORE_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOCore
+  function escalate(uint256 /* _proposalId */ ) external {
+    _delegate(EBO_CORE_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOCore
+  function resolve(uint256, /* _proposalId */ IEBOStorage.ProposalStatus /* _status */ ) external {
+    _delegate(EBO_CORE_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOCore
+  function finalize(uint256 /* _epoch */ ) external {
+    _delegate(EBO_CORE_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOCore
+  function amendEpochBlock(uint256, /* _proposalId */ uint256 /* _blockNumber */ ) external {
+    _delegate(EBO_CORE_MODULE_TYPEHASH);
+  }
+
+  /////////////////////////////////////////////////////////
+  //////                 EBO CONFIG                 //////
+  ///////////////////////////////////////////////////////
+
+  /// @inheritdoc IEBOConfig
+  function setArbitrator(address /* _arbitrator */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setPendingCouncil(address /* _council */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function confirmCouncil() external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setEpochManager(IEpochManager /* _epochManager */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setHorizonStaking(IHorizonStaking /* _horizonStaking */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setGRT(IERC20 /* _grt */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setStartEpoch(uint256 /* _startEpoch */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setParametersSnapshot(IEBOStorage.Parameters calldata /* _parameters */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function addChainIds(string[] calldata /* _chainIds */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function removeChainIds(string[] calldata /* _chainIds */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setModule(bytes32, /* _typeHash */ address /* _module */ ) external {
+    _delegate(EBO_CONFIG_MODULE_TYPEHASH);
   }
 
   /**
@@ -51,7 +186,7 @@ abstract contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
    * @notice Perform a `delegatcall`
    * @param _typeHash The module typeHash identifier to delegate execution to
    */
-  function _delegate(bytes32 _typeHash) internal {
+  function _delegate(bytes32 _typeHash) private {
     address _delegatee = modules[_typeHash];
     assembly {
       // Copy msg.data. We take full control of memory in this inline assembly

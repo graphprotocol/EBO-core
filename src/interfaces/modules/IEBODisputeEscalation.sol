@@ -135,5 +135,5 @@ interface IEBODisputeEscalation {
    * @param _proposalId The proposal ID
    * @return _result The result
    */
-  function getEscalationResult(uint256 _proposalId) external view returns (IEBOStorage.EscalationResult memory _result);
+  function getEscalationResult(uint256 _proposalId) external returns (IEBOStorage.EscalationResult memory _result);
 }
