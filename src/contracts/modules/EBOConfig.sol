@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0
+// SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
 import {IEBOConfig, IEBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'interfaces/modules/IEBOConfig.sol';
