@@ -22,8 +22,6 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * When invoked by the arbitrator, the function should be called with the final status of the dispute.
    */
   function _resolveDispute(ResolveDisputeParams memory _resolveParams) internal {
-    uint256 _pledgesLength = _resolveParams.pledgesForDispute + _resolveParams.pledgesAgainstDispute;
-
     // If the dispute is resolved after the thawing period, set the status to NoResolution
     if (block.timestamp > _resolveParams.createdAt + _resolveParams.parameters.minThawingPeriod) {
       _resolveParams.disputeStatus = ProposalStatus.NoResolution;
@@ -44,13 +42,46 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     } else {
       address _payer;
       address _receiver;
+      uint256 _pledgesLength = _resolveParams.pledgesForDispute + _resolveParams.pledgesAgainstDispute;
 
       if (_resolveParams.disputeStatus == ProposalStatus.DisputerWon) {
         _payer = _resolveParams.proposer;
         _receiver = _resolveParams.disputer;
+
+        if (_pledgesLength > 0) {
+          // Slash the pledgers of the losing side, after each slash the slashed users are unbonded
+          _slashPledges({
+            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+            _pledgersToSlash: _disputePledgersAgainst[_resolveParams.proposalId],
+            _pledgesToSlash: pledgesAgainstDispute[_resolveParams.proposalId]
+          });
+
+          // Unbond the pledges of the winning side
+          _unbondPledges({
+            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+            _pledgersToUnbond: _disputePledgersFor[_resolveParams.proposalId],
+            _pledgesToUnbond: pledgesForDispute[_resolveParams.proposalId]
+          });
+        }
       } else {
         _payer = _resolveParams.disputer;
         _receiver = _resolveParams.proposer;
+
+        if (_pledgesLength > 0) {
+          // Slash the pledgers of the losing side, after each slash the slashed users are unbonded
+          _slashPledges({
+            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+            _pledgersToSlash: _disputePledgersFor[_resolveParams.proposalId],
+            _pledgesToSlash: pledgesForDispute[_resolveParams.proposalId]
+          });
+
+          // Unbond the pledges of the winning side
+          _unbondPledges({
+            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+            _pledgersToUnbond: _disputePledgersAgainst[_resolveParams.proposalId],
+            _pledgesToUnbond: pledgesAgainstDispute[_resolveParams.proposalId]
+          });
+        }
       }
 
       // Slash the payer and pay the receiver
@@ -60,43 +91,6 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
         _tokensVerifier: _resolveParams.parameters.proposalBond,
         _verifierDestination: _receiver
       });
-
-      if (_pledgesLength > 0) {
-        uint256 _losingPledges;
-        uint256 _winningPledges;
-        EnumerableSet.AddressSet storage _pledgersToSlash;
-        EnumerableSet.AddressSet storage _pledgersToUnbond;
-
-        if (_resolveParams.disputeStatus == ProposalStatus.DisputerWon) {
-          _winningPledges = _resolveParams.pledgesForDispute;
-          _losingPledges = _resolveParams.pledgesAgainstDispute;
-          _pledgersToSlash = _disputePledgersAgainst[_resolveParams.proposalId];
-          _pledgersToUnbond = _disputePledgersFor[_resolveParams.proposalId];
-        } else {
-          _winningPledges = _resolveParams.pledgesAgainstDispute;
-          _losingPledges = _resolveParams.pledgesForDispute;
-          _pledgersToSlash = _disputePledgersFor[_resolveParams.proposalId];
-          _pledgersToUnbond = _disputePledgersAgainst[_resolveParams.proposalId];
-        }
-
-        // Slash the pledgers of the losing side, after each slash the slashed users are unbonded
-        _slash({
-          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
-          _pledgersToSlash: _pledgersToSlash,
-          _pledgesToSlash: _resolveParams.disputeStatus == ProposalStatus.DisputerWon
-            ? pledgesAgainstDispute[_resolveParams.proposalId]
-            : pledgesForDispute[_resolveParams.proposalId]
-        });
-
-        // Unbond the pledges of the winning side
-        _unbondPledges({
-          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
-          _pledgersToUnbond: _pledgersToUnbond,
-          _pledgesToUnbond: _resolveParams.disputeStatus == ProposalStatus.DisputerWon
-            ? pledgesForDispute[_resolveParams.proposalId]
-            : pledgesAgainstDispute[_resolveParams.proposalId]
-        });
-      }
     }
 
     // Unbond the disputer and proposer bonds
@@ -110,19 +104,18 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   }
 
   /**
-   * @notice Slash the users of the losing dispute side
+   * @notice Slash and unbond the users of the losing dispute side
    * @param _pledgeBondSize The bond size of the pledges
    * @param _pledgersToSlash The pledgers to slash
    * @param _pledgesToSlash The pledges to slash
    */
-  function _slash(
+  function _slashPledges(
     uint256 _pledgeBondSize,
     EnumerableSet.AddressSet storage _pledgersToSlash,
     mapping(address _pledger => uint256 _pledges) storage _pledgesToSlash
-  ) internal {
+  ) private {
     address _pledgerToSlash;
     uint256 _slashAmount;
-
     uint256 _pledgersToSlashLength = _pledgersToSlash.length();
 
     for (uint256 _i; _i < _pledgersToSlashLength; ++_i) {
@@ -151,7 +144,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     uint256 _pledgeBondSize,
     EnumerableSet.AddressSet storage _pledgersToUnbond,
     mapping(address _pledger => uint256 _pledges) storage _pledgesToUnbond
-  ) internal {
+  ) private {
     address _pledgerToUnbond;
     uint256 _pledgersToUnbondLength = _pledgersToUnbond.length();
 

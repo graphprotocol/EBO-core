@@ -32,7 +32,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
 
     uint256 _proposalId = ++proposalId;
 
-    _horizonBond({_bonder: _serviceProvider, _amount: parametersSnapshots[eboParametersNonce].proposalBond});
+    _bond({_bonder: _serviceProvider, _amount: parametersSnapshots[eboParametersNonce].proposalBond});
 
     activeProposal[_epoch][_chainId] = _proposalId;
 
@@ -64,7 +64,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
       revert EBOCore_Dispute_DisputeWindowOver();
     }
 
-    _horizonBond({_bonder: _serviceProvider, _amount: _parameters.proposalBond});
+    _bond({_bonder: _serviceProvider, _amount: _parameters.proposalBond});
 
     disputes[_proposalId] = Dispute({disputer: _serviceProvider, createdAt: block.timestamp, lastPledgeTimestamp: 0});
     _proposal.status = IEBOStorage.ProposalStatus.Disputed;

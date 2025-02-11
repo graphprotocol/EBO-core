@@ -4,7 +4,7 @@ BondManagerUnit::Unbond
 └── When called
     └── It should decrease total bonded
 
-BondManagerUnit::HorizonBond
+BondManagerUnit::Bond
 ├── When max verifier cut is invalid
 │   └── It should revert
 ├── When thawing period is invalid 

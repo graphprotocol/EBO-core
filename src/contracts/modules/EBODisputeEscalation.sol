@@ -175,7 +175,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
     // Calculate and process amount
     _amount = _parameters.pledgeBondSize * _pledgesRequired;
-    _horizonBond({_bonder: _pledger, _amount: _amount});
+    _bond({_bonder: _pledger, _amount: _amount});
 
     // Check if the dispute should be escalated
     if (

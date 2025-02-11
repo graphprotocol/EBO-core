@@ -15,7 +15,7 @@ abstract contract BondManager is EBOStorage, IBondManager {
    * @param _bonder The address of the bonder
    * @param _amount The amount of tokens to bond
    */
-  function _horizonBond(address _bonder, uint256 _amount) internal {
+  function _bond(address _bonder, uint256 _amount) internal {
     IHorizonStaking.Provision memory _provisionData = horizonStaking.getProvision(_bonder, address(this));
 
     if (_provisionData.maxVerifierCut != MAX_VERIFIER_CUT) revert BondManager_InvalidMaxVerifierCut();
@@ -40,6 +40,7 @@ abstract contract BondManager is EBOStorage, IBondManager {
    */
   function _unbond(address _bonder, uint256 _amount) internal {
     if (_amount > totalBonded[_bonder]) revert BondManager_InsufficientBondedTokens();
+
     totalBonded[_bonder] -= _amount;
   }
 }
