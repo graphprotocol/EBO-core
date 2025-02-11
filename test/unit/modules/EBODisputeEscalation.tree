@@ -19,12 +19,16 @@ EBODisputeEscalationUnit::PledgeForDispute
 │   └── It should revert
 ├── When escalation is over
 │   └── It should revert
-├── When break tie during tying buffer
+├── When called pledge for and against did not surpass for votes
 │   └── It should revert
-├── When max escalation is reached
-│   └── It should revert
-├── When surpass by more than one
-│   └── It should revert
+├── When called pledge for and is the first pledge
+│   └── It should bond the pledge amount
+│   └── It should pledge for
+│   └── It should emit PledgedForDispute
+├── When called pledge for surpassing the against 
+│   └── It should bond the pledge amount
+│   └── It should pledge for
+│   └── It should emit PledgedForDispute
 └── When called pledge for and the dispute escalate
     └── It should bond the pledge amount
     └── It should pledge for
@@ -38,12 +42,16 @@ EBODisputeEscalationUnit::PledgeAgainstDispute
 │   └── It should revert
 ├── When escalation is over
 │   └── It should revert
-├── When break tie during tying buffer
+├── When called pledge against and for votes did not surpass against votes
 │   └── It should revert
-├── When max escalation is reached
-│   └── It should revert
-├── When surpass by more than one
-│   └── It should revert
+├── When called pledge against and is the first pledge
+│   └── It should bond the pledge amount
+│   └── It should pledge for
+│   └── It should emit PledgedAgainstDispute
+├── When called pledge against surpassing the for 
+│   └── It should bond the pledge amount
+│   └── It should pledge against
+│   └── It should emit PledgedAgainstDispute
 └── When called pledge against and the dispute escalate
     └── It should bond the pledge amount
     └── It should pledge against

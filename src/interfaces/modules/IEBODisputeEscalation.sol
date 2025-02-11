@@ -36,6 +36,12 @@ interface IEBODisputeEscalation {
    */
   event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
+  /**
+   * @notice Emitted when a dispute is escalated
+   * @param _proposalId The proposal ID
+   */
+  event DisputeEscalated(uint256 indexed _proposalId);
+
   /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/
@@ -56,19 +62,19 @@ interface IEBODisputeEscalation {
   error EBODisputeEscalation_Pledge_EscalationOver();
 
   /**
-   * @notice Thrown when pledging and the max number of escalations is reached
+   * @notice Thrown when pledging and the proposal is not disputed
    */
-  error EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached();
+  error EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
   /**
-   * @notice Thrown when attempting to surpass by more than one pledge
+   * @notice Thrown when trying to pledge for before the against pledges number surpasses the for pledges
    */
-  error EBODisputeEscalation_CanOnlySurpassByOnePledge();
+  error EBODisputeEscalation_Pledge_CannotPledgeForUntilAgainstSurpasses();
 
   /**
-   * @notice Thrown when try to break a tie during the tying buffer
+   * @notice Thrown when trying to pledge against before the for pledges number surpasses the against pledges
    */
-  error EBODisputeEscalation_CannotBreakTieDuringTyingBuffer();
+  error EBODisputeEscalation_Pledge_CannotPledgeAgainstUntilForSurpasses();
 
   /**
    * @notice Thrown when settling the dispute and the escalation period is not over
@@ -76,9 +82,9 @@ interface IEBODisputeEscalation {
   error EBODisputeEscalation_SettleDispute_EscalationNotOver();
 
   /**
-   * @notice Thrown when the proposal is not disputed
+   * @notice Thrown when settling the dispute and the proposal is not disputed
    */
-  error EBODisputeEscalation_ProposalNotDisputed();
+  error EBODisputeEscalation_SettleDispute_ProposalNotDisputed();
 
   /**
    * @notice Thrown when claiming the escalation reward and there is no reward to claim for the pledger

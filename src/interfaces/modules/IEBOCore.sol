@@ -35,12 +35,6 @@ interface IEBOCore {
   event ProposalDisputed(uint256 indexed _proposalId);
 
   /**
-   * @notice Emitted when a proposal is escalated
-   * @param _proposalId The ID of the proposal
-   */
-  event ProposalEscalated(uint256 indexed _proposalId);
-
-  /**
    * @notice Emitted when a proposal is finalized
    * @param _proposalId The ID of the proposal
    */
@@ -103,12 +97,7 @@ interface IEBOCore {
   error EBOCore_Escalate_ProposalNotDisputed();
 
   /**
-   * @notice Thrown when escalating and the proposal cannot be escalated
-   */
-  error EBOCore_Escalate_ProposalCannotBeEscalated();
-
-  /**
-   * @notice Thrown when calling resolve and the proposal is not escalated
+   * @notice Thrown when the proposal is not escalated
    */
   error EBOCore_Resolve_ProposalNotEscalated();
 
@@ -135,12 +124,6 @@ interface IEBOCore {
    * @param _serviceProvider The address of the service provider
    */
   function dispute(uint256 _proposalId, address _serviceProvider) external;
-
-  /**
-   * @notice Escalates a proposal
-   * @param _proposalId The ID of the proposal
-   */
-  function escalate(uint256 _proposalId) external;
 
   /**
    * @notice Resolves a dispute

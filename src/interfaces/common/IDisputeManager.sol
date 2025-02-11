@@ -44,23 +44,11 @@ interface IDisputeManager {
    */
   event DisputeResolved(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
 
-  /**
-   * @notice Emitted when a dispute is escalated
-   * @param _proposalId The proposal ID
-   */
-  event DisputeEscalated(uint256 indexed _proposalId);
-
   /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/
-
   /**
    * @notice Thrown when a dispute has already been resolved
    */
   error DisputeManager_AlreadyResolved();
-
-  /**
-   * @notice Thrown when the dispute should be escalated
-   */
-  error DisputeManager_ShouldBeEscalated();
 }

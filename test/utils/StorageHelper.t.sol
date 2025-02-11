@@ -79,25 +79,27 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the parameters for proposals and disputes
+   * @notice Sets the snapshot parameters
    *
    * @param _nonce The nonce
    * @param _proposalBond The proposal bond
    * @param _minThawingPeriod The min thawing period
    * @param _pledgeBondSize The pledges bond size
    * @param _escalationWindow The escalation window
-   * @param _tyingBuffer The tying buffer
+   * @param _pledgeRefreshWindow The pledge refresh window
+   * @param _pledgeCallMargin The pledge call margin
    * @param _maxNumberOfEscalations The max number of escalations
    * @param _escalationDeadline The escalation deadline
    * @param _disputeWindow The dispute window
    */
-  function setNonceParametersForTest(
+  function setSnapshotParametersForTest(
     uint256 _nonce,
     uint256 _proposalBond,
     uint256 _minThawingPeriod,
     uint256 _pledgeBondSize,
     uint256 _escalationWindow,
-    uint256 _tyingBuffer,
+    uint256 _pledgeRefreshWindow,
+    uint256 _pledgeCallMargin,
     uint256 _maxNumberOfEscalations,
     uint256 _escalationDeadline,
     uint256 _disputeWindow
@@ -107,7 +109,8 @@ contract StorageHelper is EBOStorage {
       minThawingPeriod: _minThawingPeriod,
       pledgeBondSize: _pledgeBondSize,
       escalationWindow: _escalationWindow,
-      tyingBuffer: _tyingBuffer,
+      pledgeRefreshWindow: _pledgeRefreshWindow,
+      pledgeCallMargin: _pledgeCallMargin,
       maxNumberOfEscalations: _maxNumberOfEscalations,
       escalationDeadline: _escalationDeadline,
       disputeWindow: _disputeWindow
@@ -205,9 +208,16 @@ contract StorageHelper is EBOStorage {
    * @param _proposalId The proposal ID
    * @param _disputer The disputer
    * @param _createdAt The created at
+   * @param _lastPledgeTimestamp The last pledge timestamp
    */
-  function setDisputeForTest(uint256 _proposalId, address _disputer, uint256 _createdAt) external {
-    disputes[_proposalId] = Dispute({disputer: _disputer, createdAt: _createdAt});
+  function setDisputeForTest(
+    uint256 _proposalId,
+    address _disputer,
+    uint256 _createdAt,
+    uint256 _lastPledgeTimestamp
+  ) external {
+    disputes[_proposalId] =
+      Dispute({disputer: _disputer, createdAt: _createdAt, lastPledgeTimestamp: _lastPledgeTimestamp});
   }
 
   /**

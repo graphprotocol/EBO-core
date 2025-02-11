@@ -61,22 +61,13 @@ interface IEBOStorage {
   }
 
   /**
-   * @notice Contains the data of a dispute
-   * @param disputer The address of the disputer
-   * @param createdAt The creation timestamp of the dispute
-   */
-  struct Dispute {
-    address disputer;
-    uint256 createdAt;
-  }
-
-  /**
    * @notice Contains the parameters for proposals and disputes
    * @param proposalBond The bond of the proposal
    * @param minThawingPeriod The minimum thawing period
    * @param pledgeBondSize The bond size of the pledges
    * @param escalationWindow The escalation window
-   * @param tyingBuffer The tying buffer
+   * @param pledgeRefreshWindow The pledge refresh window
+   * @param pledgeCallMargin The pledge call margin
    * @param maxNumberOfEscalations The max number of escalations for disputes
    * @param escalationDeadline The escalation deadline
    * @param disputeWindow The dispute window
@@ -86,10 +77,23 @@ interface IEBOStorage {
     uint256 minThawingPeriod;
     uint256 pledgeBondSize;
     uint256 escalationWindow;
-    uint256 tyingBuffer;
+    uint256 pledgeRefreshWindow;
+    uint256 pledgeCallMargin;
     uint256 maxNumberOfEscalations;
     uint256 escalationDeadline;
     uint256 disputeWindow;
+  }
+
+  /**
+   * @notice Contains the data of a dispute
+   * @param disputer The address of the disputer
+   * @param createdAt The creation timestamp of the dispute
+   * @param lastPledgeTimestamp  The timestamp of the last pledge
+   */
+  struct Dispute {
+    address disputer;
+    uint256 createdAt;
+    uint256 lastPledgeTimestamp;
   }
 
   /**
@@ -246,7 +250,8 @@ interface IEBOStorage {
    * @return _minThawingPeriod The minimum thawing period
    * @return _pledgeBondSize The bond size of the pledges
    * @return _escalationWindow The escalation window
-   * @return _tyingBuffer The tying buffer
+   * @return _pledgeRefreshWindow The pledge refresh window
+   * @return _pledgeCallMargin The pledge call margin
    * @return _maxNumberOfEscalations The max number of escalations
    * @return _escalationDeadline The escalation deadline
    * @return _disputeWindow The dispute window
@@ -259,7 +264,8 @@ interface IEBOStorage {
       uint256 _minThawingPeriod,
       uint256 _pledgeBondSize,
       uint256 _escalationWindow,
-      uint256 _tyingBuffer,
+      uint256 _pledgeRefreshWindow,
+      uint256 _pledgeCallMargin,
       uint256 _maxNumberOfEscalations,
       uint256 _escalationDeadline,
       uint256 _disputeWindow
@@ -286,8 +292,12 @@ interface IEBOStorage {
    * @param _proposalId The ID of the dispute
    * @return _disputer The address of the disputer
    * @return _createdAt The creation timestamp of the dispute
+   * @return _lastPledgeTimestamp The timestamp of the last pledge
    */
-  function disputes(uint256 _proposalId) external view returns (address _disputer, uint256 _createdAt);
+  function disputes(uint256 _proposalId)
+    external
+    view
+    returns (address _disputer, uint256 _createdAt, uint256 _lastPledgeTimestamp);
 
   /**
    * @notice Returns the bond escalation data

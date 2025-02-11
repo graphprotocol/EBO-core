@@ -97,7 +97,7 @@ contract BondManagerUnit is Helpers {
       abi.encode(_provisionData)
     );
 
-    bondManager.setNonceParametersForTest(0, 0, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
+    bondManager.setSnapshotParametersForTest(0, 0, _minThawingPeriod, 0, 0, 0, 0, 0, 0, 0);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidThawingPeriod.selector));
     bondManager.horizonBond(bonder, 1);

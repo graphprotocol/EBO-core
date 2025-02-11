@@ -87,9 +87,9 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     ProposalStatus _status;
 
     if (_proposal.status != ProposalStatus.Disputed) {
-      revert EBODisputeEscalation_ProposalNotDisputed();
+      revert EBODisputeEscalation_SettleDispute_ProposalNotDisputed();
     }
-    if (!_escalationDeadlineHasPassed(_dispute.createdAt, _parameters.escalationDeadline, _parameters.tyingBuffer)) {
+    if (!_escalationTimeHasPassed(_dispute, _parameters)) {
       revert EBODisputeEscalation_SettleDispute_EscalationNotOver();
     }
     if (_pledgesForDispute == 0 && _pledgesAgainstDispute == 0) {
@@ -113,79 +113,78 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
   }
 
   /**
-   * @notice Pledge for or against a dispute.
-   * @param _pledger The address of the pledger.
+   * @notice Pledge for or against a dispute
+   * @dev The amount of pledges for and against are maintained as a difference except for the first pledge
+   * @param _pledger The address of the pledger
    * @param  _proposalId The ID of the proposal
    * @param _forDispute Whether the pledge is for or against the dispute
    * @return _amount The amount pledged.
    */
   function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) internal returns (uint256 _amount) {
     Proposal memory _proposal = proposals[_proposalId];
-
-    if (_proposal.status != ProposalStatus.Disputed) revert EBODisputeEscalation_ProposalNotDisputed();
+    if (_proposal.status != ProposalStatus.Disputed) revert EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
     Escalation storage _escalation = escalations[_proposalId];
-    Dispute memory _dispute = disputes[_proposalId];
+    Dispute storage _dispute = disputes[_proposalId];
     Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
 
-    _amount = _parameters.pledgeBondSize;
-
-    uint256 _disputeCreatedAt = _dispute.createdAt;
-
-    if (
-      _escalationDeadlineHasPassed({
-        _disputeCreatedAt: _disputeCreatedAt,
-        _escalationDeadline: _parameters.escalationDeadline,
-        _tyingBuffer: _parameters.tyingBuffer
-      })
-    ) {
+    if (_escalationTimeHasPassed(_dispute, _parameters)) {
       revert EBODisputeEscalation_Pledge_EscalationOver();
     }
 
-    uint256 _pledgesForDisputeAmount = _escalation.amountOfPledgesForDispute;
-    uint256 _pledgesAgainstDisputeAmount = _escalation.amountOfPledgesAgainstDispute;
+    _dispute.lastPledgeTimestamp = block.timestamp;
 
-    if (
-      _pledgesForDisputeAmount == _pledgesAgainstDisputeAmount
-        && block.timestamp >= _disputeCreatedAt + _parameters.escalationDeadline
-    ) {
-      revert EBODisputeEscalation_CannotBreakTieDuringTyingBuffer();
-    }
+    // Get current amounts
+    uint256 _currentPledgesNumber =
+      _forDispute ? _escalation.amountOfPledgesForDispute : _escalation.amountOfPledgesAgainstDispute;
 
-    _horizonBond({_bonder: _pledger, _amount: _amount});
+    uint256 _pledgesRequired;
 
+    // Update amounts
     if (_forDispute) {
-      if (_pledgesForDisputeAmount == _parameters.maxNumberOfEscalations) {
-        revert EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached();
+      if (_escalation.amountOfPledgesForDispute > _escalation.amountOfPledgesAgainstDispute) {
+        revert EBODisputeEscalation_Pledge_CannotPledgeForUntilAgainstSurpasses();
       }
-      if (_pledgesForDisputeAmount > _pledgesAgainstDisputeAmount) {
-        revert EBODisputeEscalation_CanOnlySurpassByOnePledge();
-      }
+
+      _pledgesRequired =
+        _parameters.pledgeCallMargin + _escalation.amountOfPledgesAgainstDispute - _escalation.amountOfPledgesForDispute;
+
+      _pledgesRequired = _currentPledgesNumber + _pledgesRequired > _parameters.maxNumberOfEscalations
+        ? _parameters.maxNumberOfEscalations - _currentPledgesNumber
+        : _pledgesRequired;
 
       _disputePledgersFor[_proposalId].add(_pledger);
-      _escalation.amountOfPledgesForDispute += 1;
-      pledgesForDispute[_proposalId][_pledger] += 1;
+      _escalation.amountOfPledgesForDispute += _pledgesRequired;
+      pledgesForDispute[_proposalId][_pledger] += _pledgesRequired;
     } else {
-      if (_pledgesAgainstDisputeAmount == _parameters.maxNumberOfEscalations) {
-        revert EBODisputeEscalation_Pledge_MaxNumberOfEscalationsReached();
+      if (_escalation.amountOfPledgesAgainstDispute > _escalation.amountOfPledgesForDispute) {
+        revert EBODisputeEscalation_Pledge_CannotPledgeAgainstUntilForSurpasses();
       }
-      if (_pledgesAgainstDisputeAmount > _pledgesForDisputeAmount) {
-        revert EBODisputeEscalation_CanOnlySurpassByOnePledge();
-      }
+
+      _pledgesRequired =
+        _parameters.pledgeCallMargin + _escalation.amountOfPledgesForDispute - _escalation.amountOfPledgesAgainstDispute;
+
+      _pledgesRequired = _currentPledgesNumber + _pledgesRequired > _parameters.maxNumberOfEscalations
+        ? _parameters.maxNumberOfEscalations - _currentPledgesNumber
+        : _pledgesRequired;
 
       _disputePledgersAgainst[_proposalId].add(_pledger);
-      _escalation.amountOfPledgesAgainstDispute += 1;
-      pledgesAgainstDispute[_proposalId][_pledger] += 1;
+      _escalation.amountOfPledgesAgainstDispute += _pledgesRequired;
+      pledgesAgainstDispute[_proposalId][_pledger] += _pledgesRequired;
     }
 
+    // Calculate and process amount
+    _amount = _parameters.pledgeBondSize * _pledgesRequired;
+    _horizonBond({_bonder: _pledger, _amount: _amount});
+
     // Check if the dispute should be escalated
-    _checkEscalateDispute({
-      _proposalId: _proposalId,
-      _pledgesForDisputeAmount: _escalation.amountOfPledgesForDispute,
-      _pledgesAgainstDisputeAmount: _escalation.amountOfPledgesAgainstDispute,
-      _disputeCreatedAt: _dispute.createdAt,
-      _maxNumberOfEscalations: _parameters.maxNumberOfEscalations,
-      _escalationDeadline: _parameters.escalationDeadline
-    });
+    if (
+      _escalation.amountOfPledgesForDispute == _parameters.maxNumberOfEscalations
+        && _escalation.amountOfPledgesAgainstDispute == _parameters.maxNumberOfEscalations
+    ) {
+      proposals[_proposalId].status = ProposalStatus.Escalated;
+
+      emit DisputeEscalated(_proposalId);
+    }
   }
 }

@@ -57,7 +57,8 @@ contract EBOUnit is Helpers {
       minThawingPeriod: 80_100,
       pledgeBondSize: 500,
       escalationWindow: 3600,
-      tyingBuffer: 1000,
+      pledgeRefreshWindow: 3600,
+      pledgeCallMargin: 2,
       maxNumberOfEscalations: 10,
       escalationDeadline: 86_400,
       disputeWindow: 172_800
@@ -98,7 +99,8 @@ contract EBOUnit is Helpers {
       uint256 _minThawingPeriod,
       uint256 _pledgeBondSize,
       uint256 _escalationWindow,
-      uint256 _tyingBuffer,
+      uint256 _pledgeRefreshWindow,
+      uint256 _pledgeCallMargin,
       uint256 _maxNumberOfEscalations,
       uint256 _escalationDeadline,
       uint256 _disputeWindow
@@ -108,7 +110,8 @@ contract EBOUnit is Helpers {
     assertEq(_minThawingPeriod, _parameters.minThawingPeriod);
     assertEq(_pledgeBondSize, _parameters.pledgeBondSize);
     assertEq(_escalationWindow, _parameters.escalationWindow);
-    assertEq(_tyingBuffer, _parameters.tyingBuffer);
+    assertEq(_pledgeRefreshWindow, _parameters.pledgeRefreshWindow);
+    assertEq(_pledgeCallMargin, _parameters.pledgeCallMargin);
     assertEq(_maxNumberOfEscalations, _parameters.maxNumberOfEscalations);
     assertEq(_escalationDeadline, _parameters.escalationDeadline);
     assertEq(_disputeWindow, _parameters.disputeWindow);
@@ -171,13 +174,6 @@ contract EBOUnit is Helpers {
     _mockAndExpect(eboCoreModule, abi.encodeCall(IEBOCore.dispute, (_proposalId, _serviceProvider)), '');
 
     ebo.dispute(_proposalId, _serviceProvider);
-  }
-
-  function test_EscalateWhenCalled(uint256 _proposalId) external {
-    // It should delegate to the EBOCore module
-    _mockAndExpect(eboCoreModule, abi.encodeCall(IEBOCore.escalate, (_proposalId)), '');
-
-    ebo.escalate(_proposalId);
   }
 
   function test_ResolveWhenCalled(uint256 _proposalId, uint8 _status) external {

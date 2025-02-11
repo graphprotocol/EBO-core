@@ -179,17 +179,33 @@ contract EBOConfigUnit is Helpers {
     assertEq(address(eboConfig.epochManager()), address(_newEpochManager));
   }
 
+  /**
+   * @notice Tests revert when caller is not arbitrator
+   */
   function test_SetParametersRevertWhen_CallerIsNotArbitrator() external {
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setParametersSnapshot(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0));
+    eboConfig.setParametersSnapshot(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0, 0));
   }
 
+  /**
+   * @notice Tests that the parameters can be set
+   * @param _newProposalBond The new proposal bond
+   * @param _newMinThawingPeriod The new min thawing period
+   * @param _newPledgeBondSize The new pledge bond size
+   * @param _newEscalationWindow The new escalation window
+   * @param _newPledgeRefreshWindow The new pledge refresh window
+   * @param _newPledgeCallMargin The new pledge call margin
+   * @param _newMaxNumberOfEscalations The new max number of escalations
+   * @param _newEscalationDeadline The new escalation deadline
+   * @param _newDisputeWindow The new dispute window
+   */
   function test_SetParametersWhenCalledSetParameters(
     uint256 _newProposalBond,
     uint256 _newMinThawingPeriod,
     uint256 _newPledgeBondSize,
     uint256 _newEscalationWindow,
-    uint256 _newTyingBuffer,
+    uint256 _newPledgeRefreshWindow,
+    uint256 _newPledgeCallMargin,
     uint256 _newMaxNumberOfEscalations,
     uint256 _newEscalationDeadline,
     uint256 _newDisputeWindow
@@ -198,17 +214,18 @@ contract EBOConfigUnit is Helpers {
     _newMinThawingPeriod = bound(_newMinThawingPeriod, 0, type(uint256).max);
     _newPledgeBondSize = bound(_newPledgeBondSize, 0, type(uint256).max);
     _newEscalationWindow = bound(_newEscalationWindow, 0, type(uint256).max);
-    _newTyingBuffer = bound(_newTyingBuffer, 0, type(uint256).max);
+    _newPledgeRefreshWindow = bound(_newPledgeRefreshWindow, 0, type(uint256).max);
     _newMaxNumberOfEscalations = bound(_newMaxNumberOfEscalations, 0, type(uint256).max);
     _newEscalationDeadline = bound(_newEscalationDeadline, 0, type(uint256).max);
     _newDisputeWindow = bound(_newDisputeWindow, 0, type(uint256).max);
-
+    _newPledgeCallMargin = bound(_newPledgeCallMargin, 0, type(uint256).max);
     IEBOStorage.Parameters memory _newParameters = IEBOStorage.Parameters(
       _newProposalBond,
       _newMinThawingPeriod,
       _newPledgeBondSize,
       _newEscalationWindow,
-      _newTyingBuffer,
+      _newPledgeRefreshWindow,
+      _newPledgeCallMargin,
       _newMaxNumberOfEscalations,
       _newEscalationDeadline,
       _newDisputeWindow

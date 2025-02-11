@@ -35,7 +35,6 @@ contract EBOCoreUnit is Helpers {
     address _serviceProvider
   );
   event ProposalDisputed(uint256 indexed _proposalId);
-  event DisputeEscalated(uint256 indexed _proposalId);
   event ProposalFinalized(uint256 indexed _proposalId);
 
   function setUp() public override {
@@ -153,7 +152,7 @@ contract EBOCoreUnit is Helpers {
     uint256 _proposalId = 1;
 
     eboCore.setChainIdsAllowedForTest(_chainId);
-    eboCore.setNonceParametersForTest(0, _proposalBond, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
+    eboCore.setSnapshotParametersForTest(0, _proposalBond, _minThawingPeriod, 0, 0, 0, 0, 0, 0, 0);
 
     vm.expectEmit();
     emit ProposalCreated(_proposalId, _epoch, _chainId, _blockNumber, caller);
@@ -179,7 +178,7 @@ contract EBOCoreUnit is Helpers {
     uint256 _minThawingPeriodStackTooDeep = _minThawingPeriod;
     uint256 _proposalIdStackTooDeep = _proposalId;
 
-    (uint256 _proposalProposalBond, uint256 _proposalMinThawingPeriod,,,,,,) = eboCore.parametersSnapshots(_nonce);
+    (uint256 _proposalProposalBond, uint256 _proposalMinThawingPeriod,,,,,,,) = eboCore.parametersSnapshots(_nonce);
 
     assertEq(eboCore.activeProposal(_epochStackTooDeep, _chainIdStackTooDeep), _proposalIdStackTooDeep);
     assertEq(_proposalEpoch, _epochStackTooDeep);
@@ -221,7 +220,7 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
-    eboCore.setDisputeForTest(_proposalId, caller, block.timestamp);
+    eboCore.setDisputeForTest(_proposalId, caller, block.timestamp, 0);
 
     vm.prank(caller);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_ProposalAlreadyDisputed.selector));
@@ -256,8 +255,7 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
     _proposalBond = bound(_proposalBond, 1, type(uint128).max);
-
-    eboCore.setNonceParametersForTest(0, _proposalBond, 0, 0, 0, 0, 0, 0, _disputeWindow);
+    eboCore.setSnapshotParametersForTest(0, _proposalBond, 0, 0, 0, 0, 0, 0, 0, _disputeWindow);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
 
@@ -278,72 +276,13 @@ contract EBOCoreUnit is Helpers {
     assertEq(eboCore.totalBonded(caller), _proposalBond);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));
 
-    (address _disputeDisputer, uint256 _disputeCreatedAt) = eboCore.disputes(_proposalId);
+    (address _disputeDisputer, uint256 _disputeCreatedAt, uint256 _disputeLastPledgeTimestamp) =
+      eboCore.disputes(_proposalId);
     assertEq(_disputeDisputer, caller);
     assertEq(_disputeCreatedAt, block.timestamp);
+    assertEq(_disputeLastPledgeTimestamp, 0);
 
     assertEq(eboCore.activeProposal(0, ''), 0);
-  }
-
-  /**
-   * @notice Revert when the proposal is not disputed
-   * @param _proposalId The id of the proposal
-   */
-  function test_EscalateRevertWhen_ProposalIsNotDisputed(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Escalate_ProposalNotDisputed.selector));
-    eboCore.escalate(_proposalId);
-  }
-
-  /**
-   * @notice Revert when the proposal cannot be escalated
-   * @param _proposalId The id of the proposal
-   * @param _escalationDeadline The escalation deadline
-   * @param _maxNumberOfEscalations The maximum number of escalations
-   */
-  function test_EscalateRevertWhen_ProposalCannotBeEscalated(
-    uint256 _proposalId,
-    uint256 _escalationDeadline,
-    uint256 _maxNumberOfEscalations
-  ) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint128).max);
-    _maxNumberOfEscalations = bound(_maxNumberOfEscalations, 1, type(uint128).max);
-
-    eboCore.setNonceParametersForTest(0, 0, 0, 0, 0, 0, _maxNumberOfEscalations, _escalationDeadline, 0);
-
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Disputed);
-
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Escalate_ProposalCannotBeEscalated.selector));
-    eboCore.escalate(_proposalId);
-  }
-
-  /**
-   * @notice When called, it should emit DisputeEscalated
-   * @param _proposalId The id of the proposal
-   * @param _escalationDeadline The escalation deadline
-   * @param _maxNumberOfEscalations The maximum number of escalations
-   */
-  function test_EscalateWhenPledgersForAndAgainstAreInATieAndReachTheEscalationDeadline(
-    uint256 _proposalId,
-    uint256 _escalationDeadline,
-    uint256 _maxNumberOfEscalations
-  ) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint128).max);
-    _maxNumberOfEscalations = bound(_maxNumberOfEscalations, 1, type(uint128).max);
-
-    eboCore.setNonceParametersForTest(0, 0, 0, 0, 0, 0, _maxNumberOfEscalations, _escalationDeadline, 0);
-
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Disputed);
-
-    vm.warp(_escalationDeadline);
-
-    vm.expectEmit();
-    emit DisputeEscalated(_proposalId);
-
-    eboCore.escalate(_proposalId);
   }
 
   /**
@@ -374,21 +313,13 @@ contract EBOCoreUnit is Helpers {
   /**
    * @notice Revert when the status is not a valid status
    * @param _proposalId The id of the proposal
-   * @param _prevStatus The previous status
    * @param _nextStatus The next status
    */
-  function test_ResolveRevertWhen_TheStatusIsNotValid(
-    uint256 _proposalId,
-    uint8 _prevStatus,
-    uint8 _nextStatus
-  ) external {
+  function test_ResolveRevertWhen_TheStatusIsNotValid(uint256 _proposalId, uint8 _nextStatus) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _prevStatus = 3;
     _nextStatus = uint8(bound(_nextStatus, 0, 2));
 
-    eboCore.setProposalForTest(
-      _proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus(_prevStatus)
-    );
+    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus(3));
 
     vm.prank(arbitrator);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_InvalidStatus.selector));
@@ -398,15 +329,11 @@ contract EBOCoreUnit is Helpers {
   /**
    * @notice When called, it should resolve the dispute
    * @param _proposalId The id of the proposal
-   * @param _prevStatus The previous status
    */
-  function test_ResolveWhenCalled(uint256 _proposalId, uint8 _prevStatus) external {
+  function test_ResolveWhenCalled(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _prevStatus = 3;
 
-    eboCore.setProposalForTest(
-      _proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus(_prevStatus)
-    );
+    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus(3));
 
     vm.prank(arbitrator);
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
@@ -432,7 +359,7 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
 
-    eboCore.setNonceParametersForTest(0, 0, 0, 0, 0, 0, 0, 0, _disputeWindow);
+    eboCore.setSnapshotParametersForTest(0, 0, 0, 0, 0, 0, 0, 0, 0, _disputeWindow);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
 
@@ -449,7 +376,7 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _proposalBond = bound(_proposalBond, 1, type(uint128).max);
 
-    eboCore.setNonceParametersForTest(0, _proposalBond, 0, 0, 0, 0, 0, 0, 0);
+    eboCore.setSnapshotParametersForTest(0, _proposalBond, 0, 0, 0, 0, 0, 0, 0, 0);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
     eboCore.setTotalBondedForTest(caller, _proposalBond);

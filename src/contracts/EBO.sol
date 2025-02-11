@@ -83,11 +83,6 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
   }
 
   /// @inheritdoc IEBOCore
-  function escalate(uint256 /* _proposalId */ ) external {
-    _delegate(EBO_CORE_MODULE_TYPEHASH);
-  }
-
-  /// @inheritdoc IEBOCore
   function resolve(uint256, /* _proposalId */ IEBOStorage.ProposalStatus /* _status */ ) external {
     _delegate(EBO_CORE_MODULE_TYPEHASH);
   }

@@ -26,15 +26,7 @@ EBOCoreUnit::Dispute
     ├── It should emit ProposalDisputed
     └── It should create and store the dispute
 
-EBOCoreUnit::Escalate
-├── When proposal is not disputed
-│   └── It should revert
-├── When proposal cannot be escalated
-│   └── It should revert
-└── When pledgers for and against are in a tie and reach the escalation deadline
-    └── It should emit DisputeEscalated
-
-EBOCoreUnit::Resolve
+EBOCoreTest::Resolve
 ├── When caller is not arbitrator
 │   └── It should revert
 ├── When proposal is not escalated

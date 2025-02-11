@@ -26,10 +26,6 @@ EBOUnit::Dispute
 └── When called
    └── It should delegate to the EBOCore module
 
-EBOUnit::Escalate
-└── When called
-   └── It should delegate to the EBOCore module
-
 EBOUnit::Resolve
 └── When called
    └── It should delegate to the EBOCore module

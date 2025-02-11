@@ -118,7 +118,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   function _slash(
     uint256 _pledgeBondSize,
     EnumerableSet.AddressSet storage _pledgersToSlash,
-    mapping(address => uint256) storage _pledgesToSlash
+    mapping(address _pledger => uint256 _pledges) storage _pledgesToSlash
   ) internal {
     address _pledgerToSlash;
     uint256 _slashAmount;
@@ -150,7 +150,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   function _unbondPledges(
     uint256 _pledgeBondSize,
     EnumerableSet.AddressSet storage _pledgersToUnbond,
-    mapping(address => uint256) storage _pledgesToUnbond
+    mapping(address _pledger => uint256 _pledges) storage _pledgesToUnbond
   ) internal {
     address _pledgerToUnbond;
     uint256 _pledgersToUnbondLength = _pledgersToUnbond.length();
@@ -158,39 +158,6 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     for (uint256 _i; _i < _pledgersToUnbondLength; ++_i) {
       _pledgerToUnbond = _pledgersToUnbond.at(_i);
       _unbond({_bonder: _pledgerToUnbond, _amount: _pledgeBondSize * _pledgesToUnbond[_pledgerToUnbond]});
-    }
-  }
-
-  /**
-   * @notice Check if the dispute can be escalated and set the status to Escalated
-   * @dev This function is called when a pledge is made for or against a dispute or when the dispute is going to be settled
-   * @param _proposalId The ID of the proposal
-   * @param _pledgesForDisputeAmount The amount of pledges for the dispute
-   * @param _pledgesAgainstDisputeAmount The amount of pledges against the dispute
-   * @param _disputeCreatedAt The creation time of the dispute
-   * @param _maxNumberOfEscalations The maximum number of escalations
-   * @param _escalationDeadline The escalation deadline
-   * @return _escalated True if the dispute is escalated
-   */
-  function _checkEscalateDispute(
-    uint256 _proposalId,
-    uint256 _pledgesForDisputeAmount,
-    uint256 _pledgesAgainstDisputeAmount,
-    uint256 _disputeCreatedAt,
-    uint256 _maxNumberOfEscalations,
-    uint256 _escalationDeadline
-  ) internal returns (bool _escalated) {
-    if (
-      (_pledgesForDisputeAmount == _maxNumberOfEscalations && _pledgesAgainstDisputeAmount == _maxNumberOfEscalations)
-        || (
-          _pledgesForDisputeAmount == _pledgesAgainstDisputeAmount
-            && block.timestamp >= _disputeCreatedAt + _escalationDeadline
-        )
-    ) {
-      proposals[_proposalId].status = ProposalStatus.Escalated;
-      _escalated = true;
-
-      emit DisputeEscalated(_proposalId);
     }
   }
 
@@ -204,21 +171,21 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     uint256 _proposalCreatedAt,
     uint256 _disputeWindow
   ) internal view returns (bool _passed) {
-    return block.timestamp >= _proposalCreatedAt + _disputeWindow;
+    _passed = block.timestamp >= _proposalCreatedAt + _disputeWindow;
   }
 
   /**
-   * Returns true if the escalation deadline has passed for a dispute
-   * @param _disputeCreatedAt The creation time of the dispute
-   * @param _escalationDeadline The escalation deadline
-   * @param _tyingBuffer The tying buffer
-   * @return _passed true if the escalation deadline has passed
+   * @notice Returns true if the escalation time has passed for a dispute
+   * @param _dispute The dispute
+   * @param _parameters The parameters of the dispute
+   * @return _passed true if the escalation time has passed
    */
-  function _escalationDeadlineHasPassed(
-    uint256 _disputeCreatedAt,
-    uint256 _escalationDeadline,
-    uint256 _tyingBuffer
+  function _escalationTimeHasPassed(
+    IEBOStorage.Dispute memory _dispute,
+    IEBOStorage.Parameters memory _parameters
   ) internal view returns (bool _passed) {
-    return block.timestamp >= _disputeCreatedAt + _escalationDeadline + _tyingBuffer;
+    if (block.timestamp >= _dispute.createdAt + _parameters.escalationWindow) {
+      _passed = block.timestamp >= _dispute.lastPledgeTimestamp + _parameters.pledgeRefreshWindow;
+    }
   }
 }

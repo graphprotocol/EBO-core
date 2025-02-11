@@ -66,32 +66,12 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
 
     _horizonBond({_bonder: _serviceProvider, _amount: _parameters.proposalBond});
 
-    disputes[_proposalId] = Dispute({disputer: _serviceProvider, createdAt: block.timestamp});
+    disputes[_proposalId] = Dispute({disputer: _serviceProvider, createdAt: block.timestamp, lastPledgeTimestamp: 0});
     _proposal.status = IEBOStorage.ProposalStatus.Disputed;
 
     activeProposal[_proposal.epoch][_proposal.chainId] = 0;
 
     emit ProposalDisputed(_proposalId);
-  }
-
-  /// @inheritdoc IEBOCore
-  function escalate(uint256 _proposalId) external {
-    Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != IEBOStorage.ProposalStatus.Disputed) revert EBOCore_Escalate_ProposalNotDisputed();
-
-    Escalation memory _escalation = escalations[_proposalId];
-    IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
-
-    if (
-      !_checkEscalateDispute({
-        _proposalId: _proposalId,
-        _pledgesForDisputeAmount: _escalation.amountOfPledgesForDispute,
-        _pledgesAgainstDisputeAmount: _escalation.amountOfPledgesAgainstDispute,
-        _disputeCreatedAt: disputes[_proposalId].createdAt,
-        _maxNumberOfEscalations: _parameters.maxNumberOfEscalations,
-        _escalationDeadline: _parameters.escalationDeadline
-      })
-    ) revert EBOCore_Escalate_ProposalCannotBeEscalated();
   }
 
   /// @inheritdoc IEBOCore
