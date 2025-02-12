@@ -81,50 +81,47 @@ contract StorageHelper is EBOStorage {
   /**
    * @notice Sets the snapshot parameters
    *
-   * @param _nonce The nonce
-   * @param _proposalBond The proposal bond
+   * @param _snapshotId The snapshotId
+   * @param _proposalBondSize The proposal bond size
    * @param _minThawingPeriod The min thawing period
    * @param _pledgeBondSize The pledges bond size
    * @param _escalationWindow The escalation window
    * @param _pledgeRefreshWindow The pledge refresh window
    * @param _pledgeCallMargin The pledge call margin
    * @param _maxNumberOfEscalations The max number of escalations
-   * @param _escalationDeadline The escalation deadline
    * @param _disputeWindow The dispute window
    */
-  function setSnapshotParametersForTest(
-    uint256 _nonce,
-    uint256 _proposalBond,
+  function setParametersForTest(
+    uint256 _snapshotId,
+    uint256 _proposalBondSize,
     uint256 _minThawingPeriod,
     uint256 _pledgeBondSize,
     uint256 _escalationWindow,
     uint256 _pledgeRefreshWindow,
     uint256 _pledgeCallMargin,
     uint256 _maxNumberOfEscalations,
-    uint256 _escalationDeadline,
     uint256 _disputeWindow
   ) external {
     Parameters memory _parameters = Parameters({
-      proposalBond: _proposalBond,
+      proposalBondSize: _proposalBondSize,
       minThawingPeriod: _minThawingPeriod,
       pledgeBondSize: _pledgeBondSize,
       escalationWindow: _escalationWindow,
       pledgeRefreshWindow: _pledgeRefreshWindow,
       pledgeCallMargin: _pledgeCallMargin,
       maxNumberOfEscalations: _maxNumberOfEscalations,
-      escalationDeadline: _escalationDeadline,
       disputeWindow: _disputeWindow
     });
-    parametersSnapshots[_nonce] = _parameters;
+    parametersSnapshots[_snapshotId] = _parameters;
   }
 
   /**
-   * @notice Sets the eboParametersNonce
+   * @notice Sets the parametersSnapshotId
    *
-   * @param _eboParametersNonce The eboParametersNonce
+   * @param _parametersSnapshotId The parametersSnapshotId
    */
-  function setEboParametersNonceForTest(uint256 _eboParametersNonce) external {
-    eboParametersNonce = _eboParametersNonce;
+  function setParametersSnapshotIdForTest(uint256 _parametersSnapshotId) external {
+    parametersSnapshotId = _parametersSnapshotId;
   }
 
   /**
@@ -138,13 +135,13 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the total bonded amount
+   * @notice Sets the user total bonded amount
    *
    * @param _bonder The bonder address
-   * @param _totalBonded The total bonded amount
+   * @param _userBond The user total bonded amount
    */
-  function setTotalBondedForTest(address _bonder, uint256 _totalBonded) external {
-    totalBonded[_bonder] = _totalBonded;
+  function setUsersBondSizeForTest(address _bonder, uint256 _userBond) external {
+    usersBondSize[_bonder] = _userBond;
   }
 
   /**
@@ -156,7 +153,7 @@ contract StorageHelper is EBOStorage {
    * @param _blockNumber The block number
    * @param _proposer The proposer
    * @param _createdAt The created at
-   * @param _nonce The nonce
+   * @param _snapshotId The snapshotId
    * @param _status The status
    */
   function setProposalForTest(
@@ -166,7 +163,7 @@ contract StorageHelper is EBOStorage {
     uint256 _blockNumber,
     address _proposer,
     uint256 _createdAt,
-    uint256 _nonce,
+    uint256 _snapshotId,
     ProposalStatus _status
   ) external {
     proposals[_proposalId] = Proposal({
@@ -175,7 +172,7 @@ contract StorageHelper is EBOStorage {
       blockNumber: _blockNumber,
       proposer: _proposer,
       createdAt: _createdAt,
-      nonce: _nonce,
+      parametersSnapshotId: _snapshotId,
       status: _status
     });
   }

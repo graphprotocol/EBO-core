@@ -47,7 +47,7 @@ interface IEBOStorage {
    * @param blockNumber The block number of the proposed chain ID
    * @param proposer The address of the proposer
    * @param createdAt The creation time of the proposal
-   * @param nonce The nonce of the proposal and dispute parameters
+   * @param parametersSnapshotId The snapshotId of the proposal and dispute parameters
    * @param status The status of the proposal
    */
   struct Proposal {
@@ -56,31 +56,29 @@ interface IEBOStorage {
     uint256 blockNumber;
     address proposer;
     uint256 createdAt;
-    uint256 nonce;
+    uint256 parametersSnapshotId;
     ProposalStatus status;
   }
 
   /**
    * @notice Contains the parameters for proposals and disputes
-   * @param proposalBond The bond of the proposal
+   * @param proposalBondSize The proposal bond size
    * @param minThawingPeriod The minimum thawing period
    * @param pledgeBondSize The bond size of the pledges
    * @param escalationWindow The escalation window
    * @param pledgeRefreshWindow The pledge refresh window
    * @param pledgeCallMargin The pledge call margin
    * @param maxNumberOfEscalations The max number of escalations for disputes
-   * @param escalationDeadline The escalation deadline
    * @param disputeWindow The dispute window
    */
   struct Parameters {
-    uint256 proposalBond;
+    uint256 proposalBondSize;
     uint256 minThawingPeriod;
     uint256 pledgeBondSize;
     uint256 escalationWindow;
     uint256 pledgeRefreshWindow;
     uint256 pledgeCallMargin;
     uint256 maxNumberOfEscalations;
-    uint256 escalationDeadline;
     uint256 disputeWindow;
   }
 
@@ -170,10 +168,10 @@ interface IEBOStorage {
   function proposalId() external view returns (uint256 _proposalId);
 
   /**
-   * @notice Returns the nonce of the current parameters snapshot
-   * @return _eboParametersNonce The nonce of the current parameters snapshot
+   * @notice Returns the snapshotId of the current parameters snapshot
+   * @return _parametersSnapshotId The snapshotId of the current parameters snapshot
    */
-  function eboParametersNonce() external view returns (uint256 _eboParametersNonce);
+  function parametersSnapshotId() external view returns (uint256 _parametersSnapshotId);
 
   /**
    * @notice Returns the start epoch
@@ -199,9 +197,9 @@ interface IEBOStorage {
   /**
    * @notice Returns the total amount bonded by a user
    * @param _bonder The address of the bonder
-   * @return _totalBonded The total amount bonded
+   * @return _usersBondSize The total amount bonded
    */
-  function totalBonded(address _bonder) external view returns (uint256 _totalBonded);
+  function usersBondSize(address _bonder) external view returns (uint256 _usersBondSize);
 
   /**
    * @notice Returns the data of the proposal
@@ -211,7 +209,7 @@ interface IEBOStorage {
    * @return _blockNumber The block number of the proposed chain ID
    * @return _proposer The address of the proposer
    * @return _createdAt The creation time of the proposal
-   * @return _nonce The nonce of the proposal and dispute parameters
+   * @return _parametersSnapshotId The snapshotId of the proposal and dispute parameters
    * @return _status The status of the proposal
    */
   function proposals(uint256 _proposalId)
@@ -223,35 +221,33 @@ interface IEBOStorage {
       uint256 _blockNumber,
       address _proposer,
       uint256 _createdAt,
-      uint256 _nonce,
+      uint256 _parametersSnapshotId,
       ProposalStatus _status
     );
 
   /**
-   * @notice Returns the parameters of the proposal and dispute for the given eboParametersNonce
-   * @param _eboParametersNonce The eboParametersNonce
-   * @return _proposalBond The bond of the proposal
+   * @notice Returns the parameters of the proposal and dispute for the given parametersSnapshotId
+   * @param _parametersSnapshotId The parametersSnapshotId
+   * @return _proposalBondSize The proposal bond size
    * @return _minThawingPeriod The minimum thawing period
    * @return _pledgeBondSize The bond size of the pledges
    * @return _escalationWindow The escalation window
    * @return _pledgeRefreshWindow The pledge refresh window
    * @return _pledgeCallMargin The pledge call margin
    * @return _maxNumberOfEscalations The max number of escalations
-   * @return _escalationDeadline The escalation deadline
    * @return _disputeWindow The dispute window
    */
-  function parametersSnapshots(uint256 _eboParametersNonce)
+  function parametersSnapshots(uint256 _parametersSnapshotId)
     external
     view
     returns (
-      uint256 _proposalBond,
+      uint256 _proposalBondSize,
       uint256 _minThawingPeriod,
       uint256 _pledgeBondSize,
       uint256 _escalationWindow,
       uint256 _pledgeRefreshWindow,
       uint256 _pledgeCallMargin,
       uint256 _maxNumberOfEscalations,
-      uint256 _escalationDeadline,
       uint256 _disputeWindow
     );
 

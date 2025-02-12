@@ -34,7 +34,7 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
     modules[EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH] = _init.eboDisputeEscalationModule;
     // variables
     startEpoch = _init.startEpoch;
-    parametersSnapshots[eboParametersNonce] = _init.parameters;
+    parametersSnapshots[parametersSnapshotId] = _init.parameters;
 
     __Ownable_init(_init.council);
   }
@@ -137,7 +137,7 @@ contract EBO is EBOStorage, UUPSUpgradeable, OwnableUpgradeable, IEBO {
   }
 
   /// @inheritdoc IEBOConfig
-  function setParametersSnapshot(IEBOStorage.Parameters calldata /* _parameters */ ) external {
+  function setParameters(IEBOStorage.Parameters calldata /* _parameters */ ) external {
     _delegate(EBO_CONFIG_MODULE_TYPEHASH);
   }
 

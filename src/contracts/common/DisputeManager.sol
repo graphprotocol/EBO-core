@@ -87,15 +87,15 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       // Slash the payer and pay the receiver
       horizonStaking.slash({
         _serviceProvider: _payer,
-        _tokens: _resolveParams.parameters.proposalBond,
-        _tokensVerifier: _resolveParams.parameters.proposalBond,
+        _tokens: _resolveParams.parameters.proposalBondSize,
+        _tokensVerifier: _resolveParams.parameters.proposalBondSize,
         _verifierDestination: _receiver
       });
     }
 
     // Unbond the disputer and proposer bonds
-    _unbond({_bonder: _resolveParams.disputer, _amount: _resolveParams.parameters.proposalBond});
-    _unbond({_bonder: _resolveParams.proposer, _amount: _resolveParams.parameters.proposalBond});
+    _unbond({_bonder: _resolveParams.disputer, _amount: _resolveParams.parameters.proposalBondSize});
+    _unbond({_bonder: _resolveParams.proposer, _amount: _resolveParams.parameters.proposalBondSize});
 
     // Update the dispute status
     proposals[_resolveParams.proposalId].status = _resolveParams.disputeStatus;

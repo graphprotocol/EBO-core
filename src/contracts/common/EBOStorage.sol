@@ -50,7 +50,7 @@ abstract contract EBOStorage is IEBOStorage {
   uint256 public proposalId;
 
   /// @inheritdoc IEBOStorage
-  uint256 public eboParametersNonce;
+  uint256 public parametersSnapshotId;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _epoch => mapping(string _chainId => uint256 _proposalId)) public activeProposal;
@@ -59,13 +59,13 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(bytes32 _moduleHash => address _module) public modules;
 
   /// @inheritdoc IEBOStorage
-  mapping(address _bonder => uint256 _totalBonded) public totalBonded;
+  mapping(address _bonder => uint256 _usersBondSize) public usersBondSize;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => Proposal _proposal) public proposals;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _eboParametersNonce => Parameters _parameters) public parametersSnapshots;
+  mapping(uint256 _parametersSnapshotId => Parameters _parameters) public parametersSnapshots;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledges)) public pledgesForDispute;

@@ -53,14 +53,13 @@ contract EBOUnit is Helpers {
   function test_InitializeWhenCalled() external {
     uint256 _startEpoch = 4386;
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
-      proposalBond: 2000,
+      proposalBondSize: 2000,
       minThawingPeriod: 80_100,
       pledgeBondSize: 500,
       escalationWindow: 3600,
       pledgeRefreshWindow: 3600,
       pledgeCallMargin: 2,
       maxNumberOfEscalations: 10,
-      escalationDeadline: 86_400,
       disputeWindow: 172_800
     });
 
@@ -91,29 +90,27 @@ contract EBOUnit is Helpers {
     assertEq(address(ebo.modules(ebo.EBO_CONFIG_MODULE_TYPEHASH())), eboConfigModule);
     assertEq(address(ebo.modules(ebo.EBO_CORE_MODULE_TYPEHASH())), eboCoreModule);
     assertEq(address(ebo.modules(ebo.EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH())), eboDisputeEscalationModule);
-    assertEq(ebo.eboParametersNonce(), 0);
+    assertEq(ebo.parametersSnapshotId(), 0);
 
     // Parameters
     (
-      uint256 _proposalBond,
+      uint256 _proposalBondSize,
       uint256 _minThawingPeriod,
       uint256 _pledgeBondSize,
       uint256 _escalationWindow,
       uint256 _pledgeRefreshWindow,
       uint256 _pledgeCallMargin,
       uint256 _maxNumberOfEscalations,
-      uint256 _escalationDeadline,
       uint256 _disputeWindow
     ) = ebo.parametersSnapshots(0);
 
-    assertEq(_proposalBond, _parameters.proposalBond);
+    assertEq(_proposalBondSize, _parameters.proposalBondSize);
     assertEq(_minThawingPeriod, _parameters.minThawingPeriod);
     assertEq(_pledgeBondSize, _parameters.pledgeBondSize);
     assertEq(_escalationWindow, _parameters.escalationWindow);
     assertEq(_pledgeRefreshWindow, _parameters.pledgeRefreshWindow);
     assertEq(_pledgeCallMargin, _parameters.pledgeCallMargin);
     assertEq(_maxNumberOfEscalations, _parameters.maxNumberOfEscalations);
-    assertEq(_escalationDeadline, _parameters.escalationDeadline);
     assertEq(_disputeWindow, _parameters.disputeWindow);
   }
 
@@ -248,11 +245,11 @@ contract EBOUnit is Helpers {
     ebo.setEpochManager(_epochManager);
   }
 
-  function test_SetParametersSnapshotWhenCalled(IEBOStorage.Parameters calldata _parameters) external {
+  function test_SetParametersWhenCalled(IEBOStorage.Parameters calldata _parameters) external {
     // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setParametersSnapshot, (_parameters)), '');
+    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setParameters, (_parameters)), '');
 
-    ebo.setParametersSnapshot(_parameters);
+    ebo.setParameters(_parameters);
   }
 
   function test_AddChainIdsWhenCalled(string[] calldata _chainIds) external {

@@ -34,7 +34,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
 
     pledgerClaimed[_proposalId][_pledger] = true;
 
-    Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
+    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
     uint256 _rewardAmount;
 
@@ -79,7 +79,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
   /// @inheritdoc IEBODisputeEscalation
   function settleDispute(uint256 _proposalId) external {
     Proposal memory _proposal = proposals[_proposalId];
-    Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
+    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
     Dispute memory _dispute = disputes[_proposalId];
     uint256 _pledgesForDispute = _dispute.numberOfPledgesForDispute;
     uint256 _pledgesAgainstDispute = _dispute.numberOfPledgesAgainstDispute;
@@ -124,7 +124,7 @@ contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscal
     if (_proposal.status != ProposalStatus.Disputed) revert EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
     Dispute storage _dispute = disputes[_proposalId];
-    Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
+    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
     if (_escalationTimeHasPassed(_dispute, _parameters)) {
       revert EBODisputeEscalation_Pledge_EscalationOver();

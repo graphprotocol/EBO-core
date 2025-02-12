@@ -124,19 +124,19 @@ contract EBOCoreUnit is Helpers {
    * @param _epoch The epoch of the proposal
    * @param _chainId The chain of the proposal
    * @param _blockNumber The block number of the proposed chain ID
-   * @param _proposalBond The bond of the proposal
+   * @param _proposalBondSize The proposal bond size
    * @param _minThawingPeriod The min thawing period
    */
   function test_ProposeWhenCalledCreateNewProposal(
     uint256 _epoch,
     string memory _chainId,
     uint256 _blockNumber,
-    uint256 _proposalBond,
+    uint256 _proposalBondSize,
     uint256 _minThawingPeriod
   ) external {
     _epoch = bound(_epoch, 1, type(uint64).max);
     _blockNumber = bound(_blockNumber, 1, type(uint256).max);
-    _proposalBond = bound(_proposalBond, 1, type(uint256).max);
+    _proposalBondSize = bound(_proposalBondSize, 1, type(uint256).max);
     _minThawingPeriod = bound(_minThawingPeriod, 1, type(uint64).max);
 
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_epoch));
@@ -145,14 +145,16 @@ contract EBOCoreUnit is Helpers {
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, caller, address(eboCore)),
       abi.encode(
-        IHorizonStaking.Provision(_proposalBond, 0, 0, eboCore.MAX_VERIFIER_CUT(), uint64(_minThawingPeriod), 0, 0, 0)
+        IHorizonStaking.Provision(
+          _proposalBondSize, 0, 0, eboCore.MAX_VERIFIER_CUT(), uint64(_minThawingPeriod), 0, 0, 0
+        )
       )
     );
 
     uint256 _proposalId = 1;
 
     eboCore.setChainIdsAllowedForTest(_chainId);
-    eboCore.setSnapshotParametersForTest(0, _proposalBond, _minThawingPeriod, 0, 0, 0, 0, 0, 0, 0);
+    eboCore.setParametersForTest(0, _proposalBondSize, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
 
     vm.expectEmit();
     emit ProposalCreated(_proposalId, _epoch, _chainId, _blockNumber, caller);
@@ -166,7 +168,7 @@ contract EBOCoreUnit is Helpers {
       uint256 _proposalBlockNumber,
       address _proposalProposer,
       uint256 _proposalCreatedAt,
-      uint256 _nonce,
+      uint256 _parametersSnapshotId,
       IEBOStorage.ProposalStatus _status
     ) = eboCore.proposals(_proposalId);
 
@@ -174,11 +176,12 @@ contract EBOCoreUnit is Helpers {
     uint256 _epochStackTooDeep = _epoch;
     string memory _chainIdStackTooDeep = _chainId;
     uint256 _blockNumberStackTooDeep = _blockNumber;
-    uint256 _proposalBondStackTooDeep = _proposalBond;
+    uint256 _proposalBondSizeStackTooDeep = _proposalBondSize;
     uint256 _minThawingPeriodStackTooDeep = _minThawingPeriod;
     uint256 _proposalIdStackTooDeep = _proposalId;
 
-    (uint256 _proposalProposalBond, uint256 _proposalMinThawingPeriod,,,,,,,) = eboCore.parametersSnapshots(_nonce);
+    (uint256 _proposalProposalBond, uint256 _proposalMinThawingPeriod,,,,,,) =
+      eboCore.parametersSnapshots(_parametersSnapshotId);
 
     assertEq(eboCore.activeProposal(_epochStackTooDeep, _chainIdStackTooDeep), _proposalIdStackTooDeep);
     assertEq(_proposalEpoch, _epochStackTooDeep);
@@ -186,7 +189,7 @@ contract EBOCoreUnit is Helpers {
     assertEq(_proposalBlockNumber, _blockNumberStackTooDeep);
     assertEq(_proposalProposer, caller);
     assertEq(_proposalCreatedAt, block.timestamp);
-    assertEq(_proposalProposalBond, _proposalBondStackTooDeep);
+    assertEq(_proposalProposalBond, _proposalBondSizeStackTooDeep);
     assertEq(_proposalMinThawingPeriod, _minThawingPeriodStackTooDeep);
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Active));
   }
@@ -245,24 +248,24 @@ contract EBOCoreUnit is Helpers {
    * @notice When called, it should emit ProposalDisputed and create and store the dispute
    * @param _proposalId The id of the proposal
    * @param _disputeWindow The dispute window
-   * @param _proposalBond The bond of the proposal
+   * @param _proposalBondSize The proposal bond size
    */
   function test_DisputeWhenCalledDisputeAProposal(
     uint256 _proposalId,
     uint256 _disputeWindow,
-    uint256 _proposalBond
+    uint256 _proposalBondSize
   ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
-    _proposalBond = bound(_proposalBond, 1, type(uint128).max);
-    eboCore.setSnapshotParametersForTest(0, _proposalBond, 0, 0, 0, 0, 0, 0, 0, _disputeWindow);
+    _proposalBondSize = bound(_proposalBondSize, 1, type(uint128).max);
+    eboCore.setParametersForTest(0, _proposalBondSize, 0, 0, 0, 0, 0, 0, _disputeWindow);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
 
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, caller, address(eboCore)),
-      abi.encode(IHorizonStaking.Provision(_proposalBond, 0, 0, eboCore.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(IHorizonStaking.Provision(_proposalBondSize, 0, 0, eboCore.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
     );
 
     vm.expectEmit();
@@ -273,7 +276,7 @@ contract EBOCoreUnit is Helpers {
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
-    assertEq(eboCore.totalBonded(caller), _proposalBond);
+    assertEq(eboCore.usersBondSize(caller), _proposalBondSize);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));
 
     (address _disputeDisputer, uint256 _disputeCreatedAt, uint256 _disputeLastPledgeTimestamp,,) =
@@ -359,7 +362,7 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
 
-    eboCore.setSnapshotParametersForTest(0, 0, 0, 0, 0, 0, 0, 0, 0, _disputeWindow);
+    eboCore.setParametersForTest(0, 0, 0, 0, 0, 0, 0, 0, _disputeWindow);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
 
@@ -370,16 +373,16 @@ contract EBOCoreUnit is Helpers {
   /**
    * @notice When called, it should emit ProposalFinalized and release the proposer bond
    * @param _proposalId The id of the proposal
-   * @param _proposalBond The bond of the proposal
+   * @param _proposalBondSize The proposal bond size
    */
-  function test_FinalizeWhenCalledFinalizeAProposal(uint256 _proposalId, uint256 _proposalBond) external {
+  function test_FinalizeWhenCalledFinalizeAProposal(uint256 _proposalId, uint256 _proposalBondSize) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _proposalBond = bound(_proposalBond, 1, type(uint128).max);
+    _proposalBondSize = bound(_proposalBondSize, 1, type(uint128).max);
 
-    eboCore.setSnapshotParametersForTest(0, _proposalBond, 0, 0, 0, 0, 0, 0, 0, 0);
+    eboCore.setParametersForTest(0, _proposalBondSize, 0, 0, 0, 0, 0, 0, 0);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
-    eboCore.setTotalBondedForTest(caller, _proposalBond);
+    eboCore.setUsersBondSizeForTest(caller, _proposalBondSize);
 
     vm.warp(block.timestamp + 1);
 
@@ -391,7 +394,7 @@ contract EBOCoreUnit is Helpers {
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
-    assertEq(eboCore.totalBonded(caller), 0);
+    assertEq(eboCore.usersBondSize(caller), 0);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
   }
 
@@ -457,7 +460,7 @@ contract EBOCoreUnit is Helpers {
       _proposal.blockNumber,
       _proposal.proposer,
       _proposal.createdAt,
-      _proposal.nonce,
+      _proposal.parametersSnapshotId,
       _proposal.status
     ) = eboCore.proposals(_proposalId);
 
@@ -467,7 +470,7 @@ contract EBOCoreUnit is Helpers {
     assertEq(_proposal.blockNumber, _newBlockNumber);
     assertEq(_proposal.proposer, caller);
     assertEq(_proposal.createdAt, block.timestamp);
-    assertEq(_proposal.nonce, 0);
+    assertEq(_proposal.parametersSnapshotId, 0);
     assertEq(uint8(_proposal.status), uint8(IEBOStorage.ProposalStatus.Finalized));
   }
 }

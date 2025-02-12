@@ -49,10 +49,10 @@ contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /// @inheritdoc IEBOConfig
-  function setParametersSnapshot(IEBOStorage.Parameters calldata _parameters) external onlyArbitrator {
-    uint256 _eboParametersNonce = ++eboParametersNonce;
-    parametersSnapshots[_eboParametersNonce] = _parameters;
-    emit ParametersSnapshotSet(_parameters, _eboParametersNonce);
+  function setParameters(IEBOStorage.Parameters calldata _parameters) external onlyArbitrator {
+    uint256 _parametersSnapshotId = ++parametersSnapshotId;
+    parametersSnapshots[_parametersSnapshotId] = _parameters;
+    emit ParametersSet(_parameters, _parametersSnapshotId);
   }
 
   /// @inheritdoc IEBOConfig

@@ -22,7 +22,7 @@ contract EBOConfigUnit is Helpers {
   event GRTSet(IERC20 indexed _grt);
   event HorizonStakingSet(IHorizonStaking indexed _horizonStaking);
   event EpochManagerSet(IEpochManager indexed _epochManager);
-  event ParametersSnapshotSet(IEBOStorage.Parameters _parameters, uint256 _eboParametersNonce);
+  event ParametersSet(IEBOStorage.Parameters _parameters, uint256 _parametersSnapshotId);
   event StartEpochSet(uint256 _startEpoch);
   event MinThawingPeriodSet(uint64 _minThawingPeriod);
   event ChainIdAdded(string indexed _chainId);
@@ -184,7 +184,7 @@ contract EBOConfigUnit is Helpers {
    */
   function test_SetParametersRevertWhen_CallerIsNotArbitrator() external {
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setParametersSnapshot(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0, 0));
+    eboConfig.setParameters(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0));
   }
 
   /**
@@ -196,7 +196,6 @@ contract EBOConfigUnit is Helpers {
    * @param _newPledgeRefreshWindow The new pledge refresh window
    * @param _newPledgeCallMargin The new pledge call margin
    * @param _newMaxNumberOfEscalations The new max number of escalations
-   * @param _newEscalationDeadline The new escalation deadline
    * @param _newDisputeWindow The new dispute window
    */
   function test_SetParametersWhenCalledSetParameters(
@@ -207,7 +206,6 @@ contract EBOConfigUnit is Helpers {
     uint256 _newPledgeRefreshWindow,
     uint256 _newPledgeCallMargin,
     uint256 _newMaxNumberOfEscalations,
-    uint256 _newEscalationDeadline,
     uint256 _newDisputeWindow
   ) external {
     _newProposalBond = bound(_newProposalBond, 0, type(uint256).max);
@@ -216,7 +214,6 @@ contract EBOConfigUnit is Helpers {
     _newEscalationWindow = bound(_newEscalationWindow, 0, type(uint256).max);
     _newPledgeRefreshWindow = bound(_newPledgeRefreshWindow, 0, type(uint256).max);
     _newMaxNumberOfEscalations = bound(_newMaxNumberOfEscalations, 0, type(uint256).max);
-    _newEscalationDeadline = bound(_newEscalationDeadline, 0, type(uint256).max);
     _newDisputeWindow = bound(_newDisputeWindow, 0, type(uint256).max);
     _newPledgeCallMargin = bound(_newPledgeCallMargin, 0, type(uint256).max);
     IEBOStorage.Parameters memory _newParameters = IEBOStorage.Parameters(
@@ -227,19 +224,18 @@ contract EBOConfigUnit is Helpers {
       _newPledgeRefreshWindow,
       _newPledgeCallMargin,
       _newMaxNumberOfEscalations,
-      _newEscalationDeadline,
       _newDisputeWindow
     );
 
-    uint256 _expectedNonce = eboConfig.eboParametersNonce() + 1;
+    uint256 _expectedSnapshotId = eboConfig.parametersSnapshotId() + 1;
 
     vm.expectEmit();
-    emit ParametersSnapshotSet(_newParameters, _expectedNonce);
+    emit ParametersSet(_newParameters, _expectedSnapshotId);
 
     vm.prank(arbitrator);
-    eboConfig.setParametersSnapshot(_newParameters);
+    eboConfig.setParameters(_newParameters);
 
-    assertEq(eboConfig.eboParametersNonce(), _expectedNonce);
+    assertEq(eboConfig.parametersSnapshotId(), _expectedSnapshotId);
   }
 
   /**

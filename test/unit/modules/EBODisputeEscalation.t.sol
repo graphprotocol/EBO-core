@@ -95,7 +95,7 @@ contract EBODisputeEscalationUnit is Helpers {
     _forPledges = bound(_forPledges, _againstPledges + 1, type(uint32).max);
     uint256 _pledgeBondSize = 0;
 
-    eboDisputeEscalation.setSnapshotParametersForTest(0, 0, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0, 0);
+    eboDisputeEscalation.setParametersForTest(0, 0, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0);
     eboDisputeEscalation.setProposalForTest(
       _proposalId, 0, '', 0, address(0), 0, 0, IEBOStorage.ProposalStatus.DisputerWon
     );
@@ -132,7 +132,7 @@ contract EBODisputeEscalationUnit is Helpers {
     _againstPledges = bound(_againstPledges, 1, type(uint32).max - 1);
     _forPledges = bound(_forPledges, _againstPledges + 1, type(uint32).max);
 
-    eboDisputeEscalation.setSnapshotParametersForTest(0, 0, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0, 0);
+    eboDisputeEscalation.setParametersForTest(0, 0, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0);
     eboDisputeEscalation.setProposalForTest(
       _proposalId, 0, '', 0, address(0), 0, 0, IEBOStorage.ProposalStatus.DisputerWon
     );
@@ -154,7 +154,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     assertEq(eboDisputeEscalation.getDisputePledgersForLengthForTest(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), 0);
   }
 
   /**
@@ -179,7 +179,7 @@ contract EBODisputeEscalationUnit is Helpers {
     _forPledges = bound(_forPledges, 1, type(uint32).max - 1);
     _againstPledges = bound(_againstPledges, _forPledges + 1, type(uint32).max);
 
-    eboDisputeEscalation.setSnapshotParametersForTest(0, 0, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0, 0);
+    eboDisputeEscalation.setParametersForTest(0, 0, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0);
     eboDisputeEscalation.setProposalForTest(
       _proposalId, 0, '', 0, address(0), 0, 0, IEBOStorage.ProposalStatus.DisputerLost
     );
@@ -200,7 +200,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     assertEq(eboDisputeEscalation.getDisputePledgersForLengthForTest(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), 0);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), 0);
   }
 
   /**
@@ -271,8 +271,8 @@ contract EBODisputeEscalationUnit is Helpers {
     _pledgeCallMargin = bound(_pledgeCallMargin, 1, 4);
 
     uint256 _maxNumberOfEscalations = 4;
-    eboDisputeEscalation.setSnapshotParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0, 0
+    eboDisputeEscalation.setParametersForTest(
+      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
     );
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
@@ -299,24 +299,21 @@ contract EBODisputeEscalationUnit is Helpers {
    * @notice Test that pledgeForDispute works when called pledgeFor and is the first pledge
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _escalationDeadline The escalation deadline
    * @param _pledgeBondSize The pledges bond size
    * @param _pledgeCallMargin The pledge call margin
    */
   function test_PledgeForDisputeWhenCalledPledgeForAndIsTheFirstPledge(
     uint256 _proposalId,
     address _pledger,
-    uint256 _escalationDeadline,
     uint256 _pledgeBondSize,
     uint256 _pledgeCallMargin
   ) external {
-    _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint32).max);
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
     _pledgeCallMargin = bound(_pledgeCallMargin, 1, 4);
     uint256 _maxNumberOfEscalations = 5;
 
-    eboDisputeEscalation.setSnapshotParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, _escalationDeadline, 0
+    eboDisputeEscalation.setParametersForTest(
+      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
     );
 
     // Set the proposal max escalation to 1
@@ -349,7 +346,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesForDispute, _pledgeCallMargin);
     assertEq(_numberOfPledgesAgainstDispute, 0);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize * _pledgeCallMargin);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize * _pledgeCallMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
 
@@ -368,8 +365,8 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _maxNumberOfEscalations = 5;
     uint256 _pledgeCallMargin = 2;
 
-    eboDisputeEscalation.setSnapshotParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0, 0
+    eboDisputeEscalation.setParametersForTest(
+      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
     );
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
@@ -406,7 +403,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesAgainstDispute, 2);
     assertEq(_numberOfPledgesForDispute, _pledgeFactor);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _amount);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _amount);
   }
 
   /**
@@ -426,8 +423,8 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _maxNumberOfEscalations = 2;
     uint256 _pledgeCallMargin = 2;
 
-    eboDisputeEscalation.setSnapshotParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0, 0
+    eboDisputeEscalation.setParametersForTest(
+      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
     );
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
@@ -468,7 +465,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
     assertEq(_numberOfPledgesForDispute, _pledgeFactor);
     assertEq(_numberOfPledgesAgainstDispute, 2);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize * _pledgeFactor);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize * _pledgeFactor);
   }
 
   /**
@@ -537,7 +534,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     uint256 _maxNumberOfEscalations = 4;
 
-    eboDisputeEscalation.setSnapshotParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, _maxNumberOfEscalations, 0, 0);
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, _maxNumberOfEscalations, 0);
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -563,24 +560,21 @@ contract EBODisputeEscalationUnit is Helpers {
    * @notice Test that pledgeAgainstDispute works when called pledgeAgainst and is the first pledge
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _escalationDeadline The escalation deadline
    * @param _pledgeBondSize The pledges bond size
    * @param _pledgeCallMargin The pledge call margin
    */
   function test_PledgeAgainstDisputeWhenCalledPledgeAgainstAndIsTheFirstPledge(
     uint256 _proposalId,
     address _pledger,
-    uint256 _escalationDeadline,
     uint256 _pledgeBondSize,
     uint256 _pledgeCallMargin
   ) external {
-    _escalationDeadline = bound(_escalationDeadline, block.timestamp + 1, type(uint32).max);
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
     _pledgeCallMargin = bound(_pledgeCallMargin, 1, 4);
     uint256 _maxNumberOfEscalations = 5;
 
-    eboDisputeEscalation.setSnapshotParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, _escalationDeadline, 0
+    eboDisputeEscalation.setParametersForTest(
+      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
     );
 
     // Set the proposal max escalation to 1
@@ -613,7 +607,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesForDispute, 0);
     assertEq(_numberOfPledgesAgainstDispute, _pledgeCallMargin);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize * _pledgeCallMargin);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize * _pledgeCallMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
 
@@ -632,8 +626,8 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _maxNumberOfEscalations = 5;
     uint256 _pledgeCallMargin = 2;
 
-    eboDisputeEscalation.setSnapshotParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0, 0
+    eboDisputeEscalation.setParametersForTest(
+      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
     );
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
@@ -670,7 +664,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesForDispute, 2);
     assertEq(_numberOfPledgesAgainstDispute, _pledgeFactor);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _amount);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _amount);
   }
 
   /**
@@ -688,7 +682,7 @@ contract EBODisputeEscalationUnit is Helpers {
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
-    eboDisputeEscalation.setSnapshotParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, 1, 0, 0);
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, 1, 0);
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -722,7 +716,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
     assertEq(_numberOfPledgesForDispute, 1);
     assertEq(_numberOfPledgesAgainstDispute, 1);
-    assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize);
+    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize);
   }
 
   /**

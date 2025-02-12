@@ -19,16 +19,16 @@ abstract contract BondManager is EBOStorage, IBondManager {
     IHorizonStaking.Provision memory _provisionData = horizonStaking.getProvision(_bonder, address(this));
 
     if (_provisionData.maxVerifierCut != MAX_VERIFIER_CUT) revert BondManager_InvalidMaxVerifierCut();
-    if (_provisionData.thawingPeriod < parametersSnapshots[eboParametersNonce].minThawingPeriod) {
+    if (_provisionData.thawingPeriod < parametersSnapshots[parametersSnapshotId].minThawingPeriod) {
       revert BondManager_InvalidThawingPeriod();
     }
 
     uint256 _availableTokens = _provisionData.tokens - _provisionData.tokensThawing;
     if (_amount > _availableTokens) revert BondManager_InsufficientTokens();
 
-    totalBonded[_bonder] += _amount;
+    usersBondSize[_bonder] += _amount;
 
-    if (totalBonded[_bonder] > _availableTokens) {
+    if (usersBondSize[_bonder] > _availableTokens) {
       revert BondManager_InsufficientBondedTokens();
     }
   }
@@ -39,8 +39,8 @@ abstract contract BondManager is EBOStorage, IBondManager {
    * @param _amount The amount of tokens to unbond
    */
   function _unbond(address _bonder, uint256 _amount) internal {
-    if (_amount > totalBonded[_bonder]) revert BondManager_InsufficientBondedTokens();
+    if (_amount > usersBondSize[_bonder]) revert BondManager_InsufficientBondedTokens();
 
-    totalBonded[_bonder] -= _amount;
+    usersBondSize[_bonder] -= _amount;
   }
 }

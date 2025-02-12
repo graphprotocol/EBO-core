@@ -45,7 +45,7 @@ EBOConfigUnit::SetParameters
 │   └── It should revert
 └── When called set parameters
     ├── It should emit ParametersSet
-    └── It should set the dispute parameters and increment nonce
+    └── It should set the dispute parameters and increment snapshotId
 
 EBOConfigUnit::SetStartEpoch
 ├── When caller is not arbitrator

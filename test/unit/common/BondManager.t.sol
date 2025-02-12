@@ -31,17 +31,14 @@ contract BondManagerUnit is Helpers {
 
   /**
    * @notice Tests that _unbond reverts if the amount is greater than the total bonded tokens
-   * @param _totalBonded The amount of tokens bonded
+   * @param _usersBond The amount of tokens bonded by the user
    * @param _amountToUnbound The amount of tokens to unbond
    */
-  function test_UnbondRevertWhen_AmountIsGreaterThanTotalBonded(
-    uint256 _totalBonded,
-    uint256 _amountToUnbound
-  ) external {
-    _totalBonded = bound(_totalBonded, 1, type(uint256).max - 1);
-    _amountToUnbound = bound(_amountToUnbound, _totalBonded + 1, type(uint256).max);
+  function test_UnbondRevertWhen_AmountIsGreaterThanusersBond(uint256 _usersBond, uint256 _amountToUnbound) external {
+    _usersBond = bound(_usersBond, 1, type(uint256).max - 1);
+    _amountToUnbound = bound(_amountToUnbound, _usersBond + 1, type(uint256).max);
 
-    bondManager.setTotalBondedForTest(bonder, _totalBonded);
+    bondManager.setUsersBondSizeForTest(bonder, _usersBond);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
     bondManager.unbond(bonder, _amountToUnbound);
@@ -49,18 +46,18 @@ contract BondManagerUnit is Helpers {
 
   /**
    * @notice Tests that _unbond decreases the total bonded tokens
-   * @param _totalBonded The amount of tokens bonded
+   * @param _usersBond The amount of tokens bonded
    * @param _amountToUnbound The amount of tokens to unbond
    */
-  function test_UnbondWhenCalled(uint256 _totalBonded, uint256 _amountToUnbound) external {
-    _totalBonded = bound(_totalBonded, 1, type(uint256).max);
-    _amountToUnbound = bound(_amountToUnbound, 1, _totalBonded);
+  function test_UnbondWhenCalled(uint256 _usersBond, uint256 _amountToUnbound) external {
+    _usersBond = bound(_usersBond, 1, type(uint256).max);
+    _amountToUnbound = bound(_amountToUnbound, 1, _usersBond);
 
-    bondManager.setTotalBondedForTest(bonder, _totalBonded);
+    bondManager.setUsersBondSizeForTest(bonder, _usersBond);
 
     bondManager.unbond(bonder, _amountToUnbound);
 
-    assertEq(bondManager.totalBonded(bonder), _totalBonded - _amountToUnbound);
+    assertEq(bondManager.usersBondSize(bonder), _usersBond - _amountToUnbound);
   }
 
   /**
@@ -97,7 +94,7 @@ contract BondManagerUnit is Helpers {
       abi.encode(_provisionData)
     );
 
-    bondManager.setSnapshotParametersForTest(0, 0, _minThawingPeriod, 0, 0, 0, 0, 0, 0, 0);
+    bondManager.setParametersForTest(0, 0, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidThawingPeriod.selector));
     bondManager.bond(bonder, 1);
@@ -135,18 +132,18 @@ contract BondManagerUnit is Helpers {
    * @param _tokens The amount of tokens in the provision
    * @param _tokensThawing The amount of tokens thawing in the provision
    * @param _amountToBond The amount of tokens to bond
-   * @param _totalBonded The amount of tokens bonded
+   * @param _usersBond The amount of tokens bonded
    */
   function test_BondRevertWhen_TotalBondGreaterThanAvaliable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond,
-    uint256 _totalBonded
+    uint256 _usersBond
   ) external {
     _tokens = bound(_tokens, 1, type(uint128).max - 1);
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
-    _totalBonded = bound(_totalBonded, _tokens - _tokensThawing, type(uint128).max);
+    _usersBond = bound(_usersBond, _tokens - _tokensThawing, type(uint128).max);
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
@@ -156,7 +153,7 @@ contract BondManagerUnit is Helpers {
       abi.encode(_provisionData)
     );
 
-    bondManager.setTotalBondedForTest(bonder, _totalBonded);
+    bondManager.setUsersBondSizeForTest(bonder, _usersBond);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
     bondManager.bond(bonder, _amountToBond);
@@ -183,7 +180,7 @@ contract BondManagerUnit is Helpers {
 
     bondManager.bond(bonder, _amountToBond);
 
-    assertEq(bondManager.totalBonded(bonder), _amountToBond);
+    assertEq(bondManager.usersBondSize(bonder), _amountToBond);
   }
 }
 
