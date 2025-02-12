@@ -89,31 +89,15 @@ interface IEBOStorage {
    * @param disputer The address of the disputer
    * @param createdAt The creation timestamp of the dispute
    * @param lastPledgeTimestamp  The timestamp of the last pledge
+   * @param numberOfPledgesForDispute The number of pledges in favor of the dispute
+   * @param numberOfPledgesAgainstDispute The number of pledges against the dispute
    */
   struct Dispute {
     address disputer;
     uint256 createdAt;
     uint256 lastPledgeTimestamp;
-  }
-
-  /**
-   * @notice Contains the result of an escalation. Is used by users to claim their pledges
-   * @param rewardPerPledge  The reward amount per pledge
-   * @param pledgeBondSize  The pledges bond size
-   */
-  struct EscalationResult {
-    uint256 rewardPerPledge;
-    uint256 pledgeBondSize;
-  }
-
-  /**
-   * @notice Contains the escalation data
-   * @param amountOfPledgesForDispute The amount of pledges in favor of the dispute
-   * @param amountOfPledgesAgainstDispute The amount of pledges against the dispute
-   */
-  struct Escalation {
-    uint256 amountOfPledgesForDispute;
-    uint256 amountOfPledgesAgainstDispute;
+    uint256 numberOfPledgesForDispute;
+    uint256 numberOfPledgesAgainstDispute;
   }
 
   /*///////////////////////////////////////////////////////////////
@@ -293,22 +277,19 @@ interface IEBOStorage {
    * @return _disputer The address of the disputer
    * @return _createdAt The creation timestamp of the dispute
    * @return _lastPledgeTimestamp The timestamp of the last pledge
+   * @return _numberOfPledgesForDispute The number of pledges in favor of the dispute
+   * @return _numberOfPledgesAgainstDispute The number of pledges against the dispute
    */
   function disputes(uint256 _proposalId)
     external
     view
-    returns (address _disputer, uint256 _createdAt, uint256 _lastPledgeTimestamp);
-
-  /**
-   * @notice Returns the bond escalation data
-   * @param _proposalId The ID of the dispute
-   * @return _amountOfPledgesForDispute The amount of pledges in favor of the dispute
-   * @return _amountOfPledgesAgainstDispute The amount of pledges against the dispute
-   */
-  function escalations(uint256 _proposalId)
-    external
-    view
-    returns (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute);
+    returns (
+      address _disputer,
+      uint256 _createdAt,
+      uint256 _lastPledgeTimestamp,
+      uint256 _numberOfPledgesForDispute,
+      uint256 _numberOfPledgesAgainstDispute
+    );
 
   /**
    * @notice Returns true if the pledger has claimed the escalation reward

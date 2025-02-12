@@ -66,7 +66,13 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
 
     _bond({_bonder: _serviceProvider, _amount: _parameters.proposalBond});
 
-    disputes[_proposalId] = Dispute({disputer: _serviceProvider, createdAt: block.timestamp, lastPledgeTimestamp: 0});
+    disputes[_proposalId] = Dispute({
+      disputer: _serviceProvider,
+      createdAt: block.timestamp,
+      lastPledgeTimestamp: 0,
+      numberOfPledgesForDispute: 0,
+      numberOfPledgesAgainstDispute: 0
+    });
     _proposal.status = IEBOStorage.ProposalStatus.Disputed;
 
     activeProposal[_proposal.epoch][_proposal.chainId] = 0;
@@ -85,7 +91,7 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
     ) revert EBOCore_Resolve_InvalidStatus();
 
     Parameters memory _parameters = parametersSnapshots[_proposal.nonce];
-    Escalation memory _escalation = escalations[_proposalId];
+    Dispute memory _dispute = disputes[_proposalId];
 
     _resolveDispute(
       ResolveDisputeParams({
@@ -93,9 +99,9 @@ contract EBOCore is AccessManager, DisputeManager, IEBOCore {
         createdAt: _proposal.createdAt,
         parameters: _parameters,
         proposer: _proposal.proposer,
-        disputer: disputes[_proposalId].disputer,
-        pledgesForDispute: _escalation.amountOfPledgesForDispute,
-        pledgesAgainstDispute: _escalation.amountOfPledgesAgainstDispute,
+        disputer: _dispute.disputer,
+        pledgesForDispute: _dispute.numberOfPledgesForDispute,
+        pledgesAgainstDispute: _dispute.numberOfPledgesAgainstDispute,
         disputeStatus: _status
       })
     );

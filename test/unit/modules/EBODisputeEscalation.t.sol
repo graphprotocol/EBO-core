@@ -343,14 +343,12 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
 
     (,,,,,, IEBOStorage.ProposalStatus _status) = eboDisputeEscalation.proposals(_proposalId);
-    (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute) =
-      eboDisputeEscalation.escalations(_proposalId);
-
-    (,, uint256 _disputeLastPledgeTimestamp) = eboDisputeEscalation.disputes(_proposalId);
+    (,, uint256 _disputeLastPledgeTimestamp, uint256 _numberOfPledgesForDispute, uint256 _numberOfPledgesAgainstDispute)
+    = eboDisputeEscalation.disputes(_proposalId);
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
-    assertEq(_amountOfPledgesForDispute, _pledgeCallMargin);
-    assertEq(_amountOfPledgesAgainstDispute, 0);
+    assertEq(_numberOfPledgesForDispute, _pledgeCallMargin);
+    assertEq(_numberOfPledgesAgainstDispute, 0);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize * _pledgeCallMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
@@ -402,12 +400,12 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
 
     (,,,,,, IEBOStorage.ProposalStatus _status) = eboDisputeEscalation.proposals(_proposalId);
-    (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute) =
-      eboDisputeEscalation.escalations(_proposalId);
+    (,,, uint256 _numberOfPledgesForDispute, uint256 _numberOfPledgesAgainstDispute) =
+      eboDisputeEscalation.disputes(_proposalId);
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
-    assertEq(_amountOfPledgesAgainstDispute, 2);
-    assertEq(_amountOfPledgesForDispute, _pledgeFactor);
+    assertEq(_numberOfPledgesAgainstDispute, 2);
+    assertEq(_numberOfPledgesForDispute, _pledgeFactor);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), _amount);
   }
 
@@ -464,12 +462,12 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
 
     (,,,,,, IEBOStorage.ProposalStatus _status) = eboDisputeEscalation.proposals(_proposalId);
-    (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute) =
-      eboDisputeEscalation.escalations(_proposalId);
+    (,,, uint256 _numberOfPledgesForDispute, uint256 _numberOfPledgesAgainstDispute) =
+      eboDisputeEscalation.disputes(_proposalId);
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
-    assertEq(_amountOfPledgesForDispute, _pledgeFactor);
-    assertEq(_amountOfPledgesAgainstDispute, 2);
+    assertEq(_numberOfPledgesForDispute, _pledgeFactor);
+    assertEq(_numberOfPledgesAgainstDispute, 2);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize * _pledgeFactor);
   }
 
@@ -609,14 +607,12 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
 
     (,,,,,, IEBOStorage.ProposalStatus _status) = eboDisputeEscalation.proposals(_proposalId);
-    (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute) =
-      eboDisputeEscalation.escalations(_proposalId);
-
-    (,, uint256 _disputeLastPledgeTimestamp) = eboDisputeEscalation.disputes(_proposalId);
+    (,, uint256 _disputeLastPledgeTimestamp, uint256 _numberOfPledgesForDispute, uint256 _numberOfPledgesAgainstDispute)
+    = eboDisputeEscalation.disputes(_proposalId);
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
-    assertEq(_amountOfPledgesForDispute, 0);
-    assertEq(_amountOfPledgesAgainstDispute, _pledgeCallMargin);
+    assertEq(_numberOfPledgesForDispute, 0);
+    assertEq(_numberOfPledgesAgainstDispute, _pledgeCallMargin);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize * _pledgeCallMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
@@ -668,12 +664,12 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
 
     (,,,,,, IEBOStorage.ProposalStatus _status) = eboDisputeEscalation.proposals(_proposalId);
-    (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute) =
-      eboDisputeEscalation.escalations(_proposalId);
+    (,,, uint256 _numberOfPledgesForDispute, uint256 _numberOfPledgesAgainstDispute) =
+      eboDisputeEscalation.disputes(_proposalId);
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
-    assertEq(_amountOfPledgesForDispute, 2);
-    assertEq(_amountOfPledgesAgainstDispute, _pledgeFactor);
+    assertEq(_numberOfPledgesForDispute, 2);
+    assertEq(_numberOfPledgesAgainstDispute, _pledgeFactor);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), _amount);
   }
 
@@ -720,12 +716,12 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
 
     (,,,,,, IEBOStorage.ProposalStatus _status) = eboDisputeEscalation.proposals(_proposalId);
-    (uint256 _amountOfPledgesForDispute, uint256 _amountOfPledgesAgainstDispute) =
-      eboDisputeEscalation.escalations(_proposalId);
+    (,,, uint256 _numberOfPledgesForDispute, uint256 _numberOfPledgesAgainstDispute) =
+      eboDisputeEscalation.disputes(_proposalId);
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
-    assertEq(_amountOfPledgesForDispute, 1);
-    assertEq(_amountOfPledgesAgainstDispute, 1);
+    assertEq(_numberOfPledgesForDispute, 1);
+    assertEq(_numberOfPledgesAgainstDispute, 1);
     assertEq(eboDisputeEscalation.totalBonded(_pledger), _pledgeBondSize);
   }
 

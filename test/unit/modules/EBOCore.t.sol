@@ -276,7 +276,7 @@ contract EBOCoreUnit is Helpers {
     assertEq(eboCore.totalBonded(caller), _proposalBond);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));
 
-    (address _disputeDisputer, uint256 _disputeCreatedAt, uint256 _disputeLastPledgeTimestamp) =
+    (address _disputeDisputer, uint256 _disputeCreatedAt, uint256 _disputeLastPledgeTimestamp,,) =
       eboCore.disputes(_proposalId);
     assertEq(_disputeDisputer, caller);
     assertEq(_disputeCreatedAt, block.timestamp);

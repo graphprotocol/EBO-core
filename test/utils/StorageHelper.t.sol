@@ -216,26 +216,29 @@ contract StorageHelper is EBOStorage {
     uint256 _createdAt,
     uint256 _lastPledgeTimestamp
   ) external {
-    disputes[_proposalId] =
-      Dispute({disputer: _disputer, createdAt: _createdAt, lastPledgeTimestamp: _lastPledgeTimestamp});
+    disputes[_proposalId] = Dispute({
+      disputer: _disputer,
+      createdAt: _createdAt,
+      lastPledgeTimestamp: _lastPledgeTimestamp,
+      numberOfPledgesForDispute: 0,
+      numberOfPledgesAgainstDispute: 0
+    });
   }
 
   /**
    * @notice Sets the  escalation
    *
    * @param _proposalId The proposal ID
-   * @param _amountOfPledgesForDispute The amount of pledges for dispute
-   * @param _amountOfPledgesAgainstDispute The amount of pledges against dispute
+   * @param _numberOfPledgesForDispute The amount of pledges for dispute
+   * @param _numberOfPledgesAgainstDispute The amount of pledges against dispute
    */
   function setEscalationForTest(
     uint256 _proposalId,
-    uint256 _amountOfPledgesForDispute,
-    uint256 _amountOfPledgesAgainstDispute
+    uint256 _numberOfPledgesForDispute,
+    uint256 _numberOfPledgesAgainstDispute
   ) external {
-    escalations[_proposalId] = Escalation({
-      amountOfPledgesForDispute: _amountOfPledgesForDispute,
-      amountOfPledgesAgainstDispute: _amountOfPledgesAgainstDispute
-    });
+    disputes[_proposalId].numberOfPledgesForDispute = _numberOfPledgesForDispute;
+    disputes[_proposalId].numberOfPledgesAgainstDispute = _numberOfPledgesAgainstDispute;
   }
 
   /**

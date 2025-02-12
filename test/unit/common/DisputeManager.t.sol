@@ -324,7 +324,7 @@ contract DisputeManagerUnit is Helpers {
    */
   function test_EscalationTimeHasPassedWhenEscalationTimeHasPassed() external {
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0, 0);
-    IEBOStorage.Dispute memory _dispute = IEBOStorage.Dispute(address(0), 0, 0);
+    IEBOStorage.Dispute memory _dispute = IEBOStorage.Dispute(address(0), 0, 0, 0, 0);
 
     vm.warp(block.timestamp + 1);
 
@@ -335,7 +335,7 @@ contract DisputeManagerUnit is Helpers {
     _disputeCreatedAt = bound(_disputeCreatedAt, block.timestamp + 1, type(uint32).max);
 
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0, 0);
-    IEBOStorage.Dispute memory _dispute = IEBOStorage.Dispute(address(0), _disputeCreatedAt, 0);
+    IEBOStorage.Dispute memory _dispute = IEBOStorage.Dispute(address(0), _disputeCreatedAt, 0, 0, 0);
 
     assertEq(disputeManager.escalationTimeHasPassed(_dispute, _parameters), false);
   }
