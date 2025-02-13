@@ -26,7 +26,7 @@ EBOCoreUnit::Dispute
     ├── It should emit ProposalDisputed
     └── It should create and store the dispute
 
-EBOCoreTest::Resolve
+EBOCoreUnit::Resolve
 ├── When caller is not arbitrator
 │   └── It should revert
 ├── When proposal is not escalated

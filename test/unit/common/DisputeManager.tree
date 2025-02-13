@@ -12,13 +12,13 @@ DisputeManagerUnit::ResolveDispute
     ├── It should pay proposer and pledgers against
     └── It should emit DisputeResolved
 
-DisputeManagerTest::DisputeWindowHasPassed
+DisputeManagerUnit::DisputeWindowHasPassed
 ├── When dispute window has passed 
 │   └──  It should return true
 └── When dispute window has not passed
     └──  It should return false
 
-DisputeManagerTest::EscalationTimeHasPassed
+DisputeManagerUnit::EscalationTimeHasPassed
 ├── When escalation time has passed
 │   └──  It should return true
 └── When escalation time has not passed

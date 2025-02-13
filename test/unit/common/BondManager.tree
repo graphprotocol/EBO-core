@@ -1,17 +1,17 @@
 BondManagerUnit::Unbond
-├── When amount is greater than total bonded
+├── When amount is greater than users bond size
 │   └── It should revert
 └── When called
-    └── It should decrease total bonded
+    └── It should decrease users bond size
 
 BondManagerUnit::Bond
 ├── When max verifier cut is invalid
 │   └── It should revert
 ├── When thawing period is invalid 
 │   └── It should revert
-├── When amount is greater than avaliable
+├── When amount is greater than available
 │   └── It should revert
-├── When total bond greater than avaliable
+├── When users bond size is greater than available
 │   └── It should revert
 └── When called
-    └── It should increase total bond
+    └── It should increase users bond size

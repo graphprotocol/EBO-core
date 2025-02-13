@@ -31,14 +31,17 @@ contract BondManagerUnit is Helpers {
 
   /**
    * @notice Tests that _unbond reverts if the amount is greater than the total bonded tokens
-   * @param _usersBond The amount of tokens bonded by the user
+   * @param _usersBondSize The amount of tokens bonded by the user
    * @param _amountToUnbound The amount of tokens to unbond
    */
-  function test_UnbondRevertWhen_AmountIsGreaterThanusersBond(uint256 _usersBond, uint256 _amountToUnbound) external {
-    _usersBond = bound(_usersBond, 1, type(uint256).max - 1);
-    _amountToUnbound = bound(_amountToUnbound, _usersBond + 1, type(uint256).max);
+  function test_UnbondRevertWhen_AmountIsGreaterThanUsersBondSize(
+    uint256 _usersBondSize,
+    uint256 _amountToUnbound
+  ) external {
+    _usersBondSize = bound(_usersBondSize, 1, type(uint256).max - 1);
+    _amountToUnbound = bound(_amountToUnbound, _usersBondSize + 1, type(uint256).max);
 
-    bondManager.setUsersBondSizeForTest(bonder, _usersBond);
+    bondManager.setUsersBondSizeForTest(bonder, _usersBondSize);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
     bondManager.unbond(bonder, _amountToUnbound);
@@ -46,18 +49,18 @@ contract BondManagerUnit is Helpers {
 
   /**
    * @notice Tests that _unbond decreases the total bonded tokens
-   * @param _usersBond The amount of tokens bonded
+   * @param _usersBondSize The amount of tokens bonded
    * @param _amountToUnbound The amount of tokens to unbond
    */
-  function test_UnbondWhenCalled(uint256 _usersBond, uint256 _amountToUnbound) external {
-    _usersBond = bound(_usersBond, 1, type(uint256).max);
-    _amountToUnbound = bound(_amountToUnbound, 1, _usersBond);
+  function test_UnbondWhenCalled(uint256 _usersBondSize, uint256 _amountToUnbound) external {
+    _usersBondSize = bound(_usersBondSize, 1, type(uint256).max);
+    _amountToUnbound = bound(_amountToUnbound, 1, _usersBondSize);
 
-    bondManager.setUsersBondSizeForTest(bonder, _usersBond);
+    bondManager.setUsersBondSizeForTest(bonder, _usersBondSize);
 
     bondManager.unbond(bonder, _amountToUnbound);
 
-    assertEq(bondManager.usersBondSize(bonder), _usersBond - _amountToUnbound);
+    assertEq(bondManager.usersBondSize(bonder), _usersBondSize - _amountToUnbound);
   }
 
   /**
@@ -106,7 +109,7 @@ contract BondManagerUnit is Helpers {
    * @param _tokensThawing The amount of tokens thawing in the provision
    * @param _amountToBond The amount of tokens to bond
    */
-  function test_BondRevertWhen_AmountIsGreaterThanAvaliable(
+  function test_BondRevertWhen_AmountIsGreaterThanAvailable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond
@@ -132,18 +135,18 @@ contract BondManagerUnit is Helpers {
    * @param _tokens The amount of tokens in the provision
    * @param _tokensThawing The amount of tokens thawing in the provision
    * @param _amountToBond The amount of tokens to bond
-   * @param _usersBond The amount of tokens bonded
+   * @param _usersBondSize The amount of tokens bonded
    */
-  function test_BondRevertWhen_TotalBondGreaterThanAvaliable(
+  function test_BondRevertWhen_UsersBondSizeIsGreaterThanAvailable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond,
-    uint256 _usersBond
+    uint256 _usersBondSize
   ) external {
     _tokens = bound(_tokens, 1, type(uint128).max - 1);
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
-    _usersBond = bound(_usersBond, _tokens - _tokensThawing, type(uint128).max);
+    _usersBondSize = bound(_usersBondSize, _tokens - _tokensThawing, type(uint128).max);
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
@@ -153,7 +156,7 @@ contract BondManagerUnit is Helpers {
       abi.encode(_provisionData)
     );
 
-    bondManager.setUsersBondSizeForTest(bonder, _usersBond);
+    bondManager.setUsersBondSizeForTest(bonder, _usersBondSize);
 
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
     bondManager.bond(bonder, _amountToBond);

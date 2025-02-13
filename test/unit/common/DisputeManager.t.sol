@@ -309,7 +309,7 @@ contract DisputeManagerUnit is Helpers {
    * @param _proposalCreatedAt The creation time of the proposal
    * @param _disputeWindow The dispute window
    */
-  function test_DisputeWindowHasPassedWhenDisputerWindowHasNotPassed(
+  function test_DisputeWindowHasPassedWhenDisputeWindowHasNotPassed(
     uint256 _proposalCreatedAt,
     uint256 _disputeWindow
   ) external view {
