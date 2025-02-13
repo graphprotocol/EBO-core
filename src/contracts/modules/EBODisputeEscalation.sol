@@ -14,10 +14,10 @@ import {DisputeManager} from 'contracts/common/DisputeManager.sol';
 import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.sol';
 
 /**
- * @title EBODisputeEscalation contract module
+ * @title EBODisputeEscalation abstract contract module
  * @notice Contains the logic for the dispute escalation functionality
  */
-contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscalation {
+abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscalation {
   using SafeERC20 for IERC20;
   using EnumerableSet for EnumerableSet.AddressSet;
 

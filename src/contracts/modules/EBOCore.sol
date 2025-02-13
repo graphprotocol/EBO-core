@@ -1,20 +1,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
-
 import {IEBOCore, IEBOStorage} from 'interfaces/modules/IEBOCore.sol';
 
 import {AccessManager} from 'contracts/common/AccessManager.sol';
 import {DisputeManager} from 'contracts/common/DisputeManager.sol';
 
 /**
- * @title EBOCore contract module
+ * @title EBOCore abstract contract module
  * @notice Contains the core logic for EBO
  */
-contract EBOCore is AccessManager, DisputeManager, IEBOCore {
-  using EnumerableSet for EnumerableSet.Bytes32Set;
-
+abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function propose(
     uint256 _epoch,

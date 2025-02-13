@@ -6,7 +6,7 @@ import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
 import {EBOStorage} from 'contracts/common/EBOStorage.sol';
 
 /**
- * @title AccessManager contract
+ * @title AccessManager abstract contract
  * @notice Provides reusable logic for operator access control
  */
 abstract contract AccessManager is EBOStorage, IAccessManager {

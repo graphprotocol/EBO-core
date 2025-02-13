@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
+import {IBondManager} from 'interfaces/common/IBondManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 
 /**
- * @title IDisputerManager
- * @notice Interface for the disputer manager abstract contract
+ * @title IDisputeManager
+ * @notice Interface for the DisputeManager abstract contract
  */
-interface IDisputeManager {
+interface IDisputeManager is IBondManager {
   /*///////////////////////////////////////////////////////////////
                               STRUCTS
   //////////////////////////////////////////////////////////////*/

@@ -6,10 +6,10 @@ import {IEBOConfig, IEBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'i
 import {AccessManager} from 'contracts/common/AccessManager.sol';
 
 /**
- * @title EBOConfig contract module
+ * @title EBOConfig abstract contract module
  * @notice Contains the configuration logic for EBO
  */
-contract EBOConfig is AccessManager, IEBOConfig {
+abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setArbitrator(address _arbitrator) external onlyCouncil {
     arbitrator = _arbitrator;
@@ -85,12 +85,5 @@ contract EBOConfig is AccessManager, IEBOConfig {
         emit ChainIdRemoved(_chainId);
       }
     }
-  }
-
-  /// @inheritdoc IEBOConfig
-  function setModule(bytes32 _moduleTypeHash, address _module) external onlyArbitrator {
-    if (modules[_moduleTypeHash] == _module) revert EBOConfig_SetModule_AlreadySet();
-    modules[_moduleTypeHash] = _module;
-    emit ModuleSet(_moduleTypeHash, _module);
   }
 }

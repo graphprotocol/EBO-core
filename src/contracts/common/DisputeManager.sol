@@ -8,7 +8,7 @@ import {IDisputeManager, IEBOStorage} from 'interfaces/common/IDisputeManager.so
 import {BondManager} from 'contracts/common/BondManager.sol';
 
 /**
- * @title DisputeManager contract
+ * @title DisputeManager abstract contract
  * @notice Contains the reusable logic for the disputing functionality
  */
 abstract contract DisputeManager is BondManager, IDisputeManager {

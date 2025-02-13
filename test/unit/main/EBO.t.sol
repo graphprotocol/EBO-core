@@ -18,17 +18,10 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 contract EBOUnit is Helpers {
   EBO public ebo;
-
-  address eboConfigModule;
-  address eboCoreModule;
-  address eboDisputeEscalationModule;
+  EBO public eboProxy;
 
   function setUp() public override {
     super.setUp();
-
-    eboConfigModule = makeAddr('EBOConfigModule');
-    eboCoreModule = makeAddr('EBOCoreModule');
-    eboDisputeEscalationModule = makeAddr('EBODisputeEscalationModule');
 
     IEBOStorage.Parameters memory _parameters;
 
@@ -37,17 +30,13 @@ contract EBOUnit is Helpers {
       council: council,
       horizonStaking: horizonStaking,
       grt: grt,
-      // modules
-      eboConfigModule: eboConfigModule,
-      eboCoreModule: eboCoreModule,
-      eboDisputeEscalationModule: eboDisputeEscalationModule,
       // variables
       startEpoch: 0,
       parameters: _parameters
     });
 
-    address _impl = address(new EBO());
-    ebo = EBO(UnsafeUpgrades.deployUUPSProxy(_impl, abi.encodeCall(EBO.initialize, (_initParams))));
+    ebo = new EBO();
+    eboProxy = EBO(UnsafeUpgrades.deployUUPSProxy(address(ebo), abi.encodeCall(EBO.initialize, (_initParams))));
   }
 
   function test_InitializeWhenCalled() external {
@@ -68,29 +57,22 @@ contract EBOUnit is Helpers {
       council: council,
       horizonStaking: horizonStaking,
       grt: grt,
-      // modules
-      eboConfigModule: eboConfigModule,
-      eboCoreModule: eboCoreModule,
-      eboDisputeEscalationModule: eboDisputeEscalationModule,
       // variables
       startEpoch: _startEpoch,
       parameters: _parameters
     });
 
-    address _impl = address(new EBO());
-    ebo = EBO(UnsafeUpgrades.deployUUPSProxy(_impl, abi.encodeCall(EBO.initialize, (_initParams))));
+    ebo = new EBO();
+    eboProxy = EBO(UnsafeUpgrades.deployUUPSProxy(address(ebo), abi.encodeCall(EBO.initialize, (_initParams))));
 
-    // It should initialize the EBO with the correct initial parameters
-    assertEq(ebo.startEpoch(), _startEpoch);
-    assertEq(ebo.arbitrator(), arbitrator);
-    assertEq(ebo.council(), council);
-    assertEq(ebo.owner(), council);
-    assertEq(address(ebo.horizonStaking()), address(horizonStaking));
-    assertEq(address(ebo.grt()), address(grt));
-    assertEq(address(ebo.modules(ebo.EBO_CONFIG_MODULE_TYPEHASH())), eboConfigModule);
-    assertEq(address(ebo.modules(ebo.EBO_CORE_MODULE_TYPEHASH())), eboCoreModule);
-    assertEq(address(ebo.modules(ebo.EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH())), eboDisputeEscalationModule);
-    assertEq(ebo.parametersSnapshotId(), 0);
+    // It should initialize the EBOProxy with the correct initial parameters
+    assertEq(eboProxy.startEpoch(), _startEpoch);
+    assertEq(eboProxy.arbitrator(), arbitrator);
+    assertEq(eboProxy.council(), council);
+    assertEq(eboProxy.owner(), council);
+    assertEq(address(eboProxy.horizonStaking()), address(horizonStaking));
+    assertEq(address(eboProxy.grt()), address(grt));
+    assertEq(eboProxy.parametersSnapshotId(), 0);
 
     // Parameters
     (
@@ -102,7 +84,7 @@ contract EBOUnit is Helpers {
       uint256 _pledgeCallMargin,
       uint256 _maxNumberOfEscalations,
       uint256 _disputeWindow
-    ) = ebo.parametersSnapshots(0);
+    ) = eboProxy.parametersSnapshots(0);
 
     assertEq(_proposalBondSize, _parameters.proposalBondSize);
     assertEq(_minThawingPeriod, _parameters.minThawingPeriod);
@@ -115,41 +97,35 @@ contract EBOUnit is Helpers {
   }
 
   function test_ClaimEscalationRewardWhenCalled(uint256 _proposalId, address _pledger) external {
-    // It should delegate to the EBODisputeEscalation module
+    // It should delegate to the EBO implementation
     _mockAndExpect(
-      eboDisputeEscalationModule,
-      abi.encodeCall(IEBODisputeEscalation.claimEscalationReward, (_proposalId, _pledger)),
-      ''
+      address(ebo), abi.encodeCall(IEBODisputeEscalation.claimEscalationReward, (_proposalId, _pledger)), ''
     );
 
-    ebo.claimEscalationReward(_proposalId, _pledger);
+    eboProxy.claimEscalationReward(_proposalId, _pledger);
   }
 
   function test_PledgeForDisputeWhenCalled(uint256 _proposalId, address _pledger) external {
-    // It should delegate to the EBODisputeEscalation module
-    _mockAndExpect(
-      eboDisputeEscalationModule, abi.encodeCall(IEBODisputeEscalation.pledgeForDispute, (_proposalId, _pledger)), ''
-    );
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBODisputeEscalation.pledgeForDispute, (_proposalId, _pledger)), '');
 
-    ebo.pledgeForDispute(_proposalId, _pledger);
+    eboProxy.pledgeForDispute(_proposalId, _pledger);
   }
 
   function test_PledgeAgainstDisputeWhenCalled(uint256 _proposalId, address _pledger) external {
-    // It should delegate to the EBODisputeEscalation module
+    // It should delegate to the EBO implementation
     _mockAndExpect(
-      eboDisputeEscalationModule,
-      abi.encodeCall(IEBODisputeEscalation.pledgeAgainstDispute, (_proposalId, _pledger)),
-      ''
+      address(ebo), abi.encodeCall(IEBODisputeEscalation.pledgeAgainstDispute, (_proposalId, _pledger)), ''
     );
 
-    ebo.pledgeAgainstDispute(_proposalId, _pledger);
+    eboProxy.pledgeAgainstDispute(_proposalId, _pledger);
   }
 
   function test_SettleDisputeWhenCalled(uint256 _proposalId) external {
-    // It should delegate to the EBODisputeEscalation module
-    _mockAndExpect(eboDisputeEscalationModule, abi.encodeCall(IEBODisputeEscalation.settleDispute, (_proposalId)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBODisputeEscalation.settleDispute, (_proposalId)), '');
 
-    ebo.settleDispute(_proposalId);
+    eboProxy.settleDispute(_proposalId);
   }
 
   function test_ProposeWhenCalled(
@@ -158,119 +134,112 @@ contract EBOUnit is Helpers {
     uint256 _blockNumber,
     address _serviceProvider
   ) external {
-    // It should delegate to the EBOCore module
+    // It should delegate to the EBO implementation
     _mockAndExpect(
-      eboCoreModule, abi.encodeCall(IEBOCore.propose, (_epoch, _chainId, _blockNumber, _serviceProvider)), ''
+      address(ebo), abi.encodeCall(IEBOCore.propose, (_epoch, _chainId, _blockNumber, _serviceProvider)), ''
     );
 
-    ebo.propose(_epoch, _chainId, _blockNumber, _serviceProvider);
+    eboProxy.propose(_epoch, _chainId, _blockNumber, _serviceProvider);
   }
 
   function test_DisputeWhenCalled(uint256 _proposalId, address _serviceProvider) external {
-    // It should delegate to the EBOCore module
-    _mockAndExpect(eboCoreModule, abi.encodeCall(IEBOCore.dispute, (_proposalId, _serviceProvider)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOCore.dispute, (_proposalId, _serviceProvider)), '');
 
-    ebo.dispute(_proposalId, _serviceProvider);
+    eboProxy.dispute(_proposalId, _serviceProvider);
   }
 
   function test_ResolveWhenCalled(uint256 _proposalId, uint8 _status) external {
-    // It should delegate to the EBOCore module
+    // It should delegate to the EBO implementation
     _status = uint8(_bound(_status, 0, 7));
     IEBOStorage.ProposalStatus _statusEnum = IEBOStorage.ProposalStatus(_status);
-    _mockAndExpect(eboCoreModule, abi.encodeCall(IEBOCore.resolve, (_proposalId, _statusEnum)), '');
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOCore.resolve, (_proposalId, _statusEnum)), '');
 
-    ebo.resolve(_proposalId, _statusEnum);
+    eboProxy.resolve(_proposalId, _statusEnum);
   }
 
   function test_FinalizeWhenCalled(uint256 _epoch) external {
-    // It should delegate to the EBOCore module
-    _mockAndExpect(eboCoreModule, abi.encodeCall(IEBOCore.finalize, (_epoch)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOCore.finalize, (_epoch)), '');
 
-    ebo.finalize(_epoch);
+    eboProxy.finalize(_epoch);
   }
 
   function test_AmendEpochBlockWhenCalled(uint256 _epoch, uint256 _blockNumber) external {
-    // It should delegate to the EBOCore module
-    _mockAndExpect(eboCoreModule, abi.encodeCall(IEBOCore.amendEpochBlock, (_epoch, _blockNumber)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOCore.amendEpochBlock, (_epoch, _blockNumber)), '');
 
-    ebo.amendEpochBlock(_epoch, _blockNumber);
+    eboProxy.amendEpochBlock(_epoch, _blockNumber);
   }
 
   function test_SetArbitratorWhenCalled(address _arbitrator) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setArbitrator, (_arbitrator)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setArbitrator, (_arbitrator)), '');
 
-    ebo.setArbitrator(_arbitrator);
+    eboProxy.setArbitrator(_arbitrator);
   }
 
   function test_SetPendingCouncilWhenCalled(address _council) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setPendingCouncil, (_council)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setPendingCouncil, (_council)), '');
 
-    ebo.setPendingCouncil(_council);
+    eboProxy.setPendingCouncil(_council);
   }
 
   function test_ConfirmCouncilWhenCalled() external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.confirmCouncil, ()), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.confirmCouncil, ()), '');
 
-    ebo.confirmCouncil();
+    eboProxy.confirmCouncil();
   }
 
   function test_SetGRTWhenCalled(IERC20 _grt) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setGRT, (_grt)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setGRT, (_grt)), '');
 
-    ebo.setGRT(_grt);
+    eboProxy.setGRT(_grt);
   }
 
   function test_SetStartEpochWhenCalled(uint256 _startEpoch) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setStartEpoch, (_startEpoch)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setStartEpoch, (_startEpoch)), '');
 
-    ebo.setStartEpoch(_startEpoch);
+    eboProxy.setStartEpoch(_startEpoch);
   }
 
   function test_SetHorizonStakingWhenCalled(IHorizonStaking _horizonStaking) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setHorizonStaking, (_horizonStaking)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setHorizonStaking, (_horizonStaking)), '');
 
-    ebo.setHorizonStaking(_horizonStaking);
+    eboProxy.setHorizonStaking(_horizonStaking);
   }
 
   function test_SetEpochManagerWhenCalled(IEpochManager _epochManager) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setEpochManager, (_epochManager)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setEpochManager, (_epochManager)), '');
 
-    ebo.setEpochManager(_epochManager);
+    eboProxy.setEpochManager(_epochManager);
   }
 
   function test_SetParametersWhenCalled(IEBOStorage.Parameters calldata _parameters) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setParameters, (_parameters)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setParameters, (_parameters)), '');
 
-    ebo.setParameters(_parameters);
+    eboProxy.setParameters(_parameters);
   }
 
   function test_AddChainIdsWhenCalled(string[] calldata _chainIds) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.addChainIds, (_chainIds)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.addChainIds, (_chainIds)), '');
 
-    ebo.addChainIds(_chainIds);
+    eboProxy.addChainIds(_chainIds);
   }
 
   function test_RemoveChainIdsWhenCalled(string[] calldata _chainIds) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.removeChainIds, (_chainIds)), '');
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.removeChainIds, (_chainIds)), '');
 
-    ebo.removeChainIds(_chainIds);
-  }
-
-  function test_SetModuleWhenCalled(bytes32 _typeHash, address _module) external {
-    // It should delegate to the EBOConfig module
-    _mockAndExpect(eboConfigModule, abi.encodeCall(IEBOConfig.setModule, (_typeHash, _module)), '');
-
-    ebo.setModule(_typeHash, _module);
+    eboProxy.removeChainIds(_chainIds);
   }
 
   function test_VersionWhenCalled() external view {
@@ -293,16 +262,16 @@ contract EBOUnit is Helpers {
     // It should revert
     vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, makeAddr('NotCouncil')));
 
-    ebo.upgradeToAndCall(address(0), '');
+    eboProxy.upgradeToAndCall(address(0), '');
   }
 
   function test_UpgradeToAndCallGivenCallerIsCouncil() external givenCallerIsCouncil {
     address _newImplementation = address(new EBO());
-    ebo.upgradeToAndCall(_newImplementation, '');
+    eboProxy.upgradeToAndCall(_newImplementation, '');
 
     bytes32 implSlot = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
-    address _queriedImplementation = address(uint160(uint256(vm.load(address(ebo), implSlot))));
+    address _queriedImplementation = address(uint160(uint256(vm.load(address(eboProxy), implSlot))));
 
     // It should upgrade the EBO contract to the implementation address
     assertEq(_queriedImplementation, _newImplementation);

@@ -6,21 +6,11 @@ import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet
 import {IEBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
 /**
- * @title EBOStorage contract
+ * @title EBOStorage abstract contract
  * @notice Provides the storage layout for the EBO system
  */
 abstract contract EBOStorage is IEBOStorage {
   using EnumerableSet for EnumerableSet.AddressSet;
-  using EnumerableSet for EnumerableSet.Bytes32Set;
-
-  /// @inheritdoc IEBOStorage
-  bytes32 public constant EBO_CONFIG_MODULE_TYPEHASH = keccak256('EBO_CONFIG_MODULE');
-
-  /// @inheritdoc IEBOStorage
-  bytes32 public constant EBO_CORE_MODULE_TYPEHASH = keccak256('EBO_CORE_MODULE');
-
-  /// @inheritdoc IEBOStorage
-  bytes32 public constant EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH = keccak256('EBO_DISPUTE_ESCALATION_MODULE');
 
   /// @inheritdoc IEBOStorage
   uint32 public constant MAX_VERIFIER_CUT = 1_000_000;
@@ -54,9 +44,6 @@ abstract contract EBOStorage is IEBOStorage {
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _epoch => mapping(string _chainId => uint256 _proposalId)) public activeProposal;
-
-  /// @inheritdoc IEBOStorage
-  mapping(bytes32 _moduleHash => address _module) public modules;
 
   /// @inheritdoc IEBOStorage
   mapping(address _bonder => uint256 _usersBondSize) public usersBondSize;

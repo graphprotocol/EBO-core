@@ -67,12 +67,3 @@ EBOConfigUnit::RemoveChainIds
 └── When called remove chain ids
     ├── It should emit ChainIdRemoved
     └── It should set the chain ids
-
-EBOConfigUnit::SetModule
-├── When caller is not arbitrator
-│   └── It should revert
-├── When module is already set
-│   └── It should revert
-└── When called set module
-    ├── It should emit ModuleSet
-    └── It should set the module

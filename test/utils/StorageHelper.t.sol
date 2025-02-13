@@ -11,7 +11,6 @@ import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet
  */
 contract StorageHelper is EBOStorage {
   using EnumerableSet for EnumerableSet.AddressSet;
-  using EnumerableSet for EnumerableSet.Bytes32Set;
 
   /**
    * @notice Sets all storage variables
@@ -122,16 +121,6 @@ contract StorageHelper is EBOStorage {
    */
   function setParametersSnapshotIdForTest(uint256 _parametersSnapshotId) external {
     parametersSnapshotId = _parametersSnapshotId;
-  }
-
-  /**
-   * @notice Sets the module address
-   *
-   * @param _moduleHash The module hash
-   * @param _module The module address
-   */
-  function setModuleForTest(bytes32 _moduleHash, address _module) external {
-    modules[_moduleHash] = _module;
   }
 
   /**

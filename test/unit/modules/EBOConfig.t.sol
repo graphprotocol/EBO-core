@@ -24,10 +24,8 @@ contract EBOConfigUnit is Helpers {
   event EpochManagerSet(IEpochManager indexed _epochManager);
   event ParametersSet(IEBOStorage.Parameters _parameters, uint256 _parametersSnapshotId);
   event StartEpochSet(uint256 _startEpoch);
-  event MinThawingPeriodSet(uint64 _minThawingPeriod);
   event ChainIdAdded(string indexed _chainId);
   event ChainIdRemoved(string indexed _chainId);
-  event ModuleSet(bytes32 _moduleTypeHash, address _module);
 
   /// Variables
   mapping(bytes32 _encodedChainId => bool _allowed) internal _chainIdsAllowedForTest;
@@ -319,62 +317,6 @@ contract EBOConfigUnit is Helpers {
 
     vm.prank(arbitrator);
     eboConfig.removeChainIds(_chainIds);
-  }
-
-  /// Set Module Function
-
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   * @param _moduleTypeHash The type hash of the module
-   * @param _module The address of the module
-   * @param _caller The caller
-   */
-  function test_SetModuleRevertWhen_CallerIsNotArbitrator(
-    bytes32 _moduleTypeHash,
-    address _module,
-    address _caller
-  ) external {
-    _caller = _boundNotEq(_caller, arbitrator);
-    // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-
-    vm.prank(_caller);
-    eboConfig.setModule(_moduleTypeHash, _module);
-  }
-
-  /**
-   * @notice Tests revert when the module is already set
-   * @param _moduleTypeHash The type hash of the module
-   * @param _module The address of the module
-   */
-  function test_SetModuleRevertWhen_ModuleIsAlreadySet(bytes32 _moduleTypeHash, address _module) external {
-    _module = _excludingAddressZero(_module);
-    vm.prank(arbitrator);
-    eboConfig.setModule(_moduleTypeHash, _module);
-
-    // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetModule_AlreadySet.selector);
-
-    vm.prank(arbitrator);
-    eboConfig.setModule(_moduleTypeHash, _module);
-  }
-
-  /**
-   * @notice Tests that the module can be set by the arbitrator
-   * @param _moduleTypeHash The type hash of the module
-   * @param _module The address of the module
-   */
-  function test_SetModuleWhenCalledSetModule(bytes32 _moduleTypeHash, address _module) external {
-    _module = _excludingAddressZero(_module);
-    // It should emit ModuleSet
-    vm.expectEmit();
-    emit ModuleSet(_moduleTypeHash, _module);
-
-    vm.prank(arbitrator);
-    eboConfig.setModule(_moduleTypeHash, _module);
-
-    // It should set the module
-    assertEq(eboConfig.modules(_moduleTypeHash), _module);
   }
 }
 

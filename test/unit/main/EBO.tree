@@ -1,86 +1,82 @@
 EBOUnit::Initialize
 └── When called
-   └── It should initialize the EBO with the correct initial parameters
+   └── It should initialize the EBOProxy with the correct initial parameters
 
 EBOUnit::ClaimEscalationReward
 └── When called
-   └── It should delegate to the EBODisputeEscalation module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::PledgeForDispute
 └── When called
-   └── It should delegate to the EBODisputeEscalation module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::PledgeAgainstDispute
 └── When called
-   └── It should delegate to the EBODisputeEscalation module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SettleDispute
 └── When called
-   └── It should delegate to the EBODisputeEscalation module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::Propose
 └── When called
-   └── It should delegate to the EBOCore module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::Dispute
 └── When called
-   └── It should delegate to the EBOCore module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::Resolve
 └── When called
-   └── It should delegate to the EBOCore module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::Finalize
 └── When called
-  └── It should delegate to the EBOCore module
+  └── It should delegate to the EBO implementation
 
 EBOUnit::AmendEpochBlock
 └── When called
-   └── It should delegate to the EBOCore module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SetArbitrator
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SetPendingCouncil
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::ConfirmCouncil
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SetGRT
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SetStartEpoch
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SetHorizonStaking
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SetEpochManager
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::SetParameters
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::AddChainIds
 └── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::RemoveChainIds
 └── When called
-   └── It should delegate to the EBOConfig module
-
-EBOUnit::SetModule
-└── When called
-   └── It should delegate to the EBOConfig module
+   └── It should delegate to the EBO implementation
 
 EBOUnit::Version
 └── When called

@@ -6,7 +6,7 @@ import {IBondManager} from 'interfaces/common/IBondManager.sol';
 import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
 
 /**
- * @title BondManager contract
+ * @title BondManager abstract contract
  * @notice Contains the reusable logic for the bond functionality
  */
 abstract contract BondManager is EBOStorage, IBondManager {

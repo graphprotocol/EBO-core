@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
+import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
+import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
 
 /**
- * @title EBODisputeEscalation
+ * @title IEBODisputeEscalation
  * @notice Interface for the EBODisputeEscalation module
  */
-interface IEBODisputeEscalation {
+interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   /*///////////////////////////////////////////////////////////////
                               EVENTS
   //////////////////////////////////////////////////////////////*/

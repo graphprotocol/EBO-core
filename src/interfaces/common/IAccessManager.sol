@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
+import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
+
 /**
  * @title IAccessManager
- * @notice Interface for the Access Manager abstract contract
+ * @notice Interface for the AccessManager abstract contract
  */
-interface IAccessManager {
+interface IAccessManager is IEBOStorage {
   /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/

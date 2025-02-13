@@ -11,15 +11,12 @@ import {ISemver} from 'interfaces/universal/ISemver.sol';
  * @title IEBO
  * @notice Interface for the EBO contract
  */
-interface IEBO is IEBODisputeEscalation, IEBOConfig, IEBOCore, ISemver {
+interface IEBO is IEBOCore, IEBODisputeEscalation, IEBOConfig, ISemver {
   /**
    * @param arbitrator The address of The Graph's Arbitrator
    * @param council The address of The Graph's Council
    * @param horizonStaking The address of the Oracle
    * @param grt The address of the GRT token
-   * @param eboConfigModule The address of the EBOConfigModule
-   * @param eboDisputeEscalationModule The address of the EBODisputeEscalationModule
-   * @param eboCoreModule The address of the EBOCoreModule
    * @param startEpoch The start epoch
    * @param parameters The parameters for proposals and disputes
    */
@@ -28,10 +25,6 @@ interface IEBO is IEBODisputeEscalation, IEBOConfig, IEBOCore, ISemver {
     address council;
     address horizonStaking;
     address grt;
-    // modules
-    address eboConfigModule;
-    address eboCoreModule;
-    address eboDisputeEscalationModule;
     // variables
     uint256 startEpoch;
     IEBOStorage.Parameters parameters;

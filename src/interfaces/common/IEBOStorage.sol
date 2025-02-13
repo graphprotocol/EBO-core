@@ -103,24 +103,6 @@ interface IEBOStorage {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Returns the typehash of the EBOConfigModule
-   * @return _eboConfigModuleTypehash The typehash of the EBOConfigModule
-   */
-  function EBO_CONFIG_MODULE_TYPEHASH() external view returns (bytes32 _eboConfigModuleTypehash);
-
-  /**
-   * @notice Returns the typehash of the EBOCoreModule
-   * @return _eboCoreModuleTypehash The typehash of the EBOCoreModule
-   */
-  function EBO_CORE_MODULE_TYPEHASH() external view returns (bytes32 _eboCoreModuleTypehash);
-
-  /**
-   * @notice Returns the typehash of the EBODisputeEscalationModule
-   * @return _eboDisputeEscalationModuleTypehash The typehash of the EBODisputeEscalationModule
-   */
-  function EBO_DISPUTE_ESCALATION_MODULE_TYPEHASH() external view returns (bytes32 _eboDisputeEscalationModuleTypehash);
-
-  /**
    * @notice Returns the maximum verifier cut
    * @return _maxVerifierCut The maximum verifier cut
    */
@@ -186,13 +168,6 @@ interface IEBOStorage {
    * @return _proposalId The ID of the active proposal
    */
   function activeProposal(uint256 _epoch, string calldata _chainId) external view returns (uint256 _proposalId);
-
-  /**
-   * @notice Returns the address of the module with the given hash
-   * @param _moduleHash The hash of the module
-   * @return _module The address of the module
-   */
-  function modules(bytes32 _moduleHash) external view returns (address _module);
 
   /**
    * @notice Returns the total amount bonded by a user
