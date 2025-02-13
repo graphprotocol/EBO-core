@@ -139,9 +139,7 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledger, _forPledges);
     eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledger, _againstPledges);
 
-    uint256 _rewardPerPledge = FixedPointMathLib.mulDivDown(_againstPledges, _pledgeBondSize, _forPledges);
-
-    uint256 _rewardAmount = _rewardPerPledge * _forPledges;
+    uint256 _rewardAmount = _againstPledges * _pledgeBondSize;
 
     _mockAndExpect(
       address(grt), abi.encodeWithSelector(IERC20.transfer.selector, _pledger, _rewardAmount), abi.encode(true)
@@ -186,8 +184,7 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledger, _forPledges);
     eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledger, _againstPledges);
 
-    uint256 _rewardPerPledge = FixedPointMathLib.mulDivDown(_forPledges, _pledgeBondSize, _againstPledges);
-    uint256 _rewardAmount = _rewardPerPledge * _againstPledges;
+    uint256 _rewardAmount = _pledgeBondSize * _forPledges;
 
     _mockAndExpect(
       address(grt), abi.encodeWithSelector(IERC20.transfer.selector, _pledger, _rewardAmount), abi.encode(true)

@@ -175,6 +175,7 @@ contract StorageHelper is EBOStorage {
    */
   function setPledgesForDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
     pledgesForDispute[_proposalId][_pledger] = _pledges;
+    disputes[_proposalId].numberOfPledgesForDispute += _pledges;
   }
 
   /**
@@ -186,6 +187,7 @@ contract StorageHelper is EBOStorage {
    */
   function setPledgesAgainstDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
     pledgesAgainstDispute[_proposalId][_pledger] = _pledges;
+    disputes[_proposalId].numberOfPledgesAgainstDispute += _pledges;
   }
 
   /**

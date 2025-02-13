@@ -3,7 +3,7 @@ pragma solidity 0.8.26;
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
-import {IDisputeManager, IEBOStorage} from 'interfaces/common/IDisputeManager.sol';
+import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
 
 import {BondManager} from 'contracts/common/BondManager.sol';
 
@@ -174,8 +174,8 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * @return _passed true if the escalation time has passed
    */
   function _escalationTimeHasPassed(
-    IEBOStorage.Dispute memory _dispute,
-    IEBOStorage.Parameters memory _parameters
+    Dispute memory _dispute,
+    Parameters memory _parameters
   ) internal view returns (bool _passed) {
     if (block.timestamp >= _dispute.createdAt + _parameters.escalationWindow) {
       _passed = block.timestamp >= _dispute.lastPledgeTimestamp + _parameters.pledgeRefreshWindow;

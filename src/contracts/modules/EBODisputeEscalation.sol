@@ -36,22 +36,21 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
     Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
+    Dispute memory _dispute = disputes[_proposalId];
     uint256 _rewardAmount;
 
     if (_status == ProposalStatus.DisputerWon) {
-      uint256 _rewardPerPledge = FixedPointMathLib.mulDivDown(
-        pledgesAgainstDispute[_proposalId][_pledger],
-        _parameters.pledgeBondSize,
-        pledgesForDispute[_proposalId][_pledger]
-      );
-      _rewardAmount = _rewardPerPledge * pledgesForDispute[_proposalId][_pledger];
-    } else {
-      uint256 _rewardPerPledge = FixedPointMathLib.mulDivDown(
+      _rewardAmount = FixedPointMathLib.mulDivDown(
         pledgesForDispute[_proposalId][_pledger],
-        _parameters.pledgeBondSize,
-        pledgesAgainstDispute[_proposalId][_pledger]
+        _dispute.numberOfPledgesAgainstDispute * _parameters.pledgeBondSize,
+        _dispute.numberOfPledgesForDispute
       );
-      _rewardAmount = _rewardPerPledge * pledgesAgainstDispute[_proposalId][_pledger];
+    } else {
+      _rewardAmount = FixedPointMathLib.mulDivDown(
+        pledgesAgainstDispute[_proposalId][_pledger],
+        _dispute.numberOfPledgesForDispute * _parameters.pledgeBondSize,
+        _dispute.numberOfPledgesAgainstDispute
+      );
     }
 
     if (_rewardAmount == 0) {
@@ -88,9 +87,11 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     if (_proposal.status != ProposalStatus.Disputed) {
       revert EBODisputeEscalation_SettleDispute_ProposalNotDisputed();
     }
+
     if (!_escalationTimeHasPassed(_dispute, _parameters)) {
       revert EBODisputeEscalation_SettleDispute_EscalationNotOver();
     }
+
     if (_pledgesForDispute == 0 && _pledgesAgainstDispute == 0) {
       _status = ProposalStatus.NoResolution;
     } else {
@@ -119,7 +120,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
    * @param _forDispute Whether the pledge is for or against the dispute
    * @return _amount The amount pledged.
    */
-  function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) internal returns (uint256 _amount) {
+  function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) private returns (uint256 _amount) {
     Proposal memory _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Disputed) revert EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
@@ -135,7 +136,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     uint256 _pledgesForDispute = _dispute.numberOfPledgesForDispute;
     uint256 _pledgesAgainstDispute = _dispute.numberOfPledgesAgainstDispute;
 
-    // Get current amounts
+    // Get the current number of pledges
     uint256 _currentPledgesNumber = _forDispute ? _pledgesForDispute : _pledgesAgainstDispute;
 
     uint256 _pledgesRequired;
@@ -154,8 +155,8 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
       _disputePledgersFor[_proposalId].add(_pledger);
       _dispute.numberOfPledgesForDispute += _pledgesRequired;
-      _pledgesForDispute += _pledgesRequired;
       pledgesForDispute[_proposalId][_pledger] += _pledgesRequired;
+      _pledgesForDispute += _pledgesRequired;
     } else {
       if (_pledgesAgainstDispute > _pledgesForDispute) {
         revert EBODisputeEscalation_Pledge_CannotPledgeAgainstUntilForSurpasses();
@@ -169,11 +170,11 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
       _disputePledgersAgainst[_proposalId].add(_pledger);
       _dispute.numberOfPledgesAgainstDispute += _pledgesRequired;
-      _pledgesAgainstDispute += _pledgesRequired;
       pledgesAgainstDispute[_proposalId][_pledger] += _pledgesRequired;
+      _pledgesAgainstDispute += _pledgesRequired;
     }
 
-    // Calculate and process amount
+    // Calculate the amount to bond
     _amount = _parameters.pledgeBondSize * _pledgesRequired;
     _bond({_bonder: _pledger, _amount: _amount});
 

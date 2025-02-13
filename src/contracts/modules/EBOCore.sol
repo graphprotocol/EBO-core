@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {IEBOCore, IEBOStorage} from 'interfaces/modules/IEBOCore.sol';
+import {IEBOCore} from 'interfaces/modules/IEBOCore.sol';
 
 import {AccessManager} from 'contracts/common/AccessManager.sol';
 import {DisputeManager} from 'contracts/common/DisputeManager.sol';
@@ -27,22 +27,21 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
     }
 
     uint256 _proposalId = ++proposalId;
+    uint256 _parametersSnapshotId = parametersSnapshotId;
 
-    _bond({_bonder: _serviceProvider, _amount: parametersSnapshots[parametersSnapshotId].proposalBondSize});
+    _bond({_bonder: _serviceProvider, _amount: parametersSnapshots[_parametersSnapshotId].proposalBondSize});
 
     activeProposal[_epoch][_chainId] = _proposalId;
 
-    Proposal memory _proposal = Proposal({
+    proposals[_proposalId] = Proposal({
       epoch: _epoch,
       chainId: _chainId,
       blockNumber: _blockNumber,
       proposer: _serviceProvider,
       createdAt: block.timestamp,
-      parametersSnapshotId: parametersSnapshotId,
-      status: IEBOStorage.ProposalStatus.Active
+      parametersSnapshotId: _parametersSnapshotId,
+      status: ProposalStatus.Active
     });
-
-    proposals[_proposalId] = _proposal;
 
     emit ProposalCreated(_proposalId, _epoch, _chainId, _blockNumber, _serviceProvider);
   }
@@ -50,11 +49,11 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function dispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
     Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != IEBOStorage.ProposalStatus.Active) revert EBOCore_ProposalNotActive();
+    if (_proposal.status != ProposalStatus.Active) revert EBOCore_ProposalNotActive();
 
     if (disputes[_proposalId].disputer != address(0)) revert EBOCore_Dispute_ProposalAlreadyDisputed();
 
-    IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
     if (_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
       revert EBOCore_Dispute_DisputeWindowOver();
@@ -69,7 +68,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
       numberOfPledgesForDispute: 0,
       numberOfPledgesAgainstDispute: 0
     });
-    _proposal.status = IEBOStorage.ProposalStatus.Disputed;
+    _proposal.status = ProposalStatus.Disputed;
 
     activeProposal[_proposal.epoch][_proposal.chainId] = 0;
 
@@ -77,13 +76,13 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   }
 
   /// @inheritdoc IEBOCore
-  function resolve(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external onlyArbitrator {
-    Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != IEBOStorage.ProposalStatus.Escalated) revert EBOCore_Resolve_ProposalNotEscalated();
+  function resolve(uint256 _proposalId, ProposalStatus _status) external onlyArbitrator {
+    Proposal memory _proposal = proposals[_proposalId];
+    if (_proposal.status != ProposalStatus.Escalated) revert EBOCore_Resolve_ProposalNotEscalated();
 
     if (
-      _status != IEBOStorage.ProposalStatus.DisputerWon && _status != IEBOStorage.ProposalStatus.DisputerLost
-        && _status != IEBOStorage.ProposalStatus.NoResolution
+      _status != ProposalStatus.DisputerWon && _status != ProposalStatus.DisputerLost
+        && _status != ProposalStatus.NoResolution
     ) revert EBOCore_Resolve_InvalidStatus();
 
     Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
@@ -106,9 +105,9 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function finalize(uint256 _proposalId) external {
     Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != IEBOStorage.ProposalStatus.Active) revert EBOCore_ProposalNotActive();
+    if (_proposal.status != ProposalStatus.Active) revert EBOCore_ProposalNotActive();
 
-    IEBOStorage.Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
     if (!_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
       revert EBOCore_Finalize_DisputeWindowNotOver();
@@ -116,7 +115,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
     _unbond({_bonder: _proposal.proposer, _amount: _parameters.proposalBondSize});
 
-    _proposal.status = IEBOStorage.ProposalStatus.Finalized;
+    _proposal.status = ProposalStatus.Finalized;
 
     emit ProposalFinalized(_proposalId);
   }
@@ -124,7 +123,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function amendEpochBlock(uint256 _proposalId, uint256 _blockNumber) external onlyArbitrator {
     Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != IEBOStorage.ProposalStatus.Finalized) revert EBOCore_AmendEpochBlock_ProposalNotFinalized();
+    if (_proposal.status != ProposalStatus.Finalized) revert EBOCore_AmendEpochBlock_ProposalNotFinalized();
 
     _proposal.blockNumber = _blockNumber;
 
