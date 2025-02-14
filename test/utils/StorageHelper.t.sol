@@ -84,10 +84,10 @@ contract StorageHelper is EBOStorage {
    * @param _proposalBondSize The proposal bond size
    * @param _minThawingPeriod The min thawing period
    * @param _pledgeBondSize The pledges bond size
-   * @param _escalationWindow The escalation window
+   * @param _pledgeWindow The pledge window
    * @param _pledgeRefreshWindow The pledge refresh window
-   * @param _pledgeCallMargin The pledge call margin
-   * @param _maxNumberOfEscalations The max number of escalations
+   * @param _pledgesMargin The pledges margin
+   * @param _maxNumberOfPledges The max number of pledges
    * @param _disputeWindow The dispute window
    */
   function setParametersForTest(
@@ -95,20 +95,20 @@ contract StorageHelper is EBOStorage {
     uint256 _proposalBondSize,
     uint256 _minThawingPeriod,
     uint256 _pledgeBondSize,
-    uint256 _escalationWindow,
+    uint256 _pledgeWindow,
     uint256 _pledgeRefreshWindow,
-    uint256 _pledgeCallMargin,
-    uint256 _maxNumberOfEscalations,
+    uint256 _pledgesMargin,
+    uint256 _maxNumberOfPledges,
     uint256 _disputeWindow
   ) external {
     Parameters memory _parameters = Parameters({
       proposalBondSize: _proposalBondSize,
       minThawingPeriod: _minThawingPeriod,
       pledgeBondSize: _pledgeBondSize,
-      escalationWindow: _escalationWindow,
+      pledgeWindow: _pledgeWindow,
       pledgeRefreshWindow: _pledgeRefreshWindow,
-      pledgeCallMargin: _pledgeCallMargin,
-      maxNumberOfEscalations: _maxNumberOfEscalations,
+      pledgesMargin: _pledgesMargin,
+      maxNumberOfPledges: _maxNumberOfPledges,
       disputeWindow: _disputeWindow
     });
     parametersSnapshots[_snapshotId] = _parameters;

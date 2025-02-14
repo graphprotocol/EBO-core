@@ -45,10 +45,10 @@ contract EBOUnit is Helpers {
       proposalBondSize: 2000,
       minThawingPeriod: 80_100,
       pledgeBondSize: 500,
-      escalationWindow: 3600,
+      pledgeWindow: 3600,
       pledgeRefreshWindow: 3600,
-      pledgeCallMargin: 2,
-      maxNumberOfEscalations: 10,
+      pledgesMargin: 2,
+      maxNumberOfPledges: 10,
       disputeWindow: 172_800
     });
 
@@ -79,20 +79,20 @@ contract EBOUnit is Helpers {
       uint256 _proposalBondSize,
       uint256 _minThawingPeriod,
       uint256 _pledgeBondSize,
-      uint256 _escalationWindow,
+      uint256 _pledgeWindow,
       uint256 _pledgeRefreshWindow,
-      uint256 _pledgeCallMargin,
-      uint256 _maxNumberOfEscalations,
+      uint256 _pledgesMargin,
+      uint256 _maxNumberOfPledges,
       uint256 _disputeWindow
     ) = eboProxy.parametersSnapshots(0);
 
     assertEq(_proposalBondSize, _parameters.proposalBondSize);
     assertEq(_minThawingPeriod, _parameters.minThawingPeriod);
     assertEq(_pledgeBondSize, _parameters.pledgeBondSize);
-    assertEq(_escalationWindow, _parameters.escalationWindow);
+    assertEq(_pledgeWindow, _parameters.pledgeWindow);
     assertEq(_pledgeRefreshWindow, _parameters.pledgeRefreshWindow);
-    assertEq(_pledgeCallMargin, _parameters.pledgeCallMargin);
-    assertEq(_maxNumberOfEscalations, _parameters.maxNumberOfEscalations);
+    assertEq(_pledgesMargin, _parameters.pledgesMargin);
+    assertEq(_maxNumberOfPledges, _parameters.maxNumberOfPledges);
     assertEq(_disputeWindow, _parameters.disputeWindow);
   }
 
@@ -223,9 +223,9 @@ contract EBOUnit is Helpers {
 
   function test_SetParametersWhenCalled(IEBOStorage.Parameters calldata _parameters) external {
     // It should delegate to the EBO implementation
-    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setParameters, (_parameters)), '');
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setParameters, (_parameters, 0)), '');
 
-    eboProxy.setParameters(_parameters);
+    eboProxy.setParameters(_parameters, 0);
   }
 
   function test_AddChainIdsWhenCalled(string[] calldata _chainIds) external {

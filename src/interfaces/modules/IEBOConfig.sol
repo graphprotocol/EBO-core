@@ -63,8 +63,11 @@ interface IEBOConfig is IAccessManager {
    * @notice Emitted when the parameters for proposal and disputes are set
    * @param _parameters The parameters for proposals and disputes
    * @param _parametersSnapshotId The snapshotId of the parameters
+   * @param _arbitratorResolutionWindow The arbitrator resolution window
    */
-  event ParametersSet(IEBOStorage.Parameters _parameters, uint256 _parametersSnapshotId);
+  event ParametersSet(
+    IEBOStorage.Parameters _parameters, uint256 indexed _parametersSnapshotId, uint256 _arbitratorResolutionWindow
+  );
 
   /**
    * @notice Emitted when the chain ID is added
@@ -77,6 +80,35 @@ interface IEBOConfig is IAccessManager {
    * @param _chainId The chain ID
    */
   event ChainIdRemoved(string indexed _chainId);
+
+  /*///////////////////////////////////////////////////////////////
+                              ERRORS
+  //////////////////////////////////////////////////////////////*/
+
+  /**
+   * @notice Thrown when set parameters with a min thawing period that is too short
+   */
+  error EBOConfig_SetParameters_MinThawingPeriodTooShort();
+
+  /**
+   * @notice Thrown when attempting to set parameters with a zero value
+   */
+  error EBOConfig_SetParameters_ParametersCannotBeZero();
+
+  /**
+   * @notice Thrown when set parameters with a pledge margin that exceeds the max pledges
+   */
+  error EBOConfig_SetParameters_PledgeMarginExceedsMaxPledges();
+
+  /**
+   * @notice Thrown when set parameters with a pledge refresh window that exceeds the pledge window
+   */
+  error EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow();
+
+  /**
+   * @notice Thrown when set start epoch that is before the current start epoch
+   */
+  error EBOConfig_SetStartEpoch_CannotBeSetBackwards();
 
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
@@ -126,8 +158,9 @@ interface IEBOConfig is IAccessManager {
   /**
    * @notice Sets the parameters for proposals and disputes
    * @param _parameters The parameters for proposals and disputes
+   * @param _arbitratorResolutionWindow The arbitrator resolution window
    */
-  function setParameters(IEBOStorage.Parameters calldata _parameters) external;
+  function setParameters(IEBOStorage.Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) external;
 
   /**
    * @notice Add an array of chain IDs

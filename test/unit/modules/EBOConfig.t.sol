@@ -22,7 +22,9 @@ contract EBOConfigUnit is Helpers {
   event GRTSet(IERC20 indexed _grt);
   event HorizonStakingSet(IHorizonStaking indexed _horizonStaking);
   event EpochManagerSet(IEpochManager indexed _epochManager);
-  event ParametersSet(IEBOStorage.Parameters _parameters, uint256 _parametersSnapshotId);
+  event ParametersSet(
+    IEBOStorage.Parameters _parameters, uint256 indexed _parametersSnapshotId, uint256 _arbitratorResolutionWindow
+  );
   event StartEpochSet(uint256 _startEpoch);
   event ChainIdAdded(string indexed _chainId);
   event ChainIdRemoved(string indexed _chainId);
@@ -182,7 +184,146 @@ contract EBOConfigUnit is Helpers {
    */
   function test_SetParametersRevertWhen_CallerIsNotArbitrator() external {
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setParameters(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0));
+    eboConfig.setParameters(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0), 0);
+  }
+
+  /**
+   * @notice Tests revert when proposal bond size is zero
+   */
+  function test_SetParametersRevertWhen_ProposalBondSizeIsZero() external {
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(0, 1, 1, 1, 1, 1, 1, 1), 1);
+  }
+
+  /**
+   * @notice Tests revert when min thawing period is zero
+   */
+  function test_SetParametersRevertWhen_MinThawingPeriodIsZero() external {
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 0, 1, 1, 1, 1, 1, 1), 1);
+  }
+
+  /**
+   * @notice Tests revert when pledge bond size is zero
+   */
+  function test_SetParametersRevertWhen_PledgeBondSizeIsZero() external {
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 0, 1, 1, 1, 1, 1), 1);
+  }
+
+  /**
+   * @notice Tests revert when pledge refresh window is zero
+   */
+  function test_SetParametersRevertWhen_PledgeRefreshWindowIsZero() external {
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 0, 1, 1, 1), 1);
+  }
+
+  /**
+   * @notice Tests revert when pledge call margin is zero
+   */
+  function test_SetParametersRevertWhen_PledgesMarginIsZero() external {
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, 0, 1, 1), 1);
+  }
+
+  /**
+   * @notice Tests revert when dispute window is zero
+   */
+  function test_SetParametersRevertWhen_DisputeWindowIsZero() external {
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, 1, 1, 0), 1);
+  }
+
+  /**
+   * @notice Tests revert when arbitrator resolution window is zero
+   */
+  function test_SetParametersRevertWhen_ArbitratorResolutionWindowIsZero() external {
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, 1, 1, 1), 0);
+  }
+
+  /**
+   * @notice Tests revert when pledge margin is greater than max number of escalations
+   */
+  function test_SetParametersRevertWhen_PledgeMarginIsGreaterThanMaxNumberOfPledges(
+    uint256 _pledgesMargin,
+    uint256 _maxNumberOfPledges
+  ) external {
+    _maxNumberOfPledges = bound(_maxNumberOfPledges, 1, type(uint32).max);
+    _pledgesMargin = bound(_pledgesMargin, _maxNumberOfPledges + 1, type(uint64).max);
+
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeMarginExceedsMaxPledges.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, _pledgesMargin, _maxNumberOfPledges, 1), 1);
+  }
+
+  /**
+   * @notice Tests revert when pledge refresh window is greater than escalation window
+   */
+  function test_SetParametersRevertWhen_PledgeRefreshWindowIsGreaterThanPledgeWindow(
+    uint256 _pledgeRefreshWindow,
+    uint256 _pledgeWindow
+  ) external {
+    _pledgeWindow = bound(_pledgeWindow, 1, type(uint32).max);
+    _pledgeRefreshWindow = bound(_pledgeRefreshWindow, _pledgeWindow + 1, type(uint64).max);
+
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, _pledgeWindow, _pledgeRefreshWindow, 1, 1, 1), 1);
+  }
+
+  /**
+   * @notice Tests revert when min thawing period is too short
+   * @param _disputeWindow The dispute window
+   * @param _pledgeRefreshWindow The pledge refresh window
+   * @param _maxNumberOfPledges The max number of escalations
+   * @param _pledgesMargin The pledge call margin
+   * @param _pledgeWindow The pledge window
+   * @param _arbitratorResolutionWindow The arbitrator resolution window
+   */
+  function test_SetParametersRevertWhen_MinThawingPeriodIsTooShort(
+    uint256 _disputeWindow,
+    uint256 _pledgeRefreshWindow,
+    uint256 _maxNumberOfPledges,
+    uint256 _pledgesMargin,
+    uint256 _pledgeWindow,
+    uint256 _arbitratorResolutionWindow
+  ) external {
+    _disputeWindow = bound(_disputeWindow, 1, type(uint32).max);
+    _pledgeRefreshWindow = bound(_pledgeRefreshWindow, 1, type(uint32).max);
+    _pledgeWindow = bound(_pledgeWindow, _pledgeRefreshWindow + 1, type(uint64).max);
+    _pledgesMargin = bound(_pledgesMargin, 1, type(uint32).max);
+    _maxNumberOfPledges = bound(_maxNumberOfPledges, _pledgesMargin + 1, type(uint64).max);
+    _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
+
+    uint256 _maxPledgeCalls = 1 + _ceilDiv(_maxNumberOfPledges, _pledgesMargin);
+    uint256 _maxExtensionWindow = _maxPledgeCalls * _pledgeRefreshWindow;
+
+    uint256 _minThawingPeriod = _pledgeWindow + _disputeWindow + _maxExtensionWindow + _arbitratorResolutionWindow - 1;
+
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_MinThawingPeriodTooShort.selector);
+    vm.prank(arbitrator);
+    eboConfig.setParameters(
+      IEBOStorage.Parameters(
+        1,
+        _minThawingPeriod,
+        1,
+        _pledgeWindow,
+        _pledgeRefreshWindow,
+        _pledgesMargin,
+        _maxNumberOfPledges,
+        _disputeWindow
+      ),
+      _arbitratorResolutionWindow
+    );
   }
 
   /**
@@ -190,48 +331,59 @@ contract EBOConfigUnit is Helpers {
    * @param _newProposalBond The new proposal bond
    * @param _newMinThawingPeriod The new min thawing period
    * @param _newPledgeBondSize The new pledge bond size
-   * @param _newEscalationWindow The new escalation window
+   * @param _newPledgeWindow The new pledge window
    * @param _newPledgeRefreshWindow The new pledge refresh window
-   * @param _newPledgeCallMargin The new pledge call margin
-   * @param _newMaxNumberOfEscalations The new max number of escalations
+   * @param _newPledgesMargin The new pledges margin
+   * @param _newMaxNumberOfPledges The new max number of pledges
    * @param _newDisputeWindow The new dispute window
    */
   function test_SetParametersWhenCalledSetParameters(
     uint256 _newProposalBond,
     uint256 _newMinThawingPeriod,
     uint256 _newPledgeBondSize,
-    uint256 _newEscalationWindow,
+    uint256 _newPledgeWindow,
     uint256 _newPledgeRefreshWindow,
-    uint256 _newPledgeCallMargin,
-    uint256 _newMaxNumberOfEscalations,
-    uint256 _newDisputeWindow
+    uint256 _newPledgesMargin,
+    uint256 _newMaxNumberOfPledges,
+    uint256 _newDisputeWindow,
+    uint256 _newArbitratorResolutionWindow
   ) external {
-    _newProposalBond = bound(_newProposalBond, 0, type(uint256).max);
-    _newMinThawingPeriod = bound(_newMinThawingPeriod, 0, type(uint256).max);
-    _newPledgeBondSize = bound(_newPledgeBondSize, 0, type(uint256).max);
-    _newEscalationWindow = bound(_newEscalationWindow, 0, type(uint256).max);
-    _newPledgeRefreshWindow = bound(_newPledgeRefreshWindow, 0, type(uint256).max);
-    _newMaxNumberOfEscalations = bound(_newMaxNumberOfEscalations, 0, type(uint256).max);
-    _newDisputeWindow = bound(_newDisputeWindow, 0, type(uint256).max);
-    _newPledgeCallMargin = bound(_newPledgeCallMargin, 0, type(uint256).max);
+    _newProposalBond = bound(_newProposalBond, 1, type(uint256).max);
+    _newPledgeBondSize = bound(_newPledgeBondSize, 1, type(uint256).max);
+    _newPledgeRefreshWindow = bound(_newPledgeRefreshWindow, 1, type(uint32).max);
+    _newPledgeWindow = bound(_newPledgeWindow, _newPledgeRefreshWindow + 1, type(uint64).max);
+    _newPledgesMargin = bound(_newPledgesMargin, 1, type(uint32).max);
+    _newMaxNumberOfPledges = bound(_newMaxNumberOfPledges, _newPledgesMargin + 1, type(uint64).max);
+    _newDisputeWindow = bound(_newDisputeWindow, 1, type(uint32).max);
+    _newArbitratorResolutionWindow = bound(_newArbitratorResolutionWindow, 1, type(uint32).max);
+
+    uint256 _maxPledgeCalls = 1 + _ceilDiv(_newMaxNumberOfPledges, _newPledgesMargin);
+    uint256 _maxExtensionWindow = _maxPledgeCalls * _newPledgeRefreshWindow;
+
+    _newMinThawingPeriod = bound(
+      _newMinThawingPeriod,
+      _newPledgeWindow + _newDisputeWindow + _maxExtensionWindow + _newArbitratorResolutionWindow,
+      type(uint128).max
+    );
+
     IEBOStorage.Parameters memory _newParameters = IEBOStorage.Parameters(
       _newProposalBond,
       _newMinThawingPeriod,
       _newPledgeBondSize,
-      _newEscalationWindow,
+      _newPledgeWindow,
       _newPledgeRefreshWindow,
-      _newPledgeCallMargin,
-      _newMaxNumberOfEscalations,
+      _newPledgesMargin,
+      _newMaxNumberOfPledges,
       _newDisputeWindow
     );
 
     uint256 _expectedSnapshotId = eboConfig.parametersSnapshotId() + 1;
 
     vm.expectEmit();
-    emit ParametersSet(_newParameters, _expectedSnapshotId);
+    emit ParametersSet(_newParameters, _expectedSnapshotId, _newArbitratorResolutionWindow);
 
     vm.prank(arbitrator);
-    eboConfig.setParameters(_newParameters);
+    eboConfig.setParameters(_newParameters, _newArbitratorResolutionWindow);
 
     assertEq(eboConfig.parametersSnapshotId(), _expectedSnapshotId);
   }
@@ -245,10 +397,31 @@ contract EBOConfigUnit is Helpers {
   }
 
   /**
+   * @notice Tests revert when start epoch is set backward
+   * @param _oldStartEpoch The old start epoch
+   * @param _newStartEpoch The new start epoch
+   */
+  function test_SetStartEpochRevertWhen_StartEpochIsSetBackward(
+    uint256 _oldStartEpoch,
+    uint256 _newStartEpoch
+  ) external {
+    _oldStartEpoch = bound(_oldStartEpoch, 1, type(uint32).max);
+    _newStartEpoch = bound(_newStartEpoch, 0, _oldStartEpoch - 1);
+
+    eboConfig.setStartEpochForTest(_oldStartEpoch);
+
+    vm.expectRevert(IEBOConfig.EBOConfig_SetStartEpoch_CannotBeSetBackwards.selector);
+
+    vm.prank(arbitrator);
+    eboConfig.setStartEpoch(_newStartEpoch);
+  }
+
+  /**
    * @notice Tests that the start epoch can be set
    * @param _newStartEpoch The new start epoch
    */
   function test_SetStartEpochWhenCalledSetStartEpoch(uint256 _newStartEpoch) external {
+    _newStartEpoch = bound(_newStartEpoch, 1, type(uint32).max);
     vm.expectEmit();
     emit StartEpochSet(_newStartEpoch);
 
@@ -317,6 +490,16 @@ contract EBOConfigUnit is Helpers {
 
     vm.prank(arbitrator);
     eboConfig.removeChainIds(_chainIds);
+  }
+
+  /**
+   * @notice Returns the ceiling of the division of two numbers
+   * @param _a The dividend
+   * @param _b The divisor
+   * @return _result The ceiling of the division
+   */
+  function _ceilDiv(uint256 _a, uint256 _b) internal pure returns (uint256 _result) {
+    _result = (_a + _b - 1) / _b;
   }
 }
 

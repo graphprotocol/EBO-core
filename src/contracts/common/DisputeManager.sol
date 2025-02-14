@@ -177,7 +177,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     Dispute memory _dispute,
     Parameters memory _parameters
   ) internal view returns (bool _passed) {
-    if (block.timestamp >= _dispute.createdAt + _parameters.escalationWindow) {
+    if (block.timestamp >= _dispute.createdAt + _parameters.pledgeWindow) {
       _passed = block.timestamp >= _dispute.lastPledgeTimestamp + _parameters.pledgeRefreshWindow;
     }
   }

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
-
 import {EBODisputeEscalation, IEBODisputeEscalation} from 'contracts/modules/EBODisputeEscalation.sol';
 
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
@@ -256,21 +254,19 @@ contract EBODisputeEscalationUnit is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _pledgeBondSize The pledges bond size
-   * @param _pledgeCallMargin The pledge call margin
+   * @param _pledgesMargin The pledge call margin
    */
   function test_PledgeForDisputeRevertWhen_CalledPledgeForAndAgainstDidNotSurpassForVotes(
     uint256 _proposalId,
     address _pledger,
     uint256 _pledgeBondSize,
-    uint256 _pledgeCallMargin
+    uint256 _pledgesMargin
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    _pledgeCallMargin = bound(_pledgeCallMargin, 1, 4);
+    _pledgesMargin = bound(_pledgesMargin, 1, 4);
 
-    uint256 _maxNumberOfEscalations = 4;
-    eboDisputeEscalation.setParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
-    );
+    uint256 _maxNumberOfPledges = 4;
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -297,21 +293,19 @@ contract EBODisputeEscalationUnit is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _pledgeBondSize The pledges bond size
-   * @param _pledgeCallMargin The pledge call margin
+   * @param _pledgesMargin The pledge call margin
    */
   function test_PledgeForDisputeWhenCalledPledgeForAndIsTheFirstPledge(
     uint256 _proposalId,
     address _pledger,
     uint256 _pledgeBondSize,
-    uint256 _pledgeCallMargin
+    uint256 _pledgesMargin
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    _pledgeCallMargin = bound(_pledgeCallMargin, 1, 4);
-    uint256 _maxNumberOfEscalations = 5;
+    _pledgesMargin = bound(_pledgesMargin, 1, 4);
+    uint256 _maxNumberOfPledges = 5;
 
-    eboDisputeEscalation.setParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
-    );
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
 
     // Set the proposal max escalation to 1
     eboDisputeEscalation.setProposalForTest(
@@ -325,13 +319,13 @@ contract EBODisputeEscalationUnit is Helpers {
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision(
-          _pledgeBondSize * _pledgeCallMargin, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0
+          _pledgeBondSize * _pledgesMargin, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0
         )
       )
     );
 
     vm.expectEmit();
-    emit PledgedForDispute(_proposalId, _pledger, _pledgeBondSize * _pledgeCallMargin);
+    emit PledgedForDispute(_proposalId, _pledger, _pledgeBondSize * _pledgesMargin);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
@@ -341,9 +335,9 @@ contract EBODisputeEscalationUnit is Helpers {
     = eboDisputeEscalation.disputes(_proposalId);
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
-    assertEq(_numberOfPledgesForDispute, _pledgeCallMargin);
+    assertEq(_numberOfPledgesForDispute, _pledgesMargin);
     assertEq(_numberOfPledgesAgainstDispute, 0);
-    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize * _pledgeCallMargin);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize * _pledgesMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
 
@@ -359,16 +353,14 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _pledgeBondSize
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    uint256 _maxNumberOfEscalations = 5;
-    uint256 _pledgeCallMargin = 2;
+    uint256 _maxNumberOfPledges = 5;
+    uint256 _pledgesMargin = 2;
 
-    eboDisputeEscalation.setParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
-    );
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
-    uint256 _pledgeFactor = _calculateRequiredPledges(0, _pledgeCallMargin, _maxNumberOfEscalations, 2);
+    uint256 _pledgeFactor = _calculateRequiredPledges(0, _pledgesMargin, _maxNumberOfPledges, 2);
 
     // Set the proposal
     eboDisputeEscalation.setProposalForTest(
@@ -417,16 +409,14 @@ contract EBODisputeEscalationUnit is Helpers {
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
-    uint256 _maxNumberOfEscalations = 2;
-    uint256 _pledgeCallMargin = 2;
+    uint256 _maxNumberOfPledges = 2;
+    uint256 _pledgesMargin = 2;
 
-    eboDisputeEscalation.setParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
-    );
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
-    uint256 _pledgeFactor = _calculateRequiredPledges(0, _pledgeCallMargin, _maxNumberOfEscalations, 4);
+    uint256 _pledgeFactor = _calculateRequiredPledges(0, _pledgesMargin, _maxNumberOfPledges, 4);
 
     // Set the proposal max escalation to 1
     eboDisputeEscalation.setProposalForTest(
@@ -529,9 +519,9 @@ contract EBODisputeEscalationUnit is Helpers {
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
-    uint256 _maxNumberOfEscalations = 4;
+    uint256 _maxNumberOfPledges = 4;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, _maxNumberOfEscalations, 0);
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, _maxNumberOfPledges, 0);
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -558,21 +548,19 @@ contract EBODisputeEscalationUnit is Helpers {
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _pledgeBondSize The pledges bond size
-   * @param _pledgeCallMargin The pledge call margin
+   * @param _pledgesMargin The pledges margin
    */
   function test_PledgeAgainstDisputeWhenCalledPledgeAgainstAndIsTheFirstPledge(
     uint256 _proposalId,
     address _pledger,
     uint256 _pledgeBondSize,
-    uint256 _pledgeCallMargin
+    uint256 _pledgesMargin
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    _pledgeCallMargin = bound(_pledgeCallMargin, 1, 4);
-    uint256 _maxNumberOfEscalations = 5;
+    _pledgesMargin = bound(_pledgesMargin, 1, 4);
+    uint256 _maxNumberOfPledges = 5;
 
-    eboDisputeEscalation.setParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
-    );
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
 
     // Set the proposal max escalation to 1
     eboDisputeEscalation.setProposalForTest(
@@ -586,13 +574,13 @@ contract EBODisputeEscalationUnit is Helpers {
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision(
-          _pledgeBondSize * _pledgeCallMargin, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0
+          _pledgeBondSize * _pledgesMargin, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0
         )
       )
     );
 
     vm.expectEmit();
-    emit PledgedAgainstDispute(_proposalId, _pledger, _pledgeBondSize * _pledgeCallMargin);
+    emit PledgedAgainstDispute(_proposalId, _pledger, _pledgeBondSize * _pledgesMargin);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
@@ -603,8 +591,8 @@ contract EBODisputeEscalationUnit is Helpers {
 
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesForDispute, 0);
-    assertEq(_numberOfPledgesAgainstDispute, _pledgeCallMargin);
-    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize * _pledgeCallMargin);
+    assertEq(_numberOfPledgesAgainstDispute, _pledgesMargin);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize * _pledgesMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
 
@@ -620,16 +608,14 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _pledgeBondSize
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
-    uint256 _maxNumberOfEscalations = 5;
-    uint256 _pledgeCallMargin = 2;
+    uint256 _maxNumberOfPledges = 5;
+    uint256 _pledgesMargin = 2;
 
-    eboDisputeEscalation.setParametersForTest(
-      0, 0, 0, _pledgeBondSize, 0, 0, _pledgeCallMargin, _maxNumberOfEscalations, 0
-    );
+    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
-    uint256 _pledgeFactor = _calculateRequiredPledges(0, _pledgeCallMargin, _maxNumberOfEscalations, 2);
+    uint256 _pledgeFactor = _calculateRequiredPledges(0, _pledgesMargin, _maxNumberOfPledges, 2);
 
     // Set the proposal
     eboDisputeEscalation.setProposalForTest(
@@ -792,21 +778,20 @@ contract EBODisputeEscalationUnit is Helpers {
   /**
    * @notice Calculate the required pledges
    * @param _currentAmount The current amount
-   * @param _pledgeCallMargin The pledge call margin
-   * @param _maxNumberOfEscalations The max number of escalations
+   * @param _pledgesMargin The pledge call margin
+   * @param _maxNumberOfPledges The max number of escalations
    * @param _difference The difference between the number of pledges for dispute and against dispute
    * @return _requiredPledges The required pledges
    */
   function _calculateRequiredPledges(
     uint256 _currentAmount,
-    uint256 _pledgeCallMargin,
-    uint256 _maxNumberOfEscalations,
+    uint256 _pledgesMargin,
+    uint256 _maxNumberOfPledges,
     uint256 _difference
   ) internal pure returns (uint256 _requiredPledges) {
-    _requiredPledges = _pledgeCallMargin + _difference;
-    _requiredPledges = _currentAmount + _requiredPledges > _maxNumberOfEscalations
-      ? _maxNumberOfEscalations - _currentAmount
-      : _requiredPledges;
+    _requiredPledges = _pledgesMargin + _difference;
+    _requiredPledges =
+      _currentAmount + _requiredPledges > _maxNumberOfPledges ? _maxNumberOfPledges - _currentAmount : _requiredPledges;
   }
 }
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {DisputeManager, IDisputeManager} from 'contracts/common/DisputeManager.sol';
+import {DisputeManager} from 'contracts/common/DisputeManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 

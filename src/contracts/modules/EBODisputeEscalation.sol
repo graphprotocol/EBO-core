@@ -147,10 +147,10 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
         revert EBODisputeEscalation_Pledge_CannotPledgeForUntilAgainstSurpasses();
       }
 
-      _pledgesRequired = _parameters.pledgeCallMargin + _pledgesAgainstDispute - _pledgesForDispute;
+      _pledgesRequired = _parameters.pledgesMargin + _pledgesAgainstDispute - _pledgesForDispute;
 
-      _pledgesRequired = _currentPledgesNumber + _pledgesRequired > _parameters.maxNumberOfEscalations
-        ? _parameters.maxNumberOfEscalations - _currentPledgesNumber
+      _pledgesRequired = _currentPledgesNumber + _pledgesRequired > _parameters.maxNumberOfPledges
+        ? _parameters.maxNumberOfPledges - _currentPledgesNumber
         : _pledgesRequired;
 
       _disputePledgersFor[_proposalId].add(_pledger);
@@ -162,10 +162,10 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
         revert EBODisputeEscalation_Pledge_CannotPledgeAgainstUntilForSurpasses();
       }
 
-      _pledgesRequired = _parameters.pledgeCallMargin + _pledgesForDispute - _pledgesAgainstDispute;
+      _pledgesRequired = _parameters.pledgesMargin + _pledgesForDispute - _pledgesAgainstDispute;
 
-      _pledgesRequired = _currentPledgesNumber + _pledgesRequired > _parameters.maxNumberOfEscalations
-        ? _parameters.maxNumberOfEscalations - _currentPledgesNumber
+      _pledgesRequired = _currentPledgesNumber + _pledgesRequired > _parameters.maxNumberOfPledges
+        ? _parameters.maxNumberOfPledges - _currentPledgesNumber
         : _pledgesRequired;
 
       _disputePledgersAgainst[_proposalId].add(_pledger);
@@ -180,8 +180,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
     // Check if the dispute should be escalated
     if (
-      _pledgesForDispute == _parameters.maxNumberOfEscalations
-        && _pledgesAgainstDispute == _parameters.maxNumberOfEscalations
+      _pledgesForDispute == _parameters.maxNumberOfPledges && _pledgesAgainstDispute == _parameters.maxNumberOfPledges
     ) {
       proposals[_proposalId].status = ProposalStatus.Escalated;
 

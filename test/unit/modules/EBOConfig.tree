@@ -43,12 +43,34 @@ EBOConfigUnit::SetEpochManager
 EBOConfigUnit::SetParameters
 ├── When caller is not arbitrator
 │   └── It should revert
+├── When proposal bond size is zero
+│   └── It should revert
+├── When min thawing period is zero
+│   └── It should revert
+├── When pledge bond size is zero
+│   └── It should revert
+├── When pledges margin is zero
+│   └── It should revert
+├── When pledge refresh window is zero
+│   └── It should revert
+├── When dispute window is zero
+│   └── It should revert
+├── When arbitrator resolution window is zero
+│   └── It should revert
+├── When pledges margin is greater than max number of pledges
+│   └── It should revert
+├── When pledge refresh window is greater than pledge window
+│   └── It should revert
+├── When min thawing period is too short
+│   └── It should revert
 └── When called set parameters
     ├── It should emit ParametersSet
     └── It should set the dispute parameters and increment snapshotId
 
 EBOConfigUnit::SetStartEpoch
 ├── When caller is not arbitrator
+│   └── It should revert
+├── When start epoch is set backward
 │   └── It should revert
 └── When called set start epoch
     ├── It should emit StartEpochSet

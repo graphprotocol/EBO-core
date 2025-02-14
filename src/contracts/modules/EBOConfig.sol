@@ -49,14 +49,23 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /// @inheritdoc IEBOConfig
-  function setParameters(IEBOStorage.Parameters calldata _parameters) external onlyArbitrator {
+  function setParameters(
+    IEBOStorage.Parameters calldata _parameters,
+    uint256 _arbitratorResolutionWindow
+  ) external onlyArbitrator {
+    _checkParameters(_parameters, _arbitratorResolutionWindow);
+
     uint256 _parametersSnapshotId = ++parametersSnapshotId;
+
     parametersSnapshots[_parametersSnapshotId] = _parameters;
-    emit ParametersSet(_parameters, _parametersSnapshotId);
+    emit ParametersSet(_parameters, _parametersSnapshotId, _arbitratorResolutionWindow);
   }
 
   /// @inheritdoc IEBOConfig
   function setStartEpoch(uint256 _startEpoch) external onlyArbitrator {
+    if (startEpoch >= _startEpoch) {
+      revert EBOConfig_SetStartEpoch_CannotBeSetBackwards();
+    }
     startEpoch = _startEpoch;
     emit StartEpochSet(_startEpoch);
   }
@@ -85,5 +94,50 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
         emit ChainIdRemoved(_chainId);
       }
     }
+  }
+
+  /**
+   * @notice Checks if the parameters are valid and compliant with the EBO protocol
+   * @param _parameters The parameters to check
+   * @param _arbitratorResolutionWindow The arbitrator resolution window
+   */
+  function _checkParameters(
+    IEBOStorage.Parameters calldata _parameters,
+    uint256 _arbitratorResolutionWindow
+  ) internal pure {
+    if (
+      _parameters.proposalBondSize == 0 || _parameters.pledgeBondSize == 0 || _parameters.pledgesMargin == 0
+        || _parameters.pledgeRefreshWindow == 0 || _parameters.disputeWindow == 0 || _parameters.minThawingPeriod == 0
+        || _arbitratorResolutionWindow == 0
+    ) {
+      revert EBOConfig_SetParameters_ParametersCannotBeZero();
+    }
+
+    if (_parameters.pledgesMargin > _parameters.maxNumberOfPledges) {
+      revert EBOConfig_SetParameters_PledgeMarginExceedsMaxPledges();
+    }
+
+    if (_parameters.pledgeRefreshWindow > _parameters.pledgeWindow) {
+      revert EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow();
+    }
+
+    uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
+    uint256 _maxExtensionWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
+    if (
+      _parameters.disputeWindow + _parameters.pledgeWindow + _maxExtensionWindow + _arbitratorResolutionWindow
+        > _parameters.minThawingPeriod
+    ) {
+      revert EBOConfig_SetParameters_MinThawingPeriodTooShort();
+    }
+  }
+
+  /**
+   * @notice Returns the ceiling of the division of two numbers
+   * @param _a The dividend
+   * @param _b The divisor
+   * @return _result The ceiling of the division
+   */
+  function _ceilDiv(uint256 _a, uint256 _b) internal pure returns (uint256 _result) {
+    _result = (_a + _b - 1) / _b;
   }
 }
