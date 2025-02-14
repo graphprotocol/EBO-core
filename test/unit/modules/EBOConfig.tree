@@ -67,15 +67,6 @@ EBOConfigUnit::SetParameters
     ├── It should emit ParametersSet
     └── It should set the dispute parameters and increment snapshotId
 
-EBOConfigUnit::SetStartEpoch
-├── When caller is not arbitrator
-│   └── It should revert
-├── When start epoch is set backward
-│   └── It should revert
-└── When called set start epoch
-    ├── It should emit StartEpochSet
-    └── It should set the start epoch
-
 EBOConfigUnit::AddChainIds
 ├── When caller is not arbitrator
 │   └── It should revert

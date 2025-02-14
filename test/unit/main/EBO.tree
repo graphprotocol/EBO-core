@@ -54,10 +54,6 @@ EBOUnit::SetGRT
 └── When called
    └── It should delegate to the EBO implementation
 
-EBOUnit::SetStartEpoch
-└── When called
-   └── It should delegate to the EBO implementation
-
 EBOUnit::SetHorizonStaking
 └── When called
    └── It should delegate to the EBO implementation

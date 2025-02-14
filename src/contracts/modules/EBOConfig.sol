@@ -62,15 +62,6 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /// @inheritdoc IEBOConfig
-  function setStartEpoch(uint256 _startEpoch) external onlyArbitrator {
-    if (startEpoch >= _startEpoch) {
-      revert EBOConfig_SetStartEpoch_CannotBeSetBackwards();
-    }
-    startEpoch = _startEpoch;
-    emit StartEpochSet(_startEpoch);
-  }
-
-  /// @inheritdoc IEBOConfig
   function addChainIds(string[] calldata _chainIds) external onlyArbitrator {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {

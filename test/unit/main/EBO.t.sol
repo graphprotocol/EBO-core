@@ -200,13 +200,6 @@ contract EBOUnit is Helpers {
     eboProxy.setGRT(_grt);
   }
 
-  function test_SetStartEpochWhenCalled(uint256 _startEpoch) external {
-    // It should delegate to the EBO implementation
-    _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setStartEpoch, (_startEpoch)), '');
-
-    eboProxy.setStartEpoch(_startEpoch);
-  }
-
   function test_SetHorizonStakingWhenCalled(IHorizonStaking _horizonStaking) external {
     // It should delegate to the EBO implementation
     _mockAndExpect(address(ebo), abi.encodeCall(IEBOConfig.setHorizonStaking, (_horizonStaking)), '');

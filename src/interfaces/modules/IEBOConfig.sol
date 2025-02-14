@@ -54,12 +54,6 @@ interface IEBOConfig is IAccessManager {
   event EpochManagerSet(IEpochManager indexed _epochManager);
 
   /**
-   * @notice Emitted when the start epoch is set
-   * @param _startEpoch The start epoch
-   */
-  event StartEpochSet(uint256 _startEpoch);
-
-  /**
    * @notice Emitted when the parameters for proposal and disputes are set
    * @param _parameters The parameters for proposals and disputes
    * @param _parametersSnapshotId The snapshotId of the parameters
@@ -105,11 +99,6 @@ interface IEBOConfig is IAccessManager {
    */
   error EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow();
 
-  /**
-   * @notice Thrown when set start epoch that is before the current start epoch
-   */
-  error EBOConfig_SetStartEpoch_CannotBeSetBackwards();
-
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
   //////////////////////////////////////////////////////////////*/
@@ -148,12 +137,6 @@ interface IEBOConfig is IAccessManager {
    * @param _grt The address of the GRT
    */
   function setGRT(IERC20 _grt) external;
-
-  /**
-   * @notice Sets the start epoch
-   * @param _startEpoch The start epoch
-   */
-  function setStartEpoch(uint256 _startEpoch) external;
 
   /**
    * @notice Sets the parameters for proposals and disputes

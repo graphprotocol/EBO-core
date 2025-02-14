@@ -377,49 +377,6 @@ contract EBOConfigUnit is Helpers {
   /**
    * @notice Tests revert when caller is not arbitrator
    */
-  function test_SetStartEpochRevertWhen_CallerIsNotArbitrator(uint256 _newStartEpoch) external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setStartEpoch(_newStartEpoch);
-  }
-
-  /**
-   * @notice Tests revert when start epoch is set backward
-   * @param _oldStartEpoch The old start epoch
-   * @param _newStartEpoch The new start epoch
-   */
-  function test_SetStartEpochRevertWhen_StartEpochIsSetBackward(
-    uint256 _oldStartEpoch,
-    uint256 _newStartEpoch
-  ) external {
-    _oldStartEpoch = bound(_oldStartEpoch, 1, type(uint32).max);
-    _newStartEpoch = bound(_newStartEpoch, 0, _oldStartEpoch - 1);
-
-    eboConfig.setStartEpochForTest(_oldStartEpoch);
-
-    vm.expectRevert(IEBOConfig.EBOConfig_SetStartEpoch_CannotBeSetBackwards.selector);
-
-    vm.prank(arbitrator);
-    eboConfig.setStartEpoch(_newStartEpoch);
-  }
-
-  /**
-   * @notice Tests that the start epoch can be set
-   * @param _newStartEpoch The new start epoch
-   */
-  function test_SetStartEpochWhenCalledSetStartEpoch(uint256 _newStartEpoch) external {
-    _newStartEpoch = bound(_newStartEpoch, 1, type(uint32).max);
-    vm.expectEmit();
-    emit IEBOConfig.StartEpochSet(_newStartEpoch);
-
-    vm.prank(arbitrator);
-    eboConfig.setStartEpoch(_newStartEpoch);
-
-    assertEq(eboConfig.startEpoch(), _newStartEpoch);
-  }
-
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   */
   function test_AddChainIdsRevertWhen_CallerIsNotArbitrator() external {
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
     eboConfig.addChainIds(new string[](0));
