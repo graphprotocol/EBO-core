@@ -89,6 +89,7 @@ interface IEBOStorage {
    * @param lastPledgeTimestamp  The timestamp of the last pledge
    * @param numberOfPledgesForDispute The number of pledges in favor of the dispute
    * @param numberOfPledgesAgainstDispute The number of pledges against the dispute
+   * @param rewardPerWinningPledge The reward per winning pledge
    */
   struct Dispute {
     address disputer;
@@ -96,6 +97,7 @@ interface IEBOStorage {
     uint256 lastPledgeTimestamp;
     uint256 numberOfPledgesForDispute;
     uint256 numberOfPledgesAgainstDispute;
+    uint256 rewardPerWinningPledge;
   }
 
   /*///////////////////////////////////////////////////////////////
@@ -250,6 +252,7 @@ interface IEBOStorage {
    * @return _lastPledgeTimestamp The timestamp of the last pledge
    * @return _numberOfPledgesForDispute The number of pledges in favor of the dispute
    * @return _numberOfPledgesAgainstDispute The number of pledges against the dispute
+   * @return _rewardPerWinningPledge The reward per winning pledge
    */
   function disputes(uint256 _proposalId)
     external
@@ -259,7 +262,8 @@ interface IEBOStorage {
       uint256 _createdAt,
       uint256 _lastPledgeTimestamp,
       uint256 _numberOfPledgesForDispute,
-      uint256 _numberOfPledgesAgainstDispute
+      uint256 _numberOfPledgesAgainstDispute,
+      uint256 _rewardPerWinningPledge
     );
 
   /**

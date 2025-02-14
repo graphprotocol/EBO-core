@@ -5,12 +5,14 @@ EBODisputeEscalationUnit::ClaimEscalationReward
 │   └── It should revert
 ├── When there is no reward to claim
 │   └── It should revert
-├── When called dispute is resolve disputerWon
-│   └── It should unbound the pledge amount
-│   └── It should transfer the reward 
-└── When called dispute is resolve disputerLost
-    └── It should unbound the pledge amount
+├── When proposal status is DisputerWon
+│   └── It should update pledger claimed
+│   └── It should transfer the reward
+│   └── It should emit EscalationRewardClaimed
+└── When proposal status is DisputerLost
+    └── It should update pledger claimed
     └── It should transfer the reward
+    └── It should emit EscalationRewardClaimed
 
 EBODisputeEscalationUnit::PledgeForDispute
 ├── When caller is not valid operator

@@ -279,11 +279,20 @@ contract EBOCoreUnit is Helpers {
     assertEq(eboCore.bonds(caller), _proposalBondSize);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));
 
-    (address _disputeDisputer, uint256 _disputeCreatedAt, uint256 _disputeLastPledgeTimestamp,,) =
-      eboCore.disputes(_proposalId);
+    (
+      address _disputeDisputer,
+      uint256 _disputeCreatedAt,
+      uint256 _disputeLastPledgeTimestamp,
+      uint256 _disputeNumberOfPledgesForDispute,
+      uint256 _disputeNumberOfPledgesAgainstDispute,
+      uint256 _disputeRewardPerWinningPledge
+    ) = eboCore.disputes(_proposalId);
     assertEq(_disputeDisputer, caller);
     assertEq(_disputeCreatedAt, block.timestamp);
     assertEq(_disputeLastPledgeTimestamp, 0);
+    assertEq(_disputeNumberOfPledgesForDispute, 0);
+    assertEq(_disputeNumberOfPledgesAgainstDispute, 0);
+    assertEq(_disputeRewardPerWinningPledge, 0);
 
     assertEq(eboCore.activeProposal(0, ''), 0);
   }

@@ -62,18 +62,43 @@ contract DisputeManagerUnit is Helpers {
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, 2);
     _createdAt = bound(_createdAt, 1, type(uint32).max);
     _minThawingPeriod = bound(_minThawingPeriod, 1, type(uint32).max);
-    IEBOStorage.Parameters memory _parameters =
-      IEBOStorage.Parameters(_proposalBondSize, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0);
+
+    IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
+      proposalBondSize: _proposalBondSize,
+      minThawingPeriod: _minThawingPeriod,
+      pledgeBondSize: _pledgeBondSize,
+      pledgeWindow: 0,
+      pledgeRefreshWindow: 0,
+      pledgesMargin: 0,
+      maxNumberOfPledges: 0,
+      disputeWindow: 0
+    });
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest(
-      _proposalId, 0, '', 0, proposer, _createdAt, 0, IEBOStorage.ProposalStatus.Disputed
-    );
+    disputeManager.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: _createdAt,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Disputed
+    });
     disputeManager.setBondsForTest(disputer, _proposalBondSize);
     disputeManager.setBondsForTest(proposer, _proposalBondSize);
-
-    disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
-    disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
+    disputeManager.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: 0,
+      _lastPledgeTimestamp: 0
+    });
+    disputeManager.setEscalationForTest({
+      _proposalId: _proposalId,
+      _numberOfPledgesForDispute: _pledgesForDispute,
+      _numberOfPledgesAgainstDispute: _pledgesAgainstDispute,
+      _rewardPerWinningPledge: 0
+    });
 
     // It should emit DisputeResolved
     vm.expectEmit();
@@ -92,7 +117,11 @@ contract DisputeManagerUnit is Helpers {
       IEBOStorage.ProposalStatus.DisputerWon
     );
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    _checkAsserts({
+      _proposalId: _proposalId,
+      _expectedStatus: IEBOStorage.ProposalStatus.NoResolution,
+      _expectedRewardPerWinningPledge: 0
+    });
   }
 
   /**
@@ -116,16 +145,42 @@ contract DisputeManagerUnit is Helpers {
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, 2);
 
-    IEBOStorage.Parameters memory _parameters =
-      IEBOStorage.Parameters(_proposalBondSize, 0, _pledgeBondSize, 0, 0, 0, 0, 0);
+    IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
+      proposalBondSize: _proposalBondSize,
+      minThawingPeriod: 0,
+      pledgeBondSize: _pledgeBondSize,
+      pledgeWindow: 0,
+      pledgeRefreshWindow: 0,
+      pledgesMargin: 0,
+      maxNumberOfPledges: 0,
+      disputeWindow: 0
+    });
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, 0, IEBOStorage.ProposalStatus.NoResolution);
+    disputeManager.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: 0,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.NoResolution
+    });
     disputeManager.setBondsForTest(disputer, _proposalBondSize);
     disputeManager.setBondsForTest(proposer, _proposalBondSize);
-
-    disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
-    disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
+    disputeManager.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: 0,
+      _lastPledgeTimestamp: 0
+    });
+    disputeManager.setEscalationForTest({
+      _proposalId: _proposalId,
+      _numberOfPledgesForDispute: _pledgesForDispute,
+      _numberOfPledgesAgainstDispute: _pledgesAgainstDispute,
+      _rewardPerWinningPledge: 0
+    });
 
     // It should emit DisputeResolved
     vm.expectEmit();
@@ -142,7 +197,11 @@ contract DisputeManagerUnit is Helpers {
       IEBOStorage.ProposalStatus.NoResolution
     );
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    _checkAsserts({
+      _proposalId: _proposalId,
+      _expectedStatus: IEBOStorage.ProposalStatus.NoResolution,
+      _expectedRewardPerWinningPledge: 0
+    });
   }
 
   /**
@@ -168,17 +227,36 @@ contract DisputeManagerUnit is Helpers {
 
     uint256 _pledgesForDispute = 2;
     uint256 _pledgesAgainstDispute = 1;
+    uint256 _rewardPerWinningPledge = _pledgeBondSize * _pledgesAgainstDispute / _pledgesForDispute;
 
-    IEBOStorage.Parameters memory _parameters =
-      IEBOStorage.Parameters(_proposalBondSize, 0, _pledgeBondSize, 0, 0, 0, 0, 0);
+    IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
+      proposalBondSize: _proposalBondSize,
+      minThawingPeriod: 0,
+      pledgeBondSize: _pledgeBondSize,
+      pledgeWindow: 0,
+      pledgeRefreshWindow: 0,
+      pledgesMargin: 0,
+      maxNumberOfPledges: 0,
+      disputeWindow: 0
+    });
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
     disputeManager.setBondsForTest(disputer, _proposalBondSize);
     disputeManager.setBondsForTest(proposer, _proposalBondSize);
     disputeManager.setBondsForTest(pledgerAgainst, _pledgeBondSize);
     disputeManager.setBondsForTest(pledgerFor, _pledgeBondSize * 2);
-    disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
-    disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
+    disputeManager.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: 0,
+      _lastPledgeTimestamp: 0
+    });
+    disputeManager.setEscalationForTest({
+      _proposalId: _proposalId,
+      _numberOfPledgesForDispute: _pledgesForDispute,
+      _numberOfPledgesAgainstDispute: _pledgesAgainstDispute,
+      _rewardPerWinningPledge: 0
+    });
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
     disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
     disputeManager.setDisputePledgersForForTest(_proposalId, pledgerFor);
@@ -213,7 +291,7 @@ contract DisputeManagerUnit is Helpers {
       IEBOStorage.ProposalStatus.DisputerWon
     );
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _rewardPerWinningPledge);
   }
 
   /**
@@ -239,17 +317,36 @@ contract DisputeManagerUnit is Helpers {
 
     uint256 _pledgesForDispute = 1;
     uint256 _pledgesAgainstDispute = 2;
+    uint256 _rewardPerWinningPledge = _pledgeBondSize * _pledgesForDispute / _pledgesAgainstDispute;
 
-    IEBOStorage.Parameters memory _parameters =
-      IEBOStorage.Parameters(_proposalBondSize, 0, _pledgeBondSize, 0, 0, 0, 0, 0);
+    IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
+      proposalBondSize: _proposalBondSize,
+      minThawingPeriod: 0,
+      pledgeBondSize: _pledgeBondSize,
+      pledgeWindow: 0,
+      pledgeRefreshWindow: 0,
+      pledgesMargin: 0,
+      maxNumberOfPledges: 0,
+      disputeWindow: 0
+    });
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
     disputeManager.setBondsForTest(proposer, _proposalBondSize);
     disputeManager.setBondsForTest(disputer, _proposalBondSize);
     disputeManager.setBondsForTest(pledgerFor, _pledgeBondSize * _pledgesForDispute);
     disputeManager.setBondsForTest(pledgerAgainst, _pledgeBondSize * _pledgesAgainstDispute);
-    disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
-    disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
+    disputeManager.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: 0,
+      _lastPledgeTimestamp: 0
+    });
+    disputeManager.setEscalationForTest({
+      _proposalId: _proposalId,
+      _numberOfPledgesForDispute: _pledgesForDispute,
+      _numberOfPledgesAgainstDispute: _pledgesAgainstDispute,
+      _rewardPerWinningPledge: 0
+    });
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
     disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
     disputeManager.setDisputePledgersForForTest(_proposalId, pledgerFor);
@@ -284,7 +381,7 @@ contract DisputeManagerUnit is Helpers {
       IEBOStorage.ProposalStatus.DisputerLost
     );
 
-    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerLost, _rewardPerWinningPledge);
   }
 
   /**
@@ -323,8 +420,8 @@ contract DisputeManagerUnit is Helpers {
    * @notice Tests that _escalationTimeHasPassed returns true when the escalation time has passed
    */
   function test_EscalationTimeHasPassedWhenEscalationTimeHasPassed() external {
-    IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0);
-    IEBOStorage.Dispute memory _dispute = IEBOStorage.Dispute(address(0), 0, 0, 0, 0);
+    IEBOStorage.Parameters memory _parameters;
+    IEBOStorage.Dispute memory _dispute;
 
     vm.warp(block.timestamp + 1);
 
@@ -334,8 +431,15 @@ contract DisputeManagerUnit is Helpers {
   function test_EscalationTimeHasPassedWhenEscalationTimeHasNotPassed(uint256 _disputeCreatedAt) external view {
     _disputeCreatedAt = bound(_disputeCreatedAt, block.timestamp + 1, type(uint32).max);
 
-    IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0);
-    IEBOStorage.Dispute memory _dispute = IEBOStorage.Dispute(address(0), _disputeCreatedAt, 0, 0, 0);
+    IEBOStorage.Parameters memory _parameters;
+    IEBOStorage.Dispute memory _dispute = IEBOStorage.Dispute({
+      disputer: address(0),
+      createdAt: _disputeCreatedAt,
+      lastPledgeTimestamp: 0,
+      numberOfPledgesForDispute: 0,
+      numberOfPledgesAgainstDispute: 0,
+      rewardPerWinningPledge: 0
+    });
 
     assertEq(disputeManager.escalationTimeHasPassed(_dispute, _parameters), false);
   }
@@ -344,15 +448,23 @@ contract DisputeManagerUnit is Helpers {
    * @notice Helper function to check the asserts
    * @param _proposalId The proposal ID
    * @param _expectedStatus The expected status
+   * @param _expectedRewardPerWinningPledge The expected reward per winning pledge
    */
-  function _checkAsserts(uint256 _proposalId, IEBOStorage.ProposalStatus _expectedStatus) internal view {
+  function _checkAsserts(
+    uint256 _proposalId,
+    IEBOStorage.ProposalStatus _expectedStatus,
+    uint256 _expectedRewardPerWinningPledge
+  ) internal view {
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = disputeManager.proposals(_proposalId);
+    (,,,,, uint256 _rewardPerWinningPledge) = disputeManager.disputes(_proposalId);
 
     assertEq(uint8(_proposalStatus), uint8(_expectedStatus));
 
     assertEq(disputeManager.bonds(disputer), 0);
 
     assertEq(disputeManager.bonds(proposer), 0);
+
+    assertEq(_rewardPerWinningPledge, _expectedRewardPerWinningPledge);
   }
 }
 

@@ -27,6 +27,8 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       _resolveParams.disputeStatus = ProposalStatus.NoResolution;
     }
 
+    uint256 _rewardPerWinningPledge;
+
     if (_resolveParams.disputeStatus == ProposalStatus.NoResolution) {
       // Unbond the pledgers of both sides
       _unbondPledges({
@@ -42,46 +44,45 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     } else {
       address _payer;
       address _receiver;
-      uint256 _pledgesLength = _resolveParams.pledgesForDispute + _resolveParams.pledgesAgainstDispute;
 
       if (_resolveParams.disputeStatus == ProposalStatus.DisputerWon) {
         _payer = _resolveParams.proposer;
         _receiver = _resolveParams.disputer;
+        _rewardPerWinningPledge = _resolveParams.parameters.pledgeBondSize * _resolveParams.pledgesAgainstDispute
+          / _resolveParams.pledgesForDispute;
 
-        if (_pledgesLength > 0) {
-          // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
-          _slashPledges({
-            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
-            _pledgersToSlash: _disputePledgersAgainst[_resolveParams.proposalId],
-            _pledgesToSlash: pledgesAgainstDispute[_resolveParams.proposalId]
-          });
+        // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
+        _slashPledges({
+          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgersToSlash: _disputePledgersAgainst[_resolveParams.proposalId],
+          _pledgesToSlash: pledgesAgainstDispute[_resolveParams.proposalId]
+        });
 
-          // Unbond the pledges of the winning side
-          _unbondPledges({
-            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
-            _pledgersToUnbond: _disputePledgersFor[_resolveParams.proposalId],
-            _pledgesToUnbond: pledgesForDispute[_resolveParams.proposalId]
-          });
-        }
+        // Unbond the pledges of the winning side
+        _unbondPledges({
+          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgersToUnbond: _disputePledgersFor[_resolveParams.proposalId],
+          _pledgesToUnbond: pledgesForDispute[_resolveParams.proposalId]
+        });
       } else {
         _payer = _resolveParams.disputer;
         _receiver = _resolveParams.proposer;
+        _rewardPerWinningPledge = _resolveParams.parameters.pledgeBondSize * _resolveParams.pledgesForDispute
+          / _resolveParams.pledgesAgainstDispute;
 
-        if (_pledgesLength > 0) {
-          // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
-          _slashPledges({
-            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
-            _pledgersToSlash: _disputePledgersFor[_resolveParams.proposalId],
-            _pledgesToSlash: pledgesForDispute[_resolveParams.proposalId]
-          });
+        // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
+        _slashPledges({
+          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgersToSlash: _disputePledgersFor[_resolveParams.proposalId],
+          _pledgesToSlash: pledgesForDispute[_resolveParams.proposalId]
+        });
 
-          // Unbond the pledges of the winning side
-          _unbondPledges({
-            _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
-            _pledgersToUnbond: _disputePledgersAgainst[_resolveParams.proposalId],
-            _pledgesToUnbond: pledgesAgainstDispute[_resolveParams.proposalId]
-          });
-        }
+        // Unbond the pledges of the winning side
+        _unbondPledges({
+          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgersToUnbond: _disputePledgersAgainst[_resolveParams.proposalId],
+          _pledgesToUnbond: pledgesAgainstDispute[_resolveParams.proposalId]
+        });
       }
 
       // Slash the payer and pay the receiver
@@ -99,6 +100,8 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
     // Update the dispute status
     proposals[_resolveParams.proposalId].status = _resolveParams.disputeStatus;
+    // Update the dispute reward per winning pledge
+    disputes[_resolveParams.proposalId].rewardPerWinningPledge = _rewardPerWinningPledge;
 
     emit DisputeResolved(_resolveParams.proposalId, _resolveParams.disputeStatus);
   }

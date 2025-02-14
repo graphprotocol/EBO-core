@@ -209,7 +209,8 @@ contract StorageHelper is EBOStorage {
       createdAt: _createdAt,
       lastPledgeTimestamp: _lastPledgeTimestamp,
       numberOfPledgesForDispute: 0,
-      numberOfPledgesAgainstDispute: 0
+      numberOfPledgesAgainstDispute: 0,
+      rewardPerWinningPledge: 0
     });
   }
 
@@ -219,14 +220,17 @@ contract StorageHelper is EBOStorage {
    * @param _proposalId The proposal ID
    * @param _numberOfPledgesForDispute The amount of pledges for dispute
    * @param _numberOfPledgesAgainstDispute The amount of pledges against dispute
+   * @param _rewardPerWinningPledge The reward per winning pledge
    */
   function setEscalationForTest(
     uint256 _proposalId,
     uint256 _numberOfPledgesForDispute,
-    uint256 _numberOfPledgesAgainstDispute
+    uint256 _numberOfPledgesAgainstDispute,
+    uint256 _rewardPerWinningPledge
   ) external {
     disputes[_proposalId].numberOfPledgesForDispute = _numberOfPledgesForDispute;
     disputes[_proposalId].numberOfPledgesAgainstDispute = _numberOfPledgesAgainstDispute;
+    disputes[_proposalId].rewardPerWinningPledge = _rewardPerWinningPledge;
   }
 
   /**

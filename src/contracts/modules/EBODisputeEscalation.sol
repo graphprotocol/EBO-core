@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {FixedPointMathLib} from 'solmate/src/utils/FixedPointMathLib.sol';
-
 import {IERC20, SafeERC20} from '@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol';
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
@@ -23,8 +21,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
   /// @inheritdoc IEBODisputeEscalation
   function claimEscalationReward(uint256 _proposalId, address _pledger) external {
-    Proposal memory _proposal = proposals[_proposalId];
-    ProposalStatus _status = _proposal.status;
+    ProposalStatus _status = proposals[_proposalId].status;
 
     if (_status != ProposalStatus.DisputerLost && _status != ProposalStatus.DisputerWon) {
       revert EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
@@ -32,30 +29,15 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
     if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
-    pledgerClaimed[_proposalId][_pledger] = true;
-
-    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
-
-    Dispute memory _dispute = disputes[_proposalId];
-    uint256 _rewardAmount;
-
-    if (_status == ProposalStatus.DisputerWon) {
-      _rewardAmount = FixedPointMathLib.mulDivDown(
-        pledgesForDispute[_proposalId][_pledger],
-        _dispute.numberOfPledgesAgainstDispute * _parameters.pledgeBondSize,
-        _dispute.numberOfPledgesForDispute
-      );
-    } else {
-      _rewardAmount = FixedPointMathLib.mulDivDown(
-        pledgesAgainstDispute[_proposalId][_pledger],
-        _dispute.numberOfPledgesForDispute * _parameters.pledgeBondSize,
-        _dispute.numberOfPledgesAgainstDispute
-      );
-    }
+    uint256 _rewardAmount = _status == ProposalStatus.DisputerWon
+      ? pledgesForDispute[_proposalId][_pledger] * disputes[_proposalId].rewardPerWinningPledge
+      : pledgesAgainstDispute[_proposalId][_pledger] * disputes[_proposalId].rewardPerWinningPledge;
 
     if (_rewardAmount == 0) {
       revert EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim();
     }
+
+    pledgerClaimed[_proposalId][_pledger] = true;
 
     // Send the bonder the amount they won by participating in the dispute
     grt.safeTransfer(_pledger, _rewardAmount);

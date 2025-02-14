@@ -66,8 +66,10 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
       createdAt: block.timestamp,
       lastPledgeTimestamp: 0,
       numberOfPledgesForDispute: 0,
-      numberOfPledgesAgainstDispute: 0
+      numberOfPledgesAgainstDispute: 0,
+      rewardPerWinningPledge: 0
     });
+
     _proposal.status = ProposalStatus.Disputed;
 
     activeProposal[_proposal.epoch][_proposal.chainId] = 0;
