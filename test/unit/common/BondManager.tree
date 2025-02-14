@@ -1,17 +1,17 @@
 BondManagerUnit::Unbond
-├── When amount is greater than bonders bond size
+├── When the amount is greater than bonder's bond size
 │   └── It should revert
-└── When called
-    └── It should decrease bonders bond size
+└── When the amount is less than or equal to the bonder's bond size
+    └── It should decrease bonder's bond size
 
 BondManagerUnit::Bond
-├── When max verifier cut is invalid
+├── When the max verifier cut is invalid
 │   └── It should revert
-├── When thawing period is invalid 
+├── When the min thawing period is invalid 
 │   └── It should revert
-├── When amount is greater than available
+├── When the amount is greater than available
 │   └── It should revert
-├── When bonders bond size is greater than available
+├── When the bonder's bond size is greater than available
 │   └── It should revert
-└── When called
-    └── It should increase bonders bond size
+└── When all preconditions are met
+    └── It should increase bonder's bond size

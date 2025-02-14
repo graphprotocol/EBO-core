@@ -29,68 +29,57 @@ contract BondManagerUnit is Helpers {
     bondManager.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
   }
 
-  /**
-   * @notice Tests that _unbond reverts if the amount is greater than the total bonded tokens
-   * @param _bondSize The amount of tokens bonded by the bonder
-   * @param _amountToUnbound The amount of tokens to unbond
-   */
-  function test_UnbondRevertWhen_AmountIsGreaterThanBondersBondSize(
+  function test_UnbondRevertWhen_TheAmountIsGreaterThanBondersBondSize(
     uint256 _bondSize,
     uint256 _amountToUnbound
   ) external {
     _bondSize = bound(_bondSize, 1, type(uint256).max - 1);
     _amountToUnbound = bound(_amountToUnbound, _bondSize + 1, type(uint256).max);
 
+    // When the amount is greater than bonder's bond size
     bondManager.setBondsForTest(bonder, _bondSize);
 
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
     bondManager.unbond(bonder, _amountToUnbound);
   }
 
-  /**
-   * @notice Tests that _unbond decreases the total bonded tokens
-   * @param _bondSize The amount of tokens bonded
-   * @param _amountToUnbound The amount of tokens to unbond
-   */
-  function test_UnbondWhenCalled(uint256 _bondSize, uint256 _amountToUnbound) external {
+  function test_UnbondWhenTheAmountIsLessThanOrEqualToTheBondersBondSize(
+    uint256 _bondSize,
+    uint256 _amountToUnbound
+  ) external {
     _bondSize = bound(_bondSize, 1, type(uint256).max);
     _amountToUnbound = bound(_amountToUnbound, 1, _bondSize);
 
+    // When the amount is less or equal to bonder's bond size
     bondManager.setBondsForTest(bonder, _bondSize);
 
     bondManager.unbond(bonder, _amountToUnbound);
 
+    // It should decrease bonder's bond size
     assertEq(bondManager.bonds(bonder), _bondSize - _amountToUnbound);
   }
 
-  /**
-   * @notice Tests that _bond reverts if the maxVerifierCut is invalid
-   * @param _maxVerifierCut The max verifier cut
-   */
-  function test_BondRevertWhen_MaxVerifierCutIsInvalid(uint32 _maxVerifierCut) external {
-    _maxVerifierCut = uint32(bound(_maxVerifierCut, 1, bondManager.MAX_VERIFIER_CUT()));
-
+  function test_BondRevertWhen_TheMaxVerifierCutIsInvalid() external {
+    // When the max verifier cut is invalid
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provisionData)
     );
 
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidMaxVerifierCut.selector));
     bondManager.bond(bonder, 1);
   }
 
-  /**
-   * @notice Tests that _bond reverts if the thawingPeriod is invalid
-   * @param _thawingPeriod The thawing period
-   * @param _minThawingPeriod The minimum thawing period
-   */
-  function test_BondRevertWhen_ThawingPeriodIsInvalid(uint64 _thawingPeriod, uint64 _minThawingPeriod) external {
+  function test_BondRevertWhen_TheMinThawingPeriodIsInvalid(uint64 _thawingPeriod, uint64 _minThawingPeriod) external {
     _minThawingPeriod = uint64(bound(_minThawingPeriod, 1, type(uint64).max));
     _thawingPeriod = uint64(bound(_thawingPeriod, 0, _minThawingPeriod - 1));
 
     _provisionData = IHorizonStaking.Provision(0, 0, 0, bondManager.MAX_VERIFIER_CUT(), _thawingPeriod, 0, 0, 0);
 
+    // When the min thawing period is invalid
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
@@ -99,17 +88,12 @@ contract BondManagerUnit is Helpers {
 
     bondManager.setParametersForTest(0, 0, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
 
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidThawingPeriod.selector));
     bondManager.bond(bonder, 1);
   }
 
-  /**
-   * @notice Tests that _bond reverts if the amount is greater than the available tokens
-   * @param _tokens The amount of tokens in the provision
-   * @param _tokensThawing The amount of tokens thawing in the provision
-   * @param _amountToBond The amount of tokens to bond
-   */
-  function test_BondRevertWhen_AmountIsGreaterThanAvailable(
+  function test_BondRevertWhen_TheAmountIsGreaterThanAvailable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond
@@ -120,24 +104,19 @@ contract BondManagerUnit is Helpers {
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
+    // When the amount is greater than available
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
       abi.encode(_provisionData)
     );
 
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientTokens.selector));
     bondManager.bond(bonder, _amountToBond);
   }
 
-  /**
-   * @notice Tests that _bond reverts if the total bonded tokens is greater than the available tokens
-   * @param _tokens The amount of tokens in the provision
-   * @param _tokensThawing The amount of tokens thawing in the provision
-   * @param _amountToBond The amount of tokens to bond
-   * @param _bondSize The amount of tokens bonded
-   */
-  function test_BondRevertWhen_BondersBondSizeIsGreaterThanAvailable(
+  function test_BondRevertWhen_TheBondersBondSizeIsGreaterThanAvailable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond,
@@ -150,6 +129,7 @@ contract BondManagerUnit is Helpers {
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
+    // When the bonder's bond size is greater than available
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
@@ -158,23 +138,19 @@ contract BondManagerUnit is Helpers {
 
     bondManager.setBondsForTest(bonder, _bondSize);
 
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
     bondManager.bond(bonder, _amountToBond);
   }
 
-  /**
-   * @notice Tests that _bond increases the total bonded tokens
-   * @param _tokens The amount of tokens in the provision
-   * @param _tokensThawing The amount of tokens thawing in the provision
-   * @param _amountToBond The amount of tokens to bond
-   */
-  function test_BondWhenCalled(uint256 _tokens, uint256 _tokensThawing, uint256 _amountToBond) external {
+  function test_BondWhenAllPreconditionsAreMet(uint256 _tokens, uint256 _tokensThawing, uint256 _amountToBond) external {
     _tokens = bound(_tokens, 1, type(uint256).max - 1);
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
 
     _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
 
+    // When all preconditions are met
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
@@ -183,6 +159,7 @@ contract BondManagerUnit is Helpers {
 
     bondManager.bond(bonder, _amountToBond);
 
+    // It should increase bonder's bond size
     assertEq(bondManager.bonds(bonder), _amountToBond);
   }
 }
