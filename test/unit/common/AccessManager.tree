@@ -2,25 +2,25 @@ AccessManagerUnit::OnlyOperator
 ├── When is not authorized
 │   └── It should revert
 ├── When service provider is authorized
-│   └── It should return true
+│   └── It should not revert
 └── When service provider is sender
-    └── It should return true
+    └── It should not revert
 
 AccessManagerUnit::OnlyArbitrator
 ├── When caller is not arbitrator
 │   └── It should revert
 └── When caller is arbitrator
-    └── It should return true
+    └── It should not revert
 
 AccessManagerUnit::OnlyCouncil
 ├── When caller is not council
 │   └── It should revert
 └── When caller is council
-    └── It should return true
+    └── It should not revert
 
 AccessManagerUnit::OnlyPendingCouncil
 ├── When caller is not pending council
 │   └── It should revert
 └── When caller is pending counci
-    └── It should return true
+    └── It should not revert
 

@@ -20,12 +20,8 @@ contract AccessManagerUnit is Helpers {
     accessManager.setAllStorageForTest(IHorizonStaking(horizonStaking), arbitrator, council, pendingCouncil);
   }
 
-  /**
-   * @notice Tests that onlyOperator reverts if the caller is not authorized and the service provider is not the sender
-   * @param _serviceProvider The service provider address
-   * @param _badCaller The address of the caller
-   */
   function test_OnlyOperatorRevertWhen_IsNotAuthorized(address _serviceProvider, address _badCaller) external {
+    // When is not authorized
     vm.assume(_serviceProvider != _badCaller);
 
     _mockAndExpect(
@@ -37,25 +33,20 @@ contract AccessManagerUnit is Helpers {
     );
 
     vm.prank(_badCaller);
+    // It should revert
     vm.expectRevert(IAccessManager.AccessManager_OnlyOperator.selector);
     accessManager.onlyOperatorForTest(_serviceProvider);
   }
 
-  /**
-   * @notice Tests that onlyOperator does not revert if the service provider is the sender
-   * @param _serviceProvider The service provider address
-   */
   function test_OnlyOperatorWhenServiceProviderIsAuthorized(address _serviceProvider) external {
+    // When service provider is authorized
     vm.prank(_serviceProvider);
+    // It should not revert
     assertEq(accessManager.onlyOperatorForTest(_serviceProvider), true);
   }
 
-  /**
-   * @notice Tests that onlyOperator does not revert if the operator is authorized
-   * @param _serviceProvider The service provider address
-   * @param _operator The operator address
-   */
   function test_OnlyOperatorWhenServiceProviderIsSender(address _serviceProvider, address _operator) external {
+    // When service provider is sender
     vm.assume(_serviceProvider != _operator);
 
     _mockAndExpect(
@@ -65,66 +56,58 @@ contract AccessManagerUnit is Helpers {
     );
 
     vm.prank(_operator);
+    // It should not revert
     assertEq(accessManager.onlyOperatorForTest(_serviceProvider), true);
   }
 
-  /**
-   * @notice Tests that onlyArbitrator reverts if the caller is not the arbitrator
-   * @param _badCaller The address of the caller
-   */
   function test_OnlyArbitratorRevertWhen_CallerIsNotArbitrator(address _badCaller) external {
+    // When caller is not arbitrator
     vm.assume(arbitrator != _badCaller);
 
     vm.prank(_badCaller);
+    // It should revert
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
     accessManager.onlyArbitratorForTest();
   }
 
-  /**
-   * @notice Tests that onlyArbitrator does not revert if the caller is the arbitrator
-   */
   function test_OnlyArbitratorWhenCallerIsArbitrator() external {
+    // When caller is arbitrator
     vm.prank(arbitrator);
+    // It should not revert
     assertEq(accessManager.onlyArbitratorForTest(), true);
   }
 
-  /**
-   * @notice Tests that onlyCouncil reverts if the caller is not the council
-   * @param _badCaller The address of the caller
-   */
   function test_OnlyCouncilRevertWhen_CallerIsNotCouncil(address _badCaller) external {
+    // When caller is not council
     vm.assume(council != _badCaller);
 
     vm.prank(_badCaller);
+    // It should revert
     vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     accessManager.onlyCouncilForTest();
   }
 
-  /**
-   * @notice Tests that onlyPendingCouncil does not revert if the caller is the pending council
-   */
   function test_OnlyCouncilWhenCallerIsCouncil() external {
+    // When caller is council
     vm.prank(council);
+    // It should not revert
     assertEq(accessManager.onlyCouncilForTest(), true);
   }
 
-  /**
-   * @notice Tests that onlyPendingCouncil reverts if the caller is not the pending council
-   * @param _badCaller The address of the caller
-   */
   function test_OnlyPendingCouncilRevertWhen_CallerIsNotPendingCouncil(address _badCaller) external {
+    // When caller is not pending council
     vm.assume(pendingCouncil != _badCaller);
 
     vm.prank(_badCaller);
+    // It should revert
     vm.expectRevert(IAccessManager.AccessManager_OnlyPendingCouncil.selector);
     accessManager.onlyPendingCouncilForTest();
   }
 
-  /**
-   * @notice Tests that onlyPendingCouncil does not revert if the caller is the pending council
-   */
-  function test_OnlyPendingCouncilWhenCallerIsPendingCounci() external {
+  function test_OnlyPendingCouncilWhenCallerIsPendingCouncil() external {
+    // When caller is pending council
     vm.prank(pendingCouncil);
+    // It should not revert
     assertEq(accessManager.onlyPendingCouncilForTest(), true);
   }
 }
