@@ -39,15 +39,24 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   /**
    * @notice Emitted when a proposal is finalized
    * @param _proposalId The ID of the proposal
+   * @param _epoch The epoch of the proposal
+   * @param _chainId The chain ID of the proposal
+   * @param _blockNumber The block number of the proposal
    */
-  event ProposalFinalized(uint256 indexed _proposalId);
+  event ProposalFinalized(
+    uint256 indexed _proposalId, uint256 indexed _epoch, string indexed _chainId, uint256 _blockNumber
+  );
 
   /**
    * @notice Emitted when a proposal is amended
    * @param _proposalId The ID of the proposal
+   * @param _epoch The epoch of the proposal
+   * @param _chainId The chain ID of the proposal
    * @param _blockNumber The block number of the proposal
    */
-  event ProposalAmended(uint256 indexed _proposalId, uint256 _blockNumber);
+  event ProposalAmended(
+    uint256 indexed _proposalId, uint256 indexed _epoch, string indexed _chainId, uint256 _blockNumber
+  );
 
   /*///////////////////////////////////////////////////////////////
                               EVENTS

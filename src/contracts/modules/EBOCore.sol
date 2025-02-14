@@ -48,7 +48,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
   /// @inheritdoc IEBOCore
   function dispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
-    Proposal storage _proposal = proposals[_proposalId];
+    Proposal memory _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Active) revert EBOCore_ProposalNotActive();
 
     if (disputes[_proposalId].disputer != address(0)) revert EBOCore_Dispute_ProposalAlreadyDisputed();
@@ -70,7 +70,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
       rewardPerWinningPledge: 0
     });
 
-    _proposal.status = ProposalStatus.Disputed;
+    proposals[_proposalId].status = ProposalStatus.Disputed;
 
     activeProposal[_proposal.epoch][_proposal.chainId] = 0;
 
@@ -106,7 +106,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
   /// @inheritdoc IEBOCore
   function finalize(uint256 _proposalId) external {
-    Proposal storage _proposal = proposals[_proposalId];
+    Proposal memory _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Active) revert EBOCore_ProposalNotActive();
 
     Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
@@ -117,18 +117,18 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
     _unbond({_bonder: _proposal.proposer, _amount: _parameters.proposalBondSize});
 
-    _proposal.status = ProposalStatus.Finalized;
+    proposals[_proposalId].status = ProposalStatus.Finalized;
 
-    emit ProposalFinalized(_proposalId);
+    emit ProposalFinalized(_proposalId, _proposal.epoch, _proposal.chainId, _proposal.blockNumber);
   }
 
   /// @inheritdoc IEBOCore
   function amendEpochBlock(uint256 _proposalId, uint256 _blockNumber) external onlyArbitrator {
-    Proposal storage _proposal = proposals[_proposalId];
+    Proposal memory _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Finalized) revert EBOCore_AmendEpochBlock_ProposalNotFinalized();
 
-    _proposal.blockNumber = _blockNumber;
+    proposals[_proposalId].blockNumber = _blockNumber;
 
-    emit ProposalAmended(_proposalId, _blockNumber);
+    emit ProposalAmended(_proposalId, _proposal.epoch, _proposal.chainId, _blockNumber);
   }
 }

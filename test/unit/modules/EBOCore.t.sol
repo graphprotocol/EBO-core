@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
-
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 import {EBOCore, IEBOCore} from 'contracts/modules/EBOCore.sol';
@@ -18,8 +16,6 @@ import {Helpers} from 'test/utils/Helpers.t.sol';
  * @title EBOCore Unit tests
  */
 contract EBOCoreUnit is Helpers {
-  using EnumerableSet for EnumerableSet.AddressSet;
-
   /// Contracts
   EBOCoreForTest public eboCore;
 
@@ -43,7 +39,7 @@ contract EBOCoreUnit is Helpers {
   function test_ProposeRevertWhen_CallerIsNotValidOperator() external {
     _mockAndExpect(horizonStaking, abi.encodeWithSelector(IHorizonStaking.isAuthorized.selector), abi.encode(false));
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyOperator.selector));
-    eboCore.propose(0, '', 0, caller);
+    eboCore.propose({_epoch: 0, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
   /**
@@ -57,7 +53,7 @@ contract EBOCoreUnit is Helpers {
 
     vm.prank(caller);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
-    eboCore.propose(_epoch, '', 0, caller);
+    eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
   /**
@@ -75,7 +71,7 @@ contract EBOCoreUnit is Helpers {
 
     vm.prank(caller);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
-    eboCore.propose(_epoch, '', 0, caller);
+    eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
   /**
@@ -87,7 +83,7 @@ contract EBOCoreUnit is Helpers {
 
     vm.prank(caller);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ChainNotAdded.selector));
-    eboCore.propose(_epoch, '', 0, caller);
+    eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
   /**
@@ -100,12 +96,12 @@ contract EBOCoreUnit is Helpers {
 
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_epoch));
 
-    eboCore.setActiveProposalForTest(_epoch, _chainId, 1);
+    eboCore.setActiveProposalForTest({_epoch: _epoch, _chainId: _chainId, _proposalId: 1});
     eboCore.setChainIdsAllowedForTest(_chainId);
 
     vm.prank(caller);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_ProposalAlreadyActive.selector));
-    eboCore.propose(_epoch, _chainId, 0, caller);
+    eboCore.propose({_epoch: _epoch, _chainId: _chainId, _blockNumber: 0, _serviceProvider: caller});
   }
 
   /**
@@ -134,16 +130,33 @@ contract EBOCoreUnit is Helpers {
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, caller, address(eboCore)),
       abi.encode(
-        IHorizonStaking.Provision(
-          _proposalBondSize, 0, 0, eboCore.MAX_VERIFIER_CUT(), uint64(_minThawingPeriod), 0, 0, 0
-        )
+        IHorizonStaking.Provision({
+          tokens: _proposalBondSize,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboCore.MAX_VERIFIER_CUT(),
+          thawingPeriod: uint64(_minThawingPeriod),
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
       )
     );
 
     uint256 _proposalId = 1;
 
     eboCore.setChainIdsAllowedForTest(_chainId);
-    eboCore.setParametersForTest(0, _proposalBondSize, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
+    eboCore.setParametersForTest({
+      _snapshotId: 0,
+      _proposalBondSize: _proposalBondSize,
+      _minThawingPeriod: _minThawingPeriod,
+      _pledgeBondSize: 0,
+      _pledgeWindow: 0,
+      _pledgeRefreshWindow: 0,
+      _pledgesMargin: 0,
+      _maxNumberOfPledges: 0,
+      _disputeWindow: 0
+    });
 
     vm.expectEmit();
     emit IEBOCore.ProposalCreated(_proposalId, _epoch, _chainId, _blockNumber, caller);
@@ -189,7 +202,7 @@ contract EBOCoreUnit is Helpers {
   function test_DisputeRevertWhen_CallerIsNotValidOperator() external {
     _mockAndExpect(horizonStaking, abi.encodeWithSelector(IHorizonStaking.isAuthorized.selector), abi.encode(false));
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyOperator.selector));
-    eboCore.dispute(0, caller);
+    eboCore.dispute({_proposalId: 0, _serviceProvider: caller});
   }
 
   /**
@@ -211,8 +224,22 @@ contract EBOCoreUnit is Helpers {
   function test_DisputeRevertWhen_ProposalIsAlreadyDisputed(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
-    eboCore.setDisputeForTest(_proposalId, caller, block.timestamp, 0);
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Active
+    });
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: caller,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
 
     vm.prank(caller);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_ProposalAlreadyDisputed.selector));
@@ -226,7 +253,16 @@ contract EBOCoreUnit is Helpers {
   function test_DisputeRevertWhen_DisputeWindowIsOver(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Active
+    });
 
     vm.prank(caller);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_DisputeWindowOver.selector));
@@ -247,14 +283,44 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
     _proposalBondSize = bound(_proposalBondSize, 1, type(uint128).max);
-    eboCore.setParametersForTest(0, _proposalBondSize, 0, 0, 0, 0, 0, 0, _disputeWindow);
 
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
+    eboCore.setParametersForTest({
+      _snapshotId: 0,
+      _proposalBondSize: _proposalBondSize,
+      _minThawingPeriod: 0,
+      _pledgeBondSize: 0,
+      _pledgeWindow: 0,
+      _pledgeRefreshWindow: 0,
+      _pledgesMargin: 0,
+      _maxNumberOfPledges: 0,
+      _disputeWindow: _disputeWindow
+    });
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Active
+    });
 
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, caller, address(eboCore)),
-      abi.encode(IHorizonStaking.Provision(_proposalBondSize, 0, 0, eboCore.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(
+        IHorizonStaking.Provision({
+          tokens: _proposalBondSize,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboCore.MAX_VERIFIER_CUT(),
+          thawingPeriod: 0,
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
+      )
     );
 
     vm.expectEmit();
@@ -283,7 +349,7 @@ contract EBOCoreUnit is Helpers {
     assertEq(_disputeNumberOfPledgesAgainstDispute, 0);
     assertEq(_disputeRewardPerWinningPledge, 0);
 
-    assertEq(eboCore.activeProposal(0, ''), 0);
+    assertEq(eboCore.activeProposal({_epoch: 0, _chainId: ''}), 0);
   }
 
   /**
@@ -294,7 +360,7 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyArbitrator.selector));
-    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(0));
+    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.None);
   }
 
   /**
@@ -320,7 +386,16 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _nextStatus = uint8(bound(_nextStatus, 0, 2));
 
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus(3));
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Escalated
+    });
 
     vm.prank(arbitrator);
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_InvalidStatus.selector));
@@ -334,7 +409,16 @@ contract EBOCoreUnit is Helpers {
   function test_ResolveWhenCalled(uint256 _proposalId) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
 
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus(3));
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Escalated
+    });
 
     vm.prank(arbitrator);
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
@@ -360,9 +444,27 @@ contract EBOCoreUnit is Helpers {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
 
-    eboCore.setParametersForTest(0, 0, 0, 0, 0, 0, 0, 0, _disputeWindow);
-
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
+    eboCore.setParametersForTest({
+      _snapshotId: 0,
+      _proposalBondSize: 0,
+      _minThawingPeriod: 0,
+      _pledgeBondSize: 0,
+      _pledgeWindow: 0,
+      _pledgeRefreshWindow: 0,
+      _pledgesMargin: 0,
+      _maxNumberOfPledges: 0,
+      _disputeWindow: _disputeWindow
+    });
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Active
+    });
 
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Finalize_DisputeWindowNotOver.selector));
     eboCore.finalize(_proposalId);
@@ -373,19 +475,45 @@ contract EBOCoreUnit is Helpers {
    * @param _proposalId The id of the proposal
    * @param _proposalBondSize The proposal bond size
    */
-  function test_FinalizeWhenCalledFinalizeAProposal(uint256 _proposalId, uint256 _proposalBondSize) external {
+  function test_FinalizeWhenCalledFinalizeAProposal(
+    uint256 _proposalId,
+    uint256 _epoch,
+    string memory _chainId,
+    uint256 _blockNumber,
+    uint256 _proposalBondSize
+  ) external {
     _proposalId = bound(_proposalId, 1, type(uint256).max);
+    _epoch = bound(_epoch, 1, type(uint64).max);
+    _blockNumber = bound(_blockNumber, 1, type(uint256).max);
     _proposalBondSize = bound(_proposalBondSize, 1, type(uint128).max);
 
-    eboCore.setParametersForTest(0, _proposalBondSize, 0, 0, 0, 0, 0, 0, 0);
-
-    eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
+    eboCore.setParametersForTest({
+      _snapshotId: 0,
+      _proposalBondSize: _proposalBondSize,
+      _minThawingPeriod: 0,
+      _pledgeBondSize: 0,
+      _pledgeWindow: 0,
+      _pledgeRefreshWindow: 0,
+      _pledgesMargin: 0,
+      _maxNumberOfPledges: 0,
+      _disputeWindow: 0
+    });
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: _epoch,
+      _chainId: _chainId,
+      _blockNumber: _blockNumber,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Active
+    });
     eboCore.setBondsForTest(caller, _proposalBondSize);
 
     vm.warp(block.timestamp + 1);
 
     vm.expectEmit();
-    emit IEBOCore.ProposalFinalized(_proposalId);
+    emit IEBOCore.ProposalFinalized(_proposalId, _epoch, _chainId, _blockNumber);
 
     vm.prank(caller);
     eboCore.finalize(_proposalId);
@@ -441,13 +569,20 @@ contract EBOCoreUnit is Helpers {
     uint256 _oldBlockNumber,
     uint256 _newBlockNumber
   ) external givenCallerIsArbitrator {
-    eboCore.setProposalForTest(
-      _proposalId, _epoch, _chainId, _oldBlockNumber, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Finalized
-    );
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: _epoch,
+      _chainId: _chainId,
+      _blockNumber: _oldBlockNumber,
+      _proposer: caller,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Finalized
+    });
 
     // It should emit ProposalAmended
     vm.expectEmit();
-    emit IEBOCore.ProposalAmended(_proposalId, _newBlockNumber);
+    emit IEBOCore.ProposalAmended(_proposalId, _epoch, _chainId, _newBlockNumber);
 
     eboCore.amendEpochBlock(_proposalId, _newBlockNumber);
 
