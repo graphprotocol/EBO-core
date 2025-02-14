@@ -49,7 +49,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
         _receiver = _resolveParams.disputer;
 
         if (_pledgesLength > 0) {
-          // Slash the pledgers of the losing side, after each slash the slashed users are unbonded
+          // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
           _slashPledges({
             _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
             _pledgersToSlash: _disputePledgersAgainst[_resolveParams.proposalId],
@@ -68,7 +68,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
         _receiver = _resolveParams.proposer;
 
         if (_pledgesLength > 0) {
-          // Slash the pledgers of the losing side, after each slash the slashed users are unbonded
+          // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
           _slashPledges({
             _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
             _pledgersToSlash: _disputePledgersFor[_resolveParams.proposalId],
@@ -104,7 +104,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   }
 
   /**
-   * @notice Slash and unbond the users of the losing dispute side
+   * @notice Slash and unbond the pledgers of the losing dispute side
    * @param _pledgeBondSize The bond size of the pledges
    * @param _pledgersToSlash The pledgers to slash
    * @param _pledgesToSlash The pledges to slash
@@ -122,7 +122,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       _pledgerToSlash = _pledgersToSlash.at(_i);
       _slashAmount = _pledgeBondSize * _pledgesToSlash[_pledgerToSlash];
 
-      // Slash the user and get the GRT slashed amount in the EBO contract
+      // Slash the bonder and get the GRT slashed amount in the EBO contract
       horizonStaking.slash({
         _serviceProvider: _pledgerToSlash,
         _tokens: _slashAmount,

@@ -46,7 +46,7 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(uint256 _epoch => mapping(string _chainId => uint256 _proposalId)) public activeProposal;
 
   /// @inheritdoc IEBOStorage
-  mapping(address _bonder => uint256 _usersBondSize) public usersBondSize;
+  mapping(address _bonder => uint256 _bondSize) public bonds;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => Proposal _proposal) public proposals;
@@ -70,12 +70,12 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(string _chainId => bool _allowed) public chainIdsAllowed;
 
   /**
-   * @notice Storing the users that have pledged for a dispute
+   * @notice Storing the pledgers that have pledged for a dispute
    */
   mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgersForDispute) internal _disputePledgersFor;
 
   /**
-   * @notice Storing the users that have pledged against a dispute
+   * @notice Storing the pledgers that have pledged against a dispute
    */
   mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgersAgainstDispute) internal _disputePledgersAgainst;
 }

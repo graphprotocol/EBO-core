@@ -152,7 +152,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     assertEq(eboDisputeEscalation.getDisputePledgersForLengthForTest(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), 0);
+    assertEq(eboDisputeEscalation.bonds(_pledger), 0);
   }
 
   /**
@@ -197,7 +197,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     assertEq(eboDisputeEscalation.getDisputePledgersForLengthForTest(_proposalId), 0);
     assertEq(eboDisputeEscalation.pledgerClaimed(_proposalId, _pledger), true);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), 0);
+    assertEq(eboDisputeEscalation.bonds(_pledger), 0);
   }
 
   /**
@@ -343,7 +343,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesForDispute, _pledgeCallMargin);
     assertEq(_numberOfPledgesAgainstDispute, 0);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize * _pledgeCallMargin);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize * _pledgeCallMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
 
@@ -400,7 +400,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesAgainstDispute, 2);
     assertEq(_numberOfPledgesForDispute, _pledgeFactor);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _amount);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _amount);
   }
 
   /**
@@ -462,7 +462,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
     assertEq(_numberOfPledgesForDispute, _pledgeFactor);
     assertEq(_numberOfPledgesAgainstDispute, 2);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize * _pledgeFactor);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize * _pledgeFactor);
   }
 
   /**
@@ -604,7 +604,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesForDispute, 0);
     assertEq(_numberOfPledgesAgainstDispute, _pledgeCallMargin);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize * _pledgeCallMargin);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize * _pledgeCallMargin);
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
   }
 
@@ -661,7 +661,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Disputed));
     assertEq(_numberOfPledgesForDispute, 2);
     assertEq(_numberOfPledgesAgainstDispute, _pledgeFactor);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _amount);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _amount);
   }
 
   /**
@@ -713,7 +713,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Escalated));
     assertEq(_numberOfPledgesForDispute, 1);
     assertEq(_numberOfPledgesAgainstDispute, 1);
-    assertEq(eboDisputeEscalation.usersBondSize(_pledger), _pledgeBondSize);
+    assertEq(eboDisputeEscalation.bonds(_pledger), _pledgeBondSize);
   }
 
   /**
@@ -773,18 +773,18 @@ contract EBODisputeEscalationUnit is Helpers {
   /**
    * @notice Create pledges for disputes
    * @param _proposalId The proposal ID
-   * @param _users The users
+   * @param _pledgers The pledgers
    */
-  function _createPledgesDisputes(uint256 _proposalId, address[] memory _users) internal {
-    for (uint256 _i; _i < _users.length; ++_i) {
+  function _createPledgesDisputes(uint256 _proposalId, address[] memory _pledgers) internal {
+    for (uint256 _i; _i < _pledgers.length; ++_i) {
       // Set the pledges for disputes
-      // If the user is even, then the user is for the dispute, else the user is against the dispute
+      // If the bonder is even, then the bonder is for the dispute, else the bonder is against the dispute
       if (_i % 2 == 0) {
-        eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _users[_i], 1);
-        eboDisputeEscalation.setDisputePledgersForForTest(_proposalId, _users[_i]);
+        eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledgers[_i], 1);
+        eboDisputeEscalation.setDisputePledgersForForTest(_proposalId, _pledgers[_i]);
       } else {
-        eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _users[_i], 1);
-        eboDisputeEscalation.setDisputePledgersAgainstForTest(_proposalId, _users[_i]);
+        eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledgers[_i], 1);
+        eboDisputeEscalation.setDisputePledgersAgainstForTest(_proposalId, _pledgers[_i]);
       }
     }
   }

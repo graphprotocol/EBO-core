@@ -124,13 +124,13 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the user total bonded amount
+   * @notice Sets the bonder total bonded amount
    *
    * @param _bonder The bonder address
-   * @param _usersBondSize The user total bonded amount
+   * @param _bondSize The bonder bonded amount
    */
-  function setUsersBondSizeForTest(address _bonder, uint256 _usersBondSize) external {
-    usersBondSize[_bonder] = _usersBondSize;
+  function setBondsForTest(address _bonder, uint256 _bondSize) external {
+    bonds[_bonder] = _bondSize;
   }
 
   /**

@@ -276,7 +276,7 @@ contract EBOCoreUnit is Helpers {
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
-    assertEq(eboCore.usersBondSize(caller), _proposalBondSize);
+    assertEq(eboCore.bonds(caller), _proposalBondSize);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));
 
     (address _disputeDisputer, uint256 _disputeCreatedAt, uint256 _disputeLastPledgeTimestamp,,) =
@@ -382,7 +382,7 @@ contract EBOCoreUnit is Helpers {
     eboCore.setParametersForTest(0, _proposalBondSize, 0, 0, 0, 0, 0, 0, 0);
 
     eboCore.setProposalForTest(_proposalId, 0, '', 0, caller, block.timestamp, 0, IEBOStorage.ProposalStatus.Active);
-    eboCore.setUsersBondSizeForTest(caller, _proposalBondSize);
+    eboCore.setBondsForTest(caller, _proposalBondSize);
 
     vm.warp(block.timestamp + 1);
 
@@ -394,7 +394,7 @@ contract EBOCoreUnit is Helpers {
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
-    assertEq(eboCore.usersBondSize(caller), 0);
+    assertEq(eboCore.bonds(caller), 0);
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
   }
 

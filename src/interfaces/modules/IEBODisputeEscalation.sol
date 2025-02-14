@@ -22,7 +22,7 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   event EscalationRewardClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _reward);
 
   /**
-   * @notice Emitted when a user pledges for a dispute
+   * @notice Emitted when a bonder pledges for a dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _amount The amount of pledges in favor of the dispute
@@ -30,7 +30,7 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
   /**
-   * @notice Emitted when a user pledges against a dispute
+   * @notice Emitted when a bonder pledges against a dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    * @param _amount The amount
@@ -97,7 +97,7 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   //////////////////////////////////////////////////////////////*/
   /**
    * @notice Claim the escalation reward
-   * @dev This function penalizes users who have pledged for the losing side
+   * @dev This function penalizes pledgers who have pledged for the losing side
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    */

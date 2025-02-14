@@ -69,8 +69,8 @@ contract DisputeManagerUnit is Helpers {
     disputeManager.setProposalForTest(
       _proposalId, 0, '', 0, proposer, _createdAt, 0, IEBOStorage.ProposalStatus.Disputed
     );
-    disputeManager.setUsersBondSizeForTest(disputer, _proposalBondSize);
-    disputeManager.setUsersBondSizeForTest(proposer, _proposalBondSize);
+    disputeManager.setBondsForTest(disputer, _proposalBondSize);
+    disputeManager.setBondsForTest(proposer, _proposalBondSize);
 
     disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
     disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
@@ -121,8 +121,8 @@ contract DisputeManagerUnit is Helpers {
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
     disputeManager.setProposalForTest(_proposalId, 0, '', 0, proposer, 0, 0, IEBOStorage.ProposalStatus.NoResolution);
-    disputeManager.setUsersBondSizeForTest(disputer, _proposalBondSize);
-    disputeManager.setUsersBondSizeForTest(proposer, _proposalBondSize);
+    disputeManager.setBondsForTest(disputer, _proposalBondSize);
+    disputeManager.setBondsForTest(proposer, _proposalBondSize);
 
     disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
     disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
@@ -173,10 +173,10 @@ contract DisputeManagerUnit is Helpers {
       IEBOStorage.Parameters(_proposalBondSize, 0, _pledgeBondSize, 0, 0, 0, 0, 0);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setUsersBondSizeForTest(disputer, _proposalBondSize);
-    disputeManager.setUsersBondSizeForTest(proposer, _proposalBondSize);
-    disputeManager.setUsersBondSizeForTest(pledgerAgainst, _pledgeBondSize);
-    disputeManager.setUsersBondSizeForTest(pledgerFor, _pledgeBondSize * 2);
+    disputeManager.setBondsForTest(disputer, _proposalBondSize);
+    disputeManager.setBondsForTest(proposer, _proposalBondSize);
+    disputeManager.setBondsForTest(pledgerAgainst, _pledgeBondSize);
+    disputeManager.setBondsForTest(pledgerFor, _pledgeBondSize * 2);
     disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
     disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
@@ -244,10 +244,10 @@ contract DisputeManagerUnit is Helpers {
       IEBOStorage.Parameters(_proposalBondSize, 0, _pledgeBondSize, 0, 0, 0, 0, 0);
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setUsersBondSizeForTest(proposer, _proposalBondSize);
-    disputeManager.setUsersBondSizeForTest(disputer, _proposalBondSize);
-    disputeManager.setUsersBondSizeForTest(pledgerFor, _pledgeBondSize * _pledgesForDispute);
-    disputeManager.setUsersBondSizeForTest(pledgerAgainst, _pledgeBondSize * _pledgesAgainstDispute);
+    disputeManager.setBondsForTest(proposer, _proposalBondSize);
+    disputeManager.setBondsForTest(disputer, _proposalBondSize);
+    disputeManager.setBondsForTest(pledgerFor, _pledgeBondSize * _pledgesForDispute);
+    disputeManager.setBondsForTest(pledgerAgainst, _pledgeBondSize * _pledgesAgainstDispute);
     disputeManager.setDisputeForTest(_proposalId, disputer, 0, 0);
     disputeManager.setEscalationForTest(_proposalId, _pledgesForDispute, _pledgesAgainstDispute);
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
@@ -350,9 +350,9 @@ contract DisputeManagerUnit is Helpers {
 
     assertEq(uint8(_proposalStatus), uint8(_expectedStatus));
 
-    assertEq(disputeManager.usersBondSize(disputer), 0);
+    assertEq(disputeManager.bonds(disputer), 0);
 
-    assertEq(disputeManager.usersBondSize(proposer), 0);
+    assertEq(disputeManager.bonds(proposer), 0);
   }
 }
 

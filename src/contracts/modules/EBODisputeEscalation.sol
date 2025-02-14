@@ -57,7 +57,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       revert EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim();
     }
 
-    // Send the user the amount they won by participating in the dispute
+    // Send the bonder the amount they won by participating in the dispute
     grt.safeTransfer(_pledger, _rewardAmount);
 
     emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount);

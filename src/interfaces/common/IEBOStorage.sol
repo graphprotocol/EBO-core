@@ -23,7 +23,7 @@ interface IEBOStorage {
    * @param Escalated The dispute is escalated
    * @param DisputerWon The Disputer won
    * @param DisputerLost The Disputer Lost
-   * @param NoResolution No resolution, no user is penalized
+   * @param NoResolution No resolution, no bonder is penalized
    * @param Finalized Finalized, the update is finalized and valid
    */
   enum ProposalStatus {
@@ -170,11 +170,11 @@ interface IEBOStorage {
   function activeProposal(uint256 _epoch, string calldata _chainId) external view returns (uint256 _proposalId);
 
   /**
-   * @notice Returns the total amount bonded by a user
+   * @notice Returns the total amount bonded by a bonder
    * @param _bonder The address of the bonder
-   * @return _usersBondSize The total amount bonded
+   * @return _bondSize The total amount bonded
    */
-  function usersBondSize(address _bonder) external view returns (uint256 _usersBondSize);
+  function bonds(address _bonder) external view returns (uint256 _bondSize);
 
   /**
    * @notice Returns the data of the proposal
@@ -227,7 +227,7 @@ interface IEBOStorage {
     );
 
   /**
-   * @notice Returns the amount of pledges of a user for a given dispute
+   * @notice Returns the amount of pledges of a bonder for a given dispute
    * @param _proposalId The ID of the proposal
    * @param _pledger The address of the pledger
    * @return _numPledges The number of pledges made by the pledger for the dispute
@@ -235,7 +235,7 @@ interface IEBOStorage {
   function pledgesForDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _numPledges);
 
   /**
-   * @notice Returns the amount of pledges of a user against a given dispute
+   * @notice Returns the amount of pledges of a bonder against a given dispute
    * @param _proposalId The ID of the proposal
    * @param _pledger The address of the pledger
    * @return _numPledges The number of pledges made by the pledger against the dispute
