@@ -26,17 +26,6 @@ contract EBOCoreUnit is Helpers {
   /// EOAs
   address public caller;
 
-  /// Events
-  event ProposalCreated(
-    uint256 indexed _proposalId,
-    uint256 indexed _epoch,
-    string indexed _chainId,
-    uint256 _blockNumber,
-    address _serviceProvider
-  );
-  event ProposalDisputed(uint256 indexed _proposalId);
-  event ProposalFinalized(uint256 indexed _proposalId);
-
   function setUp() public override {
     super.setUp();
     caller = makeAddr('caller');
@@ -157,7 +146,7 @@ contract EBOCoreUnit is Helpers {
     eboCore.setParametersForTest(0, _proposalBondSize, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
 
     vm.expectEmit();
-    emit ProposalCreated(_proposalId, _epoch, _chainId, _blockNumber, caller);
+    emit IEBOCore.ProposalCreated(_proposalId, _epoch, _chainId, _blockNumber, caller);
 
     vm.prank(caller);
     eboCore.propose(_epoch, _chainId, _blockNumber, caller);
@@ -269,7 +258,7 @@ contract EBOCoreUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit ProposalDisputed(_proposalId);
+    emit IEBOCore.ProposalDisputed(_proposalId);
 
     vm.prank(caller);
     eboCore.dispute(_proposalId, caller);
@@ -396,7 +385,7 @@ contract EBOCoreUnit is Helpers {
     vm.warp(block.timestamp + 1);
 
     vm.expectEmit();
-    emit ProposalFinalized(_proposalId);
+    emit IEBOCore.ProposalFinalized(_proposalId);
 
     vm.prank(caller);
     eboCore.finalize(_proposalId);

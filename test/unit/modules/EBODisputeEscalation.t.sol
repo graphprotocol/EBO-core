@@ -18,12 +18,6 @@ contract EBODisputeEscalationUnit is Helpers {
   /// Contracts
   EBODisputeEscalationForTest public eboDisputeEscalation;
 
-  /// Events
-  event EscalationRewardClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _reward);
-  event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
-  event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
-  event DisputeEscalated(uint256 indexed _proposalId);
-
   function setUp() public override {
     eboDisputeEscalation = new EBODisputeEscalationForTest();
 
@@ -134,7 +128,7 @@ contract EBODisputeEscalationUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount);
+    emit IEBODisputeEscalation.EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount);
 
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
 
@@ -175,7 +169,7 @@ contract EBODisputeEscalationUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount);
+    emit IEBODisputeEscalation.EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount);
 
     eboDisputeEscalation.claimEscalationReward(_proposalId, _pledger);
 
@@ -309,7 +303,7 @@ contract EBODisputeEscalationUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit PledgedForDispute(_proposalId, _pledger, _pledgeBondSize * _pledgesMargin);
+    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, _pledger, _pledgeBondSize * _pledgesMargin);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
@@ -369,7 +363,7 @@ contract EBODisputeEscalationUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit PledgedForDispute(_proposalId, _pledger, _amount);
+    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, _pledger, _amount);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
@@ -426,10 +420,10 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.setEscalationForTest(_proposalId, 0, 2, 0);
 
     vm.expectEmit();
-    emit DisputeEscalated(_proposalId);
+    emit IEBODisputeEscalation.DisputeEscalated(_proposalId);
 
     vm.expectEmit();
-    emit PledgedForDispute(_proposalId, _pledger, _pledgeBondSize * _pledgeFactor);
+    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, _pledger, _pledgeBondSize * _pledgeFactor);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
@@ -569,7 +563,7 @@ contract EBODisputeEscalationUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit PledgedAgainstDispute(_proposalId, _pledger, _pledgeBondSize * _pledgesMargin);
+    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, _pledger, _pledgeBondSize * _pledgesMargin);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
@@ -629,7 +623,7 @@ contract EBODisputeEscalationUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit PledgedAgainstDispute(_proposalId, _pledger, _amount);
+    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, _pledger, _amount);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
@@ -678,10 +672,10 @@ contract EBODisputeEscalationUnit is Helpers {
     );
 
     vm.expectEmit();
-    emit DisputeEscalated(_proposalId);
+    emit IEBODisputeEscalation.DisputeEscalated(_proposalId);
 
     vm.expectEmit();
-    emit PledgedAgainstDispute(_proposalId, _pledger, _pledgeBondSize);
+    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, _pledger, _pledgeBondSize);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);

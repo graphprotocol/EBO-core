@@ -15,20 +15,6 @@ contract EBOConfigUnit is Helpers {
   /// Contracts
   EBOConfigForTest public eboConfig;
 
-  /// Events
-  event ArbitratorSet(address indexed _arbitrator);
-  event PendingCouncilSet(address indexed _pendingCouncil);
-  event CouncilConfirmed(address indexed _council);
-  event GRTSet(IERC20 indexed _grt);
-  event HorizonStakingSet(IHorizonStaking indexed _horizonStaking);
-  event EpochManagerSet(IEpochManager indexed _epochManager);
-  event ParametersSet(
-    IEBOStorage.Parameters _parameters, uint256 indexed _parametersSnapshotId, uint256 _arbitratorResolutionWindow
-  );
-  event StartEpochSet(uint256 _startEpoch);
-  event ChainIdAdded(string indexed _chainId);
-  event ChainIdRemoved(string indexed _chainId);
-
   /// Variables
   mapping(bytes32 _encodedChainId => bool _allowed) internal _chainIdsAllowedForTest;
 
@@ -56,7 +42,7 @@ contract EBOConfigUnit is Helpers {
     vm.assume(_newArbitrator != arbitrator);
 
     vm.expectEmit();
-    emit ArbitratorSet(_newArbitrator);
+    emit IEBOConfig.ArbitratorSet(_newArbitrator);
 
     vm.prank(council);
     eboConfig.setArbitrator(_newArbitrator);
@@ -80,7 +66,7 @@ contract EBOConfigUnit is Helpers {
     vm.assume(_newPendingCouncil != pendingCouncil);
 
     vm.expectEmit();
-    emit PendingCouncilSet(_newPendingCouncil);
+    emit IEBOConfig.PendingCouncilSet(_newPendingCouncil);
 
     vm.prank(council);
     eboConfig.setPendingCouncil(_newPendingCouncil);
@@ -101,7 +87,7 @@ contract EBOConfigUnit is Helpers {
    */
   function test_ConfirmCouncilWhenCalledConfirmCouncil() external {
     vm.expectEmit();
-    emit CouncilConfirmed(pendingCouncil);
+    emit IEBOConfig.CouncilConfirmed(pendingCouncil);
 
     vm.prank(pendingCouncil);
     eboConfig.confirmCouncil();
@@ -125,7 +111,7 @@ contract EBOConfigUnit is Helpers {
    */
   function test_SetGRTWhenCalledSetGRT(IERC20 _newGRT) external {
     vm.expectEmit();
-    emit GRTSet(_newGRT);
+    emit IEBOConfig.GRTSet(_newGRT);
 
     vm.prank(arbitrator);
     eboConfig.setGRT(_newGRT);
@@ -148,7 +134,7 @@ contract EBOConfigUnit is Helpers {
    */
   function test_SetHorizonStakingWhenCalledSetHorizonStaking(IHorizonStaking _newHorizonStaking) external {
     vm.expectEmit();
-    emit HorizonStakingSet(_newHorizonStaking);
+    emit IEBOConfig.HorizonStakingSet(_newHorizonStaking);
 
     vm.prank(arbitrator);
     eboConfig.setHorizonStaking(_newHorizonStaking);
@@ -171,7 +157,7 @@ contract EBOConfigUnit is Helpers {
    */
   function test_SetEpochManagerWhenCalledSetEpochManager(IEpochManager _newEpochManager) external {
     vm.expectEmit();
-    emit EpochManagerSet(_newEpochManager);
+    emit IEBOConfig.EpochManagerSet(_newEpochManager);
 
     vm.prank(arbitrator);
     eboConfig.setEpochManager(_newEpochManager);
@@ -380,7 +366,7 @@ contract EBOConfigUnit is Helpers {
     uint256 _expectedSnapshotId = eboConfig.parametersSnapshotId() + 1;
 
     vm.expectEmit();
-    emit ParametersSet(_newParameters, _expectedSnapshotId, _newArbitratorResolutionWindow);
+    emit IEBOConfig.ParametersSet(_newParameters, _expectedSnapshotId, _newArbitratorResolutionWindow);
 
     vm.prank(arbitrator);
     eboConfig.setParameters(_newParameters, _newArbitratorResolutionWindow);
@@ -423,7 +409,7 @@ contract EBOConfigUnit is Helpers {
   function test_SetStartEpochWhenCalledSetStartEpoch(uint256 _newStartEpoch) external {
     _newStartEpoch = bound(_newStartEpoch, 1, type(uint32).max);
     vm.expectEmit();
-    emit StartEpochSet(_newStartEpoch);
+    emit IEBOConfig.StartEpochSet(_newStartEpoch);
 
     vm.prank(arbitrator);
     eboConfig.setStartEpoch(_newStartEpoch);
@@ -450,7 +436,7 @@ contract EBOConfigUnit is Helpers {
       _encodedChainId = keccak256(abi.encode(_chainIds[_i]));
       if (_chainIdsAllowedForTest[_encodedChainId] == false) {
         vm.expectEmit();
-        emit ChainIdAdded(_chainIds[_i]);
+        emit IEBOConfig.ChainIdAdded(_chainIds[_i]);
 
         _chainIdsAllowedForTest[_encodedChainId] = true;
       }
@@ -484,7 +470,7 @@ contract EBOConfigUnit is Helpers {
       if (!_chainIdsAllowedForTest[_encodedChainId]) {
         _chainIdsAllowedForTest[_encodedChainId] = true;
         vm.expectEmit();
-        emit ChainIdRemoved(_chainIds[_i]);
+        emit IEBOConfig.ChainIdRemoved(_chainIds[_i]);
       }
     }
 

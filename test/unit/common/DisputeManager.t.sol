@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {DisputeManager} from 'contracts/common/DisputeManager.sol';
+import {DisputeManager, IDisputeManager} from 'contracts/common/DisputeManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
@@ -20,9 +20,6 @@ contract DisputeManagerUnit is Helpers {
   address public pledgerAgainst;
   address public proposer;
   address public disputer;
-
-  /// Events
-  event DisputeResolved(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _proposalStatus);
 
   /// Variables
   IEBOStorage.ProposalStatus internal _status;
@@ -102,7 +99,7 @@ contract DisputeManagerUnit is Helpers {
 
     // It should emit DisputeResolved
     vm.expectEmit();
-    emit DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     vm.warp(block.timestamp + _createdAt + _minThawingPeriod + 1);
 
@@ -184,7 +181,7 @@ contract DisputeManagerUnit is Helpers {
 
     // It should emit DisputeResolved
     vm.expectEmit();
-    emit DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     disputeManager.disputeResolved(
       _proposalId,
@@ -278,7 +275,7 @@ contract DisputeManagerUnit is Helpers {
 
     // It should emit DisputeResolved
     vm.expectEmit();
-    emit DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     disputeManager.disputeResolved(
       _proposalId,
@@ -368,7 +365,7 @@ contract DisputeManagerUnit is Helpers {
 
     // It should emit DisputeResolved
     vm.expectEmit();
-    emit DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     disputeManager.disputeResolved(
       _proposalId,
