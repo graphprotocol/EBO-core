@@ -2,6 +2,8 @@
 pragma solidity 0.8.26;
 
 import {BondManager, IBondManager} from 'contracts/common/BondManager.sol';
+
+import {IEBOStorage} from 'interfaces/IEBO.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 import {Helpers} from 'test/utils/Helpers.t.sol';
@@ -86,7 +88,19 @@ contract BondManagerUnit is Helpers {
       abi.encode(_provisionData)
     );
 
-    bondManager.setParametersForTest(0, 0, _minThawingPeriod, 0, 0, 0, 0, 0, 0);
+    bondManager.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: _minThawingPeriod,
+        pledgeBondSize: 0,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 0,
+        disputeWindow: 0
+      })
+    });
 
     // It should revert
     vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidThawingPeriod.selector));

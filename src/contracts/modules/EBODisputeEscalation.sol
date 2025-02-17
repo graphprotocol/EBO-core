@@ -70,7 +70,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       revert EBODisputeEscalation_SettleDispute_ProposalNotDisputed();
     }
 
-    if (!_escalationTimeHasPassed(_dispute, _parameters)) {
+    if (!_pledgeWindowHasPassed(_dispute, _parameters)) {
       revert EBODisputeEscalation_SettleDispute_EscalationNotOver();
     }
 
@@ -109,7 +109,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     Dispute storage _dispute = disputes[_proposalId];
     Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
-    if (_escalationTimeHasPassed(_dispute, _parameters)) {
+    if (_pledgeWindowHasPassed(_dispute, _parameters)) {
       revert EBODisputeEscalation_Pledge_EscalationOver();
     }
 
@@ -168,5 +168,15 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
       emit DisputeEscalated(_proposalId);
     }
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
+    _pledgers = _disputePledgersFor[_proposalId].values();
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
+    _pledgers = _disputePledgersAgainst[_proposalId].values();
   }
 }

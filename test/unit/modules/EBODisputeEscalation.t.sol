@@ -80,7 +80,19 @@ contract EBODisputeEscalationUnit is Helpers {
     _forPledges = bound(_forPledges, _againstPledges + 1, type(uint32).max);
     uint256 _pledgeBondSize = 0;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, _minThawingPeriod, _pledgeBondSize, 0, 0, 0, 0, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: _minThawingPeriod,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 0,
+        disputeWindow: 0
+      })
+    });
     eboDisputeEscalation.setProposalForTest(
       _proposalId, 0, '', 0, address(0), 0, 0, IEBOStorage.ProposalStatus.DisputerWon
     );
@@ -244,8 +256,19 @@ contract EBODisputeEscalationUnit is Helpers {
     _pledgesMargin = bound(_pledgesMargin, 1, 4);
 
     uint256 _maxNumberOfPledges = 4;
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
-
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: _pledgesMargin,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 0
+      })
+    });
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
     // Set the proposal
@@ -283,7 +306,19 @@ contract EBODisputeEscalationUnit is Helpers {
     _pledgesMargin = bound(_pledgesMargin, 1, 4);
     uint256 _maxNumberOfPledges = 5;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: _pledgesMargin,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 0
+      })
+    });
 
     // Set the proposal max escalation to 1
     eboDisputeEscalation.setProposalForTest(
@@ -339,7 +374,19 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _maxNumberOfPledges = 5;
     uint256 _pledgesMargin = 2;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: _pledgesMargin,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 0
+      })
+    });
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -395,7 +442,19 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _maxNumberOfPledges = 2;
     uint256 _pledgesMargin = 2;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: _pledgesMargin,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 0
+      })
+    });
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -504,7 +563,19 @@ contract EBODisputeEscalationUnit is Helpers {
 
     uint256 _maxNumberOfPledges = 4;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, _maxNumberOfPledges, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 0
+      })
+    });
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -543,7 +614,19 @@ contract EBODisputeEscalationUnit is Helpers {
     _pledgesMargin = bound(_pledgesMargin, 1, 4);
     uint256 _maxNumberOfPledges = 5;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: _pledgesMargin,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 0
+      })
+    });
 
     // Set the proposal max escalation to 1
     eboDisputeEscalation.setProposalForTest(
@@ -599,7 +682,19 @@ contract EBODisputeEscalationUnit is Helpers {
     uint256 _maxNumberOfPledges = 5;
     uint256 _pledgesMargin = 2;
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, _pledgesMargin, _maxNumberOfPledges, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: _pledgesMargin,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 0
+      })
+    });
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 
@@ -653,7 +748,19 @@ contract EBODisputeEscalationUnit is Helpers {
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint32).max);
 
-    eboDisputeEscalation.setParametersForTest(0, 0, 0, _pledgeBondSize, 0, 0, 0, 1, 0);
+    eboDisputeEscalation.setParametersForTest({
+      _snapshotId: 0,
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: _pledgeBondSize,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 1,
+        disputeWindow: 0
+      })
+    });
 
     eboDisputeEscalation.setDisputeForTest(_proposalId, address(0), block.timestamp + 1, block.timestamp + 1);
 

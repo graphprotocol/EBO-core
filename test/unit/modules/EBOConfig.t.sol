@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {
-  EBOConfig, IEBOConfig, IEBOStorage, IERC20, IEpochManager, IHorizonStaking
-} from 'contracts/modules/EBOConfig.sol';
+import {EBOConfig, IEBOConfig, IERC20, IEpochManager, IHorizonStaking} from 'contracts/modules/EBOConfig.sol';
 
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
-
+import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
 import {Helpers} from 'test/utils/Helpers.t.sol';

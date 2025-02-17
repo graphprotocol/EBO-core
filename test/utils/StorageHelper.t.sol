@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {EBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
+import {EBOStorage, IEBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
@@ -81,36 +81,9 @@ contract StorageHelper is EBOStorage {
    * @notice Sets the snapshot parameters
    *
    * @param _snapshotId The snapshotId
-   * @param _proposalBondSize The proposal bond size
-   * @param _minThawingPeriod The min thawing period
-   * @param _pledgeBondSize The pledges bond size
-   * @param _pledgeWindow The pledge window
-   * @param _pledgeRefreshWindow The pledge refresh window
-   * @param _pledgesMargin The pledges margin
-   * @param _maxNumberOfPledges The max number of pledges
-   * @param _disputeWindow The dispute window
+   * @param _parameters The parameters
    */
-  function setParametersForTest(
-    uint256 _snapshotId,
-    uint256 _proposalBondSize,
-    uint256 _minThawingPeriod,
-    uint256 _pledgeBondSize,
-    uint256 _pledgeWindow,
-    uint256 _pledgeRefreshWindow,
-    uint256 _pledgesMargin,
-    uint256 _maxNumberOfPledges,
-    uint256 _disputeWindow
-  ) external {
-    Parameters memory _parameters = Parameters({
-      proposalBondSize: _proposalBondSize,
-      minThawingPeriod: _minThawingPeriod,
-      pledgeBondSize: _pledgeBondSize,
-      pledgeWindow: _pledgeWindow,
-      pledgeRefreshWindow: _pledgeRefreshWindow,
-      pledgesMargin: _pledgesMargin,
-      maxNumberOfPledges: _maxNumberOfPledges,
-      disputeWindow: _disputeWindow
-    });
+  function setParametersForTest(uint256 _snapshotId, IEBOStorage.Parameters memory _parameters) external {
     parametersSnapshots[_snapshotId] = _parameters;
   }
 
@@ -174,6 +147,8 @@ contract StorageHelper is EBOStorage {
    * @param _pledges The pledges
    */
   function setPledgesForDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
+    _disputePledgersFor[_proposalId].add(_pledger);
+    bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledges;
     pledgesForDispute[_proposalId][_pledger] = _pledges;
     disputes[_proposalId].numberOfPledgesForDispute += _pledges;
   }
@@ -186,6 +161,8 @@ contract StorageHelper is EBOStorage {
    * @param _pledges The pledges
    */
   function setPledgesAgainstDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
+    _disputePledgersAgainst[_proposalId].add(_pledger);
+    bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledges;
     pledgesAgainstDispute[_proposalId][_pledger] = _pledges;
     disputes[_proposalId].numberOfPledgesAgainstDispute += _pledges;
   }
@@ -339,5 +316,27 @@ contract StorageHelper is EBOStorage {
    */
   function getDisputePledgersAgainstLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
     _length = _disputePledgersAgainst[_proposalId].length();
+  }
+
+  /**
+   * @notice Gets the pledgers for dispute
+   *
+   * @param _proposalId The proposal ID
+   * @return _pledgers The pledgers
+   * @dev Although the pledges are exposed in EBODisputeEscalation the common contracts don't have access to it
+   */
+  function pledgersForDisputeForTest(uint256 _proposalId) external view returns (address[] memory _pledgers) {
+    _pledgers = _disputePledgersFor[_proposalId].values();
+  }
+
+  /**
+   * @notice Gets the pledgers against dispute
+   *
+   * @param _proposalId The proposal ID
+   * @return _pledgers The pledgers
+   * @dev Although the pledges are exposed in EBODisputeEscalation the common contracts don't have access to it
+   */
+  function pledgersAgainstDisputeForTest(uint256 _proposalId) external view returns (address[] memory _pledgers) {
+    _pledgers = _disputePledgersAgainst[_proposalId].values();
   }
 }

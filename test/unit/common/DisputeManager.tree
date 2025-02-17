@@ -1,25 +1,29 @@
 DisputeManagerUnit::ResolveDispute
-├── When exceed thawing period
-│   ├── It should refund disputer proposer and pledgers
-│   └── It should emit DisputeResolved
-├── When no resolution 
-│   ├── It should refund disputer proposer and pledgers
-│   └── It should emit DisputeResolved
-├── When disputer won 
-│   ├── It should pay disputer and pledgers for
-│   └── It should emit DisputeResolved
-└── When disputer lost 
-    ├── It should pay proposer and pledgers against
-    └── It should emit DisputeResolved
+├── When the thawing period has passed
+│   ├── It should unbond the disputer, proposer and pledgers
+│   └── It should emit the DisputeResolved event
+├── When the ProposalStatus is NoResolution
+│   ├── It should unbond the disputer, proposer and pledgers
+│   └── It should emit the DisputeResolved event
+├── When the ProposalStatus is DisputerWon
+│   ├── It should pay the disputer and slash the proposer 
+│   ├── It should slash the pledgers `against` the dispute
+│   ├── It should unbond the disputer, proposer and pledgers
+│   └── It should emit the DisputeResolved event
+└── When the ProposalStatus is DisputerLost
+    ├── It should pay the proposer and slash the disputer 
+    ├── It should slash the pledgers `for` the dispute
+    ├── It should unbond the disputer, proposer and pledgers
+    └── It should emit the DisputeResolved event
 
 DisputeManagerUnit::DisputeWindowHasPassed
-├── When dispute window has passed 
-│   └──  It should return true
-└── When dispute window has not passed
-    └──  It should return false
+├── When the period has elapsed
+│   └── It should return true
+└── When the period has not elapsed
+    └── It should return false
 
-DisputeManagerUnit::EscalationTimeHasPassed
-├── When escalation time has passed
-│   └──  It should return true
-└── When escalation time has not passed
-    └──  It should return false
+DisputeManagerUnit::PledgeWindowHasPassed
+├── When the period has elapsed
+│   └── It should return true
+└── When the period has not elapsed
+    └── It should return false

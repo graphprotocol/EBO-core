@@ -122,4 +122,18 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
    * @param _proposalId The proposal ID
    */
   function settleDispute(uint256 _proposalId) external;
+
+  /**
+   * @notice Get the pledgers for a dispute
+   * @param _proposalId The proposal ID
+   * @return _pledgers The pledgers
+   */
+  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgers);
+
+  /**
+   * @notice Get the pledgers against a dispute
+   * @param _proposalId The proposal ID
+   * @return _pledgers The pledgers
+   */
+  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgers);
 }

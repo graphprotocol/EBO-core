@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {IEBOConfig, IEBOStorage, IERC20, IEpochManager, IHorizonStaking} from 'interfaces/modules/IEBOConfig.sol';
+import {IEBOConfig, IERC20, IEpochManager, IHorizonStaking} from 'interfaces/modules/IEBOConfig.sol';
 
 import {AccessManager} from 'contracts/common/AccessManager.sol';
 
@@ -49,10 +49,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /// @inheritdoc IEBOConfig
-  function setParameters(
-    IEBOStorage.Parameters calldata _parameters,
-    uint256 _arbitratorResolutionWindow
-  ) external onlyArbitrator {
+  function setParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) external onlyArbitrator {
     _checkParameters(_parameters, _arbitratorResolutionWindow);
 
     uint256 _parametersSnapshotId = ++parametersSnapshotId;
@@ -92,10 +89,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
    * @param _parameters The parameters to check
    * @param _arbitratorResolutionWindow The arbitrator resolution window
    */
-  function _checkParameters(
-    IEBOStorage.Parameters calldata _parameters,
-    uint256 _arbitratorResolutionWindow
-  ) internal pure {
+  function _checkParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) internal pure {
     if (
       _parameters.proposalBondSize == 0 || _parameters.pledgeBondSize == 0 || _parameters.pledgesMargin == 0
         || _parameters.pledgeRefreshWindow == 0 || _parameters.disputeWindow == 0 || _parameters.minThawingPeriod == 0

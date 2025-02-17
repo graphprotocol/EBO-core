@@ -148,14 +148,16 @@ contract EBOCoreUnit is Helpers {
     eboCore.setChainIdsAllowedForTest(_chainId);
     eboCore.setParametersForTest({
       _snapshotId: 0,
-      _proposalBondSize: _proposalBondSize,
-      _minThawingPeriod: _minThawingPeriod,
-      _pledgeBondSize: 0,
-      _pledgeWindow: 0,
-      _pledgeRefreshWindow: 0,
-      _pledgesMargin: 0,
-      _maxNumberOfPledges: 0,
-      _disputeWindow: 0
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: _proposalBondSize,
+        minThawingPeriod: _minThawingPeriod,
+        pledgeBondSize: 0,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 0,
+        disputeWindow: 0
+      })
     });
 
     vm.expectEmit();
@@ -286,15 +288,18 @@ contract EBOCoreUnit is Helpers {
 
     eboCore.setParametersForTest({
       _snapshotId: 0,
-      _proposalBondSize: _proposalBondSize,
-      _minThawingPeriod: 0,
-      _pledgeBondSize: 0,
-      _pledgeWindow: 0,
-      _pledgeRefreshWindow: 0,
-      _pledgesMargin: 0,
-      _maxNumberOfPledges: 0,
-      _disputeWindow: _disputeWindow
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: _proposalBondSize,
+        minThawingPeriod: 0,
+        pledgeBondSize: 0,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 0,
+        disputeWindow: _disputeWindow
+      })
     });
+
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
       _epoch: 0,
@@ -446,15 +451,18 @@ contract EBOCoreUnit is Helpers {
 
     eboCore.setParametersForTest({
       _snapshotId: 0,
-      _proposalBondSize: 0,
-      _minThawingPeriod: 0,
-      _pledgeBondSize: 0,
-      _pledgeWindow: 0,
-      _pledgeRefreshWindow: 0,
-      _pledgesMargin: 0,
-      _maxNumberOfPledges: 0,
-      _disputeWindow: _disputeWindow
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: 0,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 0,
+        disputeWindow: _disputeWindow
+      })
     });
+
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
       _epoch: 0,
@@ -489,14 +497,16 @@ contract EBOCoreUnit is Helpers {
 
     eboCore.setParametersForTest({
       _snapshotId: 0,
-      _proposalBondSize: _proposalBondSize,
-      _minThawingPeriod: 0,
-      _pledgeBondSize: 0,
-      _pledgeWindow: 0,
-      _pledgeRefreshWindow: 0,
-      _pledgesMargin: 0,
-      _maxNumberOfPledges: 0,
-      _disputeWindow: 0
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: _proposalBondSize,
+        minThawingPeriod: 0,
+        pledgeBondSize: 0,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 0,
+        disputeWindow: 0
+      })
     });
     eboCore.setProposalForTest({
       _proposalId: _proposalId,

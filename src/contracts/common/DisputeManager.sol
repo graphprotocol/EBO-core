@@ -171,12 +171,12 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   }
 
   /**
-   * @notice Returns true if the escalation time has passed for a dispute
+   * @notice Returns true if the pledge window has passed for a dispute
    * @param _dispute The dispute
    * @param _parameters The parameters of the dispute
-   * @return _passed true if the escalation time has passed
+   * @return _passed true if the pledge window has passed
    */
-  function _escalationTimeHasPassed(
+  function _pledgeWindowHasPassed(
     Dispute memory _dispute,
     Parameters memory _parameters
   ) internal view returns (bool _passed) {
