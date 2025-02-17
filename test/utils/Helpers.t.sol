@@ -16,6 +16,14 @@ contract Helpers is Test {
   address public grt;
   address public epochManager;
 
+  /// EOAs
+  address public caller;
+  address public proposer;
+  address public disputer;
+  address public pledgerFor;
+  address public pledgerAgainst;
+  address public notProtocolActor;
+
   /**
    * @notice Sets up the contract state
    */
@@ -26,6 +34,13 @@ contract Helpers is Test {
     horizonStaking = makeAddr('horizonStaking');
     grt = makeAddr('grt');
     epochManager = makeAddr('epochManager');
+
+    caller = makeAddr('caller');
+    proposer = makeAddr('proposer');
+    disputer = makeAddr('disputer');
+    pledgerFor = makeAddr('pledgerFor');
+    pledgerAgainst = makeAddr('pledgerAgainst');
+    notProtocolActor = makeAddr('notProtocolActor');
   }
 
   /**

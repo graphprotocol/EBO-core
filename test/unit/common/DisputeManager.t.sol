@@ -15,12 +15,6 @@ contract DisputeManagerUnit is Helpers {
   /// Contracts
   DisputeManagerForTest public disputeManager;
 
-  /// EOAs
-  address public pledgerFor;
-  address public pledgerAgainst;
-  address public proposer;
-  address public disputer;
-
   /// Variables
   IEBOStorage.ProposalStatus internal _status;
 
@@ -76,8 +70,6 @@ contract DisputeManagerUnit is Helpers {
       _snapshotId: 0,
       _status: IEBOStorage.ProposalStatus.Disputed
     });
-    disputeManager.setBondsForTest(disputer, _proposalBondSize);
-    disputeManager.setBondsForTest(proposer, _proposalBondSize);
     disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
     disputeManager.setDisputeForTest({
@@ -156,8 +148,6 @@ contract DisputeManagerUnit is Helpers {
       _snapshotId: 0,
       _status: IEBOStorage.ProposalStatus.NoResolution
     });
-    disputeManager.setBondsForTest(disputer, _proposalBondSize);
-    disputeManager.setBondsForTest(proposer, _proposalBondSize);
     disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
     disputeManager.setDisputeForTest({
@@ -224,11 +214,19 @@ contract DisputeManagerUnit is Helpers {
       disputeWindow: 0
     });
 
+    disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
+
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setBondsForTest(disputer, _proposalBondSize);
-    disputeManager.setBondsForTest(proposer, _proposalBondSize);
-    disputeManager.setBondsForTest(pledgerAgainst, _pledgeBondSize);
-    disputeManager.setBondsForTest(pledgerFor, _pledgeBondSize * 2);
+    disputeManager.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: 0,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Disputed
+    });
     disputeManager.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
@@ -243,8 +241,6 @@ contract DisputeManagerUnit is Helpers {
     });
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
     disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
-    disputeManager.setDisputePledgersForForTest(_proposalId, pledgerFor);
-    disputeManager.setDisputePledgersAgainstForTest(_proposalId, pledgerAgainst);
 
     // It should slash the pledgers `against` the dispute
     _mockAndExpect(
@@ -308,12 +304,19 @@ contract DisputeManagerUnit is Helpers {
       maxNumberOfPledges: 0,
       disputeWindow: 0
     });
+    disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
 
     // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setBondsForTest(proposer, _proposalBondSize);
-    disputeManager.setBondsForTest(disputer, _proposalBondSize);
-    disputeManager.setBondsForTest(pledgerFor, _pledgeBondSize * _pledgesForDispute);
-    disputeManager.setBondsForTest(pledgerAgainst, _pledgeBondSize * _pledgesAgainstDispute);
+    disputeManager.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: 0,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Disputed
+    });
     disputeManager.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
@@ -328,8 +331,6 @@ contract DisputeManagerUnit is Helpers {
     });
     disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
     disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
-    disputeManager.setDisputePledgersForForTest(_proposalId, pledgerFor);
-    disputeManager.setDisputePledgersAgainstForTest(_proposalId, pledgerAgainst);
 
     // It should slash the pledgers `for` the dispute
     _mockAndExpect(

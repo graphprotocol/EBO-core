@@ -84,6 +84,7 @@ contract StorageHelper is EBOStorage {
    * @param _parameters The parameters
    */
   function setParametersForTest(uint256 _snapshotId, IEBOStorage.Parameters memory _parameters) external {
+    parametersSnapshotId = _snapshotId;
     parametersSnapshots[_snapshotId] = _parameters;
   }
 
@@ -137,6 +138,8 @@ contract StorageHelper is EBOStorage {
       parametersSnapshotId: _snapshotId,
       status: _status
     });
+
+    bonds[_proposer] += parametersSnapshots[_snapshotId].proposalBondSize;
   }
 
   /**
@@ -151,6 +154,7 @@ contract StorageHelper is EBOStorage {
     bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledges;
     pledgesForDispute[_proposalId][_pledger] = _pledges;
     disputes[_proposalId].numberOfPledgesForDispute += _pledges;
+    disputes[_proposalId].lastPledgeTimestamp = block.timestamp;
   }
 
   /**
@@ -165,6 +169,7 @@ contract StorageHelper is EBOStorage {
     bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledges;
     pledgesAgainstDispute[_proposalId][_pledger] = _pledges;
     disputes[_proposalId].numberOfPledgesAgainstDispute += _pledges;
+    disputes[_proposalId].lastPledgeTimestamp = block.timestamp;
   }
 
   /**
@@ -189,6 +194,8 @@ contract StorageHelper is EBOStorage {
       numberOfPledgesAgainstDispute: 0,
       rewardPerWinningPledge: 0
     });
+
+    bonds[_disputer] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].proposalBondSize;
   }
 
   /**
@@ -276,26 +283,6 @@ contract StorageHelper is EBOStorage {
    */
   function setStartEpochForTest(uint256 _startEpoch) external {
     startEpoch = _startEpoch;
-  }
-
-  /**
-   * @notice Sets the dispute pledgers for
-   *
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   */
-  function setDisputePledgersForForTest(uint256 _proposalId, address _pledger) external {
-    _disputePledgersFor[_proposalId].add(_pledger);
-  }
-
-  /**
-   * @notice Sets the dispute pledgers against
-   *
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   */
-  function setDisputePledgersAgainstForTest(uint256 _proposalId, address _pledger) external {
-    _disputePledgersAgainst[_proposalId].add(_pledger);
   }
 
   /**

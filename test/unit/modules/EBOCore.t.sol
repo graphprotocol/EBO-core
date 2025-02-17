@@ -6,6 +6,8 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 import {EBOCore, IEBOCore} from 'contracts/modules/EBOCore.sol';
 
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
+
+import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
 import {IEBOStorage, IEpochManager, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
@@ -19,123 +21,122 @@ contract EBOCoreUnit is Helpers {
   /// Contracts
   EBOCoreForTest public eboCore;
 
-  /// EOAs
-  address public caller;
+  struct ProposeTestParams {
+    uint64 epoch;
+    string chainId;
+    uint256 blockNumber;
+    uint256 proposalBondSize;
+    uint64 minThawingPeriod;
+    uint256 parametersSnapshotId;
+  }
+
+  IEBOStorage.Parameters public parameters;
 
   function setUp() public override {
     super.setUp();
-    caller = makeAddr('caller');
 
     eboCore = new EBOCoreForTest();
 
     eboCore.setEpochManagerForTest(IEpochManager(epochManager));
     eboCore.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
     eboCore.setArbitratorForTest(arbitrator);
+
+    parameters = IEBOStorage.Parameters({
+      proposalBondSize: 1e18 * 150_000,
+      minThawingPeriod: 2_592_000,
+      pledgeBondSize: 1e18 * 20_000,
+      pledgeWindow: 259_200,
+      pledgeRefreshWindow: 3600,
+      pledgesMargin: 1,
+      maxNumberOfPledges: 10,
+      disputeWindow: 604_800
+    });
+
+    eboCore.setParametersForTest({_snapshotId: 0, _parameters: parameters});
   }
 
-  /**
-   * @notice Revert when the caller is not a valid operator
-   */
-  function test_ProposeRevertWhen_CallerIsNotValidOperator() external {
+  function test_ProposeRevertWhen_TheCallerIsNotAValidOperator() external {
     _mockAndExpect(horizonStaking, abi.encodeWithSelector(IHorizonStaking.isAuthorized.selector), abi.encode(false));
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyOperator.selector));
+
+    // When the caller is not a valid operator
+    vm.prank(notProtocolActor);
     eboCore.propose({_epoch: 0, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
-  /**
-   * @notice Revert when the epoch is greater than the current epoch
-   * @param _epoch The epoch of the proposal
-   */
-  function test_ProposeRevertWhen_EpochIsGreaterThanTheCurrent(uint256 _epoch) external {
+  function test_ProposeRevertWhen_TheEpochIsGreaterThanTheCurrentEpoch(uint256 _epoch) external {
     _epoch = bound(_epoch, 1, type(uint128).max);
 
+    // When the epoch is greater than the current epoch
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(0));
 
     vm.prank(caller);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
     eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
-  /**
-   * @notice Revert when the epoch is lower than the start epoch
-   * @param _epoch The epoch of the proposal
-   * @param _startEpoch The start epoch to compare against
-   */
-  function test_ProposeRevertWhen_EpochIsLowerThanTheStartEpoch(uint256 _epoch, uint256 _startEpoch) external {
-    _epoch = bound(_epoch, 1, type(uint64).max);
-    _startEpoch = bound(_startEpoch, _epoch + 1, type(uint128).max);
+  function test_ProposeRevertWhen_TheEpochIsLessThanTheStartEpoch(uint64 _epoch, uint256 _startEpoch) external {
+    _startEpoch = bound(_startEpoch, uint256(_epoch) + 1, type(uint128).max);
 
+    // When the epoch is less than the start epoch
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_epoch));
 
     eboCore.setStartEpochForTest(_startEpoch);
 
     vm.prank(caller);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
     eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
-  /**
-   * @notice Revert when the chain is not added
-   * @param _epoch The epoch of the proposal
-   */
-  function test_ProposeRevertWhen_ChainIsNotAdded(uint256 _epoch) external {
+  function test_ProposeRevertWhen_TheChainIsNotAdded(uint256 _epoch) external {
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_epoch));
 
+    // When the chain is not added
+
     vm.prank(caller);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ChainNotAdded.selector));
     eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
-  /**
-   * @notice Revert when the proposal is active
-   * @param _epoch The epoch of the proposal
-   * @param _chainId The chain of the proposal
-   */
-  function test_ProposeRevertWhen_ProposalIsActive(uint256 _epoch, string memory _chainId) external {
-    _epoch = bound(_epoch, 1, type(uint64).max);
-
+  function test_ProposeRevertWhen_TheProposalIsAlreadyActive(uint64 _epoch, string memory _chainId) external {
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_epoch));
 
+    // When the proposal is already active
     eboCore.setActiveProposalForTest({_epoch: _epoch, _chainId: _chainId, _proposalId: 1});
     eboCore.setChainIdsAllowedForTest(_chainId);
 
     vm.prank(caller);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_ProposalAlreadyActive.selector));
     eboCore.propose({_epoch: _epoch, _chainId: _chainId, _blockNumber: 0, _serviceProvider: caller});
   }
 
-  /**
-   * @notice When called, it should create and store the proposal
-   * @param _epoch The epoch of the proposal
-   * @param _chainId The chain of the proposal
-   * @param _blockNumber The block number of the proposed chain ID
-   * @param _proposalBondSize The proposal bond size
-   * @param _minThawingPeriod The min thawing period
-   */
-  function test_ProposeWhenCalledCreateNewProposal(
-    uint256 _epoch,
-    string memory _chainId,
-    uint256 _blockNumber,
-    uint256 _proposalBondSize,
-    uint256 _minThawingPeriod
-  ) external {
-    _epoch = bound(_epoch, 1, type(uint64).max);
-    _blockNumber = bound(_blockNumber, 1, type(uint256).max);
-    _proposalBondSize = bound(_proposalBondSize, 1, type(uint256).max);
-    _minThawingPeriod = bound(_minThawingPeriod, 1, type(uint64).max);
+  function test_ProposeWhenAllThePreconditionsAreMet(ProposeTestParams memory _params) external {
+    _params.proposalBondSize = bound(_params.proposalBondSize, 1, type(uint256).max);
+    _params.minThawingPeriod = uint64(bound(uint256(_params.minThawingPeriod), 1, type(uint64).max));
 
-    _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_epoch));
+    _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_params.epoch));
 
+    // It should bond the proposal bond size of the bonder
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, caller, address(eboCore)),
       abi.encode(
         IHorizonStaking.Provision({
-          tokens: _proposalBondSize,
+          tokens: _params.proposalBondSize,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboCore.MAX_VERIFIER_CUT(),
-          thawingPeriod: uint64(_minThawingPeriod),
+          thawingPeriod: uint64(_params.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
           thawingPeriodPending: 0
@@ -143,14 +144,16 @@ contract EBOCoreUnit is Helpers {
       )
     );
 
-    uint256 _proposalId = 1;
+    uint256 _previousProposalId = eboCore.proposalId();
+    uint256 _newProposalId = _previousProposalId + 1;
 
-    eboCore.setChainIdsAllowedForTest(_chainId);
+    // When all the preconditions are met
+    eboCore.setChainIdsAllowedForTest(_params.chainId);
     eboCore.setParametersForTest({
-      _snapshotId: 0,
+      _snapshotId: _params.parametersSnapshotId,
       _parameters: IEBOStorage.Parameters({
-        proposalBondSize: _proposalBondSize,
-        minThawingPeriod: _minThawingPeriod,
+        proposalBondSize: _params.proposalBondSize,
+        minThawingPeriod: _params.minThawingPeriod,
         pledgeBondSize: 0,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
@@ -160,11 +163,12 @@ contract EBOCoreUnit is Helpers {
       })
     });
 
+    // It should emit ProposalCreated
     vm.expectEmit();
-    emit IEBOCore.ProposalCreated(_proposalId, _epoch, _chainId, _blockNumber, caller);
+    emit IEBOCore.ProposalCreated(_newProposalId, _params.epoch, _params.chainId, _params.blockNumber, caller);
 
     vm.prank(caller);
-    eboCore.propose(_epoch, _chainId, _blockNumber, caller);
+    eboCore.propose(_params.epoch, _params.chainId, _params.blockNumber, caller);
 
     (
       uint256 _proposalEpoch,
@@ -174,57 +178,56 @@ contract EBOCoreUnit is Helpers {
       uint256 _proposalCreatedAt,
       uint256 _parametersSnapshotId,
       IEBOStorage.ProposalStatus _status
-    ) = eboCore.proposals(_proposalId);
-
-    /// Variables to avoid stack too deep
-    uint256 _epochStackTooDeep = _epoch;
-    string memory _chainIdStackTooDeep = _chainId;
-    uint256 _blockNumberStackTooDeep = _blockNumber;
-    uint256 _proposalBondSizeStackTooDeep = _proposalBondSize;
-    uint256 _minThawingPeriodStackTooDeep = _minThawingPeriod;
-    uint256 _proposalIdStackTooDeep = _proposalId;
+    ) = eboCore.proposals(_newProposalId);
 
     (uint256 _proposalProposalBond, uint256 _proposalMinThawingPeriod,,,,,,) =
       eboCore.parametersSnapshots(_parametersSnapshotId);
 
-    assertEq(eboCore.activeProposal(_epochStackTooDeep, _chainIdStackTooDeep), _proposalIdStackTooDeep);
-    assertEq(_proposalEpoch, _epochStackTooDeep);
-    assertEq(_proposalChainId, _chainIdStackTooDeep);
-    assertEq(_proposalBlockNumber, _blockNumberStackTooDeep);
+    // It should increase the proposal id
+    assertEq(eboCore.proposalId(), _newProposalId);
+
+    // It should store the proposal id in the active proposal mapping for the epoch and the chain id
+    assertEq(eboCore.activeProposal(_params.epoch, _params.chainId), _newProposalId);
+
+    // It should create and store the proposal with the last proposal id and the last parameters snapshot id
+    assertEq(_proposalEpoch, _params.epoch);
+    assertEq(_proposalChainId, _params.chainId);
+    assertEq(_proposalBlockNumber, _params.blockNumber);
     assertEq(_proposalProposer, caller);
     assertEq(_proposalCreatedAt, block.timestamp);
-    assertEq(_proposalProposalBond, _proposalBondSizeStackTooDeep);
-    assertEq(_proposalMinThawingPeriod, _minThawingPeriodStackTooDeep);
+    assertEq(_proposalProposalBond, _params.proposalBondSize);
+    assertEq(_proposalMinThawingPeriod, _params.minThawingPeriod);
+    assertEq(_parametersSnapshotId, eboCore.parametersSnapshotId());
     assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Active));
   }
 
-  /**
-   * @notice Revert when the caller is not a valid operator
-   */
-  function test_DisputeRevertWhen_CallerIsNotValidOperator() external {
+  function test_DisputeRevertWhen_TheCallerIsNotAValidOperator() external {
     _mockAndExpect(horizonStaking, abi.encodeWithSelector(IHorizonStaking.isAuthorized.selector), abi.encode(false));
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyOperator.selector));
+
+    // When the caller is not a valid operator
+    vm.prank(notProtocolActor);
     eboCore.dispute({_proposalId: 0, _serviceProvider: caller});
   }
 
-  /**
-   * @notice Revert when the proposal is not active
-   * @param _proposalId The id of the proposal
-   */
-  function test_DisputeRevertWhen_ProposalIsNotActive(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-
+  function test_DisputeRevertWhen_TheProposalIsNotActive(uint256 _proposalId) external {
+    // When the proposal is not active
     vm.prank(caller);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalNotActive.selector));
     eboCore.dispute(_proposalId, caller);
   }
 
-  /**
-   * @notice Revert when the proposal is already disputed
-   * @param _proposalId The id of the proposal
-   */
-  function test_DisputeRevertWhen_ProposalIsAlreadyDisputed(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
+  function test_DisputeRevertWhen_TheDisputeWindowHasPassed(
+    uint256 _proposalId,
+    uint64 _disputeWindow,
+    uint256 _snapshotId
+  ) external {
+    parameters.disputeWindow = _disputeWindow;
+    eboCore.setParametersForTest({_snapshotId: _snapshotId, _parameters: parameters});
 
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
@@ -233,64 +236,36 @@ contract EBOCoreUnit is Helpers {
       _blockNumber: 0,
       _proposer: caller,
       _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Active
-    });
-    eboCore.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: caller,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
-    });
-
-    vm.prank(caller);
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_ProposalAlreadyDisputed.selector));
-    eboCore.dispute(_proposalId, caller);
-  }
-
-  /**
-   * @notice Revert when the dispute window is over
-   * @param _proposalId The id of the proposal
-   */
-  function test_DisputeRevertWhen_DisputeWindowIsOver(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-
-    eboCore.setProposalForTest({
-      _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: caller,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
+      _snapshotId: _snapshotId,
       _status: IEBOStorage.ProposalStatus.Active
     });
 
+    // When the dispute window has passed
+    vm.warp(block.timestamp + _disputeWindow);
+
     vm.prank(caller);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_DisputeWindowOver.selector));
     eboCore.dispute(_proposalId, caller);
   }
 
-  /**
-   * @notice When called, it should emit ProposalDisputed and create and store the dispute
-   * @param _proposalId The id of the proposal
-   * @param _disputeWindow The dispute window
-   * @param _proposalBondSize The proposal bond size
-   */
-  function test_DisputeWhenCalledDisputeAProposal(
+  function test_DisputeWhenAllThePreconditionsAreMet(
     uint256 _proposalId,
     uint256 _disputeWindow,
-    uint256 _proposalBondSize
+    uint256 _proposalBondSize,
+    uint64 _minThawingPeriod
   ) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
     _proposalBondSize = bound(_proposalBondSize, 1, type(uint128).max);
+    _minThawingPeriod = uint64(bound(_minThawingPeriod, 1, type(uint64).max));
 
+    // When all the preconditions are met
     eboCore.setParametersForTest({
       _snapshotId: 0,
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: _proposalBondSize,
-        minThawingPeriod: 0,
+        minThawingPeriod: _minThawingPeriod,
         pledgeBondSize: 0,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
@@ -311,16 +286,17 @@ contract EBOCoreUnit is Helpers {
       _status: IEBOStorage.ProposalStatus.Active
     });
 
+    // It should bond the proposal bond size of the bonder
     _mockAndExpect(
       horizonStaking,
-      abi.encodeWithSelector(IHorizonStaking.getProvision.selector, caller, address(eboCore)),
+      abi.encodeWithSelector(IHorizonStaking.getProvision.selector, disputer, address(eboCore)),
       abi.encode(
         IHorizonStaking.Provision({
           tokens: _proposalBondSize,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboCore.MAX_VERIFIER_CUT(),
-          thawingPeriod: 0,
+          thawingPeriod: _minThawingPeriod,
           createdAt: 0,
           maxVerifierCutPending: 0,
           thawingPeriodPending: 0
@@ -328,17 +304,24 @@ contract EBOCoreUnit is Helpers {
       )
     );
 
+    // It should emit ProposalDisputed event
     vm.expectEmit();
     emit IEBOCore.ProposalDisputed(_proposalId);
 
-    vm.prank(caller);
-    eboCore.dispute(_proposalId, caller);
+    vm.prank(disputer);
+    eboCore.dispute(_proposalId, disputer);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
-    assertEq(eboCore.bonds(caller), _proposalBondSize);
+    assertEq(eboCore.bonds(disputer), _proposalBondSize);
+
+    // It should set the proposal status to Disputed
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));
 
+    // It should delete the active proposal id from active proposal mapping for the epoch and the chain id
+    assertEq(eboCore.activeProposal({_epoch: 0, _chainId: ''}), 0);
+
+    // It should create and store the dispute
     (
       address _disputeDisputer,
       uint256 _disputeCreatedAt,
@@ -347,49 +330,49 @@ contract EBOCoreUnit is Helpers {
       uint256 _disputeNumberOfPledgesAgainstDispute,
       uint256 _disputeRewardPerWinningPledge
     ) = eboCore.disputes(_proposalId);
-    assertEq(_disputeDisputer, caller);
+    assertEq(_disputeDisputer, disputer);
     assertEq(_disputeCreatedAt, block.timestamp);
     assertEq(_disputeLastPledgeTimestamp, 0);
     assertEq(_disputeNumberOfPledgesForDispute, 0);
     assertEq(_disputeNumberOfPledgesAgainstDispute, 0);
     assertEq(_disputeRewardPerWinningPledge, 0);
-
-    assertEq(eboCore.activeProposal({_epoch: 0, _chainId: ''}), 0);
   }
 
-  /**
-   * @notice Revert when the caller is not arbitrator
-   * @param _proposalId The id of the proposal
-   */
-  function test_ResolveRevertWhen_CallerIsNotArbitrator(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
+  function test_ResolveRevertWhen_TheCallerIsNotTheArbitrator(uint256 _proposalId) external {
+    // When the caller is not the arbitrator
+    vm.prank(notProtocolActor);
 
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyArbitrator.selector));
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.None);
   }
 
-  /**
-   * @notice Revert when the proposal is not escalated
-   * @param _proposalId The id of the proposal
-   * @param _status The status to resolve the proposal
-   */
-  function test_ResolveRevertWhen_ProposalIsNotEscalated(uint256 _proposalId, uint8 _status) external {
-    _status = uint8(bound(_status, 0, 2));
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
+  function test_ResolveRevertWhen_TheProposalStatusIsNotEscalated(uint256 _proposalId, uint8 _status) external {
+    _status = uint8(bound(uint256(_status), 0, uint256(type(IEBOStorage.ProposalStatus).max)));
+
+    // When the proposal is not escalated
+    vm.assume(_status != uint8(IEBOStorage.ProposalStatus.Escalated));
 
     vm.prank(arbitrator);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_ProposalNotEscalated.selector));
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_status));
   }
 
-  /**
-   * @notice Revert when the status is not a valid status
-   * @param _proposalId The id of the proposal
-   * @param _nextStatus The next status
-   */
-  function test_ResolveRevertWhen_TheStatusIsNotValid(uint256 _proposalId, uint8 _nextStatus) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _nextStatus = uint8(bound(_nextStatus, 0, 2));
+  function test_ResolveRevertWhen_TheStatusIsNotAValidDisputeResolutionStatus(
+    uint256 _proposalId,
+    uint8 _invalidResolutionStatus
+  ) external {
+    _invalidResolutionStatus =
+      uint8(bound(uint256(_invalidResolutionStatus), 0, uint256(type(IEBOStorage.ProposalStatus).max)));
+
+    // When the status is not a valid dispute resolution status
+    vm.assume(
+      _invalidResolutionStatus != uint8(IEBOStorage.ProposalStatus.NoResolution)
+        && _invalidResolutionStatus != uint8(IEBOStorage.ProposalStatus.DisputerWon)
+        && _invalidResolutionStatus != uint8(IEBOStorage.ProposalStatus.DisputerLost)
+    );
 
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
@@ -403,52 +386,334 @@ contract EBOCoreUnit is Helpers {
     });
 
     vm.prank(arbitrator);
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_InvalidStatus.selector));
-    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_nextStatus));
+    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_invalidResolutionStatus));
   }
 
-  /**
-   * @notice When called, it should resolve the dispute
-   * @param _proposalId The id of the proposal
-   */
-  function test_ResolveWhenCalled(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-
+  function test_ResolveWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasNotPassed(uint256 _proposalId)
+    external
+  {
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
       _epoch: 0,
       _chainId: '',
       _blockNumber: 0,
-      _proposer: caller,
+      _proposer: proposer,
       _createdAt: block.timestamp,
       _snapshotId: 0,
       _status: IEBOStorage.ProposalStatus.Escalated
     });
 
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 2);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 1);
+
+    // It should slash the pledgers `against` the dispute
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector,
+        pledgerAgainst,
+        parameters.pledgeBondSize,
+        parameters.pledgeBondSize,
+        address(eboCore)
+      ),
+      ''
+    );
+
+    // It should slash the proposer and pay the disputer
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector, proposer, parameters.proposalBondSize, parameters.proposalBondSize, disputer
+      ),
+      ''
+    );
+
+    // It should emit the DisputeResolved event with the DisputerWon status
+    vm.expectEmit();
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+
     vm.prank(arbitrator);
-    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    // When the resolution status is DisputerWon and the min thawing period has not passed
+    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    (,,,,, uint256 _rewardPerWinningPledge) = eboCore.disputes(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to DisputerWon
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerWon));
+
+    // It should set the dispute reward per winning pledge
+    assertEq(_rewardPerWinningPledge, parameters.pledgeBondSize / 2);
   }
 
-  /**
-   * @notice Revert when the proposal is not active
-   * @param _proposalId The id of the proposal
-   */
-  function test_FinalizeRevertWhen_ProposalIsNotActive(uint256 _proposalId) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
+  function test_ResolveWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasNotPassed(uint256 _proposalId)
+    external
+  {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Escalated
+    });
 
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
+
+    // It should slash the pledgers `for` the dispute
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector,
+        pledgerFor,
+        parameters.pledgeBondSize,
+        parameters.pledgeBondSize,
+        address(eboCore)
+      ),
+      ''
+    );
+
+    // It should slash the disputer and pay the proposer
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector, disputer, parameters.proposalBondSize, parameters.proposalBondSize, proposer
+      ),
+      ''
+    );
+
+    // It should emit the DisputeResolved event
+    vm.expectEmit();
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+
+    vm.prank(arbitrator);
+
+    // When the resolution status is DisputerLost and the min thawing period has not passed
+    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    (,,,,, uint256 _rewardPerWinningPledge) = eboCore.disputes(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to DisputerLost
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerLost));
+
+    // It should set the dispute reward per winning pledge
+    assertEq(_rewardPerWinningPledge, parameters.pledgeBondSize / 2);
+  }
+
+  function test_ResolveWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasPassed(uint256 _proposalId)
+    external
+  {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Escalated
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 2);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 1);
+
+    // It should emit the DisputeResolved event with the NoResolution status
+    vm.expectEmit();
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+
+    // Min thawing period has passed
+    vm.warp(block.timestamp + parameters.minThawingPeriod + 1);
+
+    vm.prank(arbitrator);
+
+    // When the resolution status is DisputerWon and the min thawing period has passed
+    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to NoResolution
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
+  }
+
+  function test_ResolveWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasPassed(uint256 _proposalId)
+    external
+  {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Escalated
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
+
+    // It should emit the DisputeResolved event with the NoResolution status
+    vm.expectEmit();
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+
+    // Min thawing period has passed
+    vm.warp(block.timestamp + parameters.minThawingPeriod + 1);
+
+    vm.prank(arbitrator);
+
+    // When the resolution status is DisputerLost and the min thawing period has passed
+    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to NoResolution
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
+  }
+
+  function test_ResolveWhenTheResolutionStatusIsNoResolution(uint256 _proposalId) external {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _epoch: 0,
+      _chainId: '',
+      _blockNumber: 0,
+      _proposer: proposer,
+      _createdAt: block.timestamp,
+      _snapshotId: 0,
+      _status: IEBOStorage.ProposalStatus.Escalated
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
+
+    // It should emit the DisputeResolved event with the NoResolution status
+    vm.expectEmit();
+    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+
+    // Min thawing period has passed
+    vm.warp(block.timestamp + parameters.minThawingPeriod);
+
+    vm.prank(arbitrator);
+
+    // When the resolution status is NoResolution
+    eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to NoResolution
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
+  }
+
+  function test_FinalizeRevertWhen_TheProposalIsNotActive(uint256 _proposalId) external {
+    // When the proposal is not active
+
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalNotActive.selector));
     eboCore.finalize(_proposalId);
   }
 
-  /**
-   * @notice Revert when the dispute window is not over
-   * @param _proposalId The id of the proposal
-   * @param _disputeWindow The dispute window
-   */
-  function test_FinalizeRevertWhen_DisputeWindowIsNotOver(uint256 _proposalId, uint256 _disputeWindow) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
+  function test_FinalizeRevertWhen_TheDisputeWindowHasNotPassed(uint256 _proposalId, uint256 _disputeWindow) external {
     _disputeWindow = bound(_disputeWindow, block.timestamp + 1, type(uint128).max);
 
+    // When the dispute window has not passed
     eboCore.setParametersForTest({
       _snapshotId: 0,
       _parameters: IEBOStorage.Parameters({
@@ -474,111 +739,77 @@ contract EBOCoreUnit is Helpers {
       _status: IEBOStorage.ProposalStatus.Active
     });
 
+    // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Finalize_DisputeWindowNotOver.selector));
     eboCore.finalize(_proposalId);
   }
 
-  /**
-   * @notice When called, it should emit ProposalFinalized and release the proposer bond
-   * @param _proposalId The id of the proposal
-   * @param _proposalBondSize The proposal bond size
-   */
-  function test_FinalizeWhenCalledFinalizeAProposal(
+  function test_FinalizeWhenAllThePreconditionsAreMet(
     uint256 _proposalId,
-    uint256 _epoch,
+    uint64 _epoch,
     string memory _chainId,
-    uint256 _blockNumber,
-    uint256 _proposalBondSize
+    uint256 _blockNumber
   ) external {
-    _proposalId = bound(_proposalId, 1, type(uint256).max);
-    _epoch = bound(_epoch, 1, type(uint64).max);
-    _blockNumber = bound(_blockNumber, 1, type(uint256).max);
-    _proposalBondSize = bound(_proposalBondSize, 1, type(uint128).max);
-
-    eboCore.setParametersForTest({
-      _snapshotId: 0,
-      _parameters: IEBOStorage.Parameters({
-        proposalBondSize: _proposalBondSize,
-        minThawingPeriod: 0,
-        pledgeBondSize: 0,
-        pledgeWindow: 0,
-        pledgeRefreshWindow: 0,
-        pledgesMargin: 0,
-        maxNumberOfPledges: 0,
-        disputeWindow: 0
-      })
-    });
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
       _epoch: _epoch,
       _chainId: _chainId,
       _blockNumber: _blockNumber,
-      _proposer: caller,
+      _proposer: proposer,
       _createdAt: block.timestamp,
       _snapshotId: 0,
       _status: IEBOStorage.ProposalStatus.Active
     });
-    eboCore.setBondsForTest(caller, _proposalBondSize);
 
-    vm.warp(block.timestamp + 1);
+    vm.warp(block.timestamp + parameters.disputeWindow);
 
+    // It should emit the ProposalFinalized event
     vm.expectEmit();
     emit IEBOCore.ProposalFinalized(_proposalId, _epoch, _chainId, _blockNumber);
 
-    vm.prank(caller);
     eboCore.finalize(_proposalId);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
-    assertEq(eboCore.bonds(caller), 0);
+    //It should set the proposal status to Finalized
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
+
+    // It should unbond the proposer bond
+    assertEq(eboCore.bonds(proposer), 0);
   }
 
-  /**
-   * @notice Revert when the caller is not arbitrator
-   * @param _proposalId The ID of the proposal
-   * @param _blockNumber The amending block number for the proposal
-   */
-  function test_AmendEpochBlockRevertWhen_CallerIsNotArbitrator(uint256 _proposalId, uint256 _blockNumber) external {
+  function test_AmendEpochBlockRevertWhen_TheCallerIsNotTheArbitrator(
+    uint256 _proposalId,
+    uint256 _blockNumber
+  ) external {
     // It should revert
     vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyArbitrator.selector));
     eboCore.amendEpochBlock(_proposalId, _blockNumber);
   }
 
-  modifier givenCallerIsArbitrator() {
+  modifier givenCallerIsTheArbitrator() {
     vm.startPrank(arbitrator);
     _;
   }
 
-  /**
-   * @notice Revert when the proposal is not finalized
-   * @param _proposalId The ID of the proposal
-   * @param _blockNumber The amending block number for the proposal
-   */
-  function test_AmendEpochBlockRevertWhen_ProposalIsNotFinalized(
+  function test_AmendEpochBlockRevertWhen_TheProposalIsNotFinalized(
     uint256 _proposalId,
     uint256 _blockNumber
-  ) external givenCallerIsArbitrator {
+  ) external givenCallerIsTheArbitrator {
+    // When the proposal is not finalized
     // It should revert
     vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_AmendEpochBlock_ProposalNotFinalized.selector));
     eboCore.amendEpochBlock(_proposalId, _blockNumber);
   }
 
-  /**
-   * @notice When called, it should emit ProposalAmended and update proposal data
-   * @param _proposalId The ID of the proposal
-   * @param _epoch The epoch of the proposal
-   * @param _chainId The chain ID of the proposal
-   * @param _oldBlockNumber The block number of the proposal
-   * @param _newBlockNumber The amending block number for the proposal
-   */
-  function test_AmendEpochBlockWhenProposalIsFinalized(
+  function test_AmendEpochBlockWhenTheProposalIsFinalized(
     uint256 _proposalId,
     uint256 _epoch,
     string memory _chainId,
     uint256 _oldBlockNumber,
     uint256 _newBlockNumber
-  ) external givenCallerIsArbitrator {
+  ) external givenCallerIsTheArbitrator {
+    // When the proposal is finalized
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
       _epoch: _epoch,
@@ -590,7 +821,7 @@ contract EBOCoreUnit is Helpers {
       _status: IEBOStorage.ProposalStatus.Finalized
     });
 
-    // It should emit ProposalAmended
+    // It should emit ProposalAmended event
     vm.expectEmit();
     emit IEBOCore.ProposalAmended(_proposalId, _epoch, _chainId, _newBlockNumber);
 

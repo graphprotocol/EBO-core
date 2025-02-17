@@ -51,8 +51,6 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
     Proposal memory _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Active) revert EBOCore_ProposalNotActive();
 
-    if (disputes[_proposalId].disputer != address(0)) revert EBOCore_Dispute_ProposalAlreadyDisputed();
-
     Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
     if (_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {

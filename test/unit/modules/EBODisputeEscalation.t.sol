@@ -862,10 +862,8 @@ contract EBODisputeEscalationUnit is Helpers {
       // If the bonder is even, then the bonder is for the dispute, else the bonder is against the dispute
       if (_i % 2 == 0) {
         eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, _pledgers[_i], 1);
-        eboDisputeEscalation.setDisputePledgersForForTest(_proposalId, _pledgers[_i]);
       } else {
         eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, _pledgers[_i], 1);
-        eboDisputeEscalation.setDisputePledgersAgainstForTest(_proposalId, _pledgers[_i]);
       }
     }
   }

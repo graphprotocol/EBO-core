@@ -1,56 +1,100 @@
 EBOCoreUnit::Propose
-├── When caller is not valid operator
+├── When the caller is not a valid operator
 │   └── It should revert
-├── When epoch is greater than the current
+├── When the epoch is greater than the current epoch
 │   └── It should revert
-├── When epoch is lower than the start epoch
+├── When the epoch is less than the start epoch
 │   └── It should revert
-├── When chain is not added
+├── When the chain is not added
 │   └── It should revert
-├── When proposal is active
+├── When the proposal is already active
 │   └── It should revert
-└── When called create new proposal
+└── When all the preconditions are met
     ├── It should emit ProposalCreated
-    └── It should create and store the proposal
+    ├── It should bond the proposal bond size of the bonder
+    ├── It should increase the proposal id
+    ├── It should store the proposal id in the active proposal mapping for the epoch and the chain id
+    └── It should create and store the proposal with the last proposal id and the last parameters snapshot id
 
 EBOCoreUnit::Dispute
-├── When caller is not valid operator
+├── When the caller is not a valid operator
 │   └── It should revert
-├── When proposal is not active
+├── When the proposal is not active
 │   └── It should revert
-├── When proposal is already disputed
+├── When the dispute window has passed
 │   └── It should revert
-├── When dispute window is over
-│   └── It should revert
-└── When called dispute a proposal
-    ├── It should emit ProposalDisputed
+└── When all the preconditions are met
+    ├── It should emit ProposalDisputed event
+    ├── It should bond the proposal bond size of the bonder
+    ├── It should set the proposal status to Disputed
+    ├── It should delete the active proposal id from active proposal mapping for the epoch and the chain id
     └── It should create and store the dispute
 
 EBOCoreUnit::Resolve
-├── When caller is not arbitrator
+├── When the caller is not the arbitrator
 │   └── It should revert
-├── When proposal is not escalated
+├── When the proposal status is not escalated
 │   └── It should revert
-├── When the status is not valid
+├── When the status is not a valid dispute resolution status
 │   └── It should revert
-└── When called
-    └── It should resolve dispute
+├── When the resolution status is DisputerWon and the min thawing period has not passed
+│   ├── It should emit the DisputeResolved event with the DisputerWon status
+│   ├── It should slash the pledgers `against` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should slash the proposer and pay the disputer
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   ├── It should set the proposal status to DisputerWon
+│   └── It should set the dispute reward per winning pledge
+├── When the resolution status is DisputerLost and the min thawing period has not passed
+│   ├── It should emit the DisputeResolved event with DisputerLost status
+│   ├── It should slash the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should slash the disputer and pay the proposer
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   ├── It should set the proposal status to DisputerLost
+│   └── It should set the dispute reward per winning pledge
+├── When the resolution status is DisputerWon and the min thawing period has passed
+│   ├── It should emit the DisputeResolved event with NoResolution status
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   └── It should set the proposal status to NoResolution
+├── When the resolution status is DisputerLost and the min thawing period has passed
+│   ├── It should emit the DisputeResolved event with NoResolution status
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   └── It should set the proposal status to NoResolution
+└── When the resolution status is NoResolution 
+    ├── It should emit the DisputeResolved event with NoResolution status
+    ├── It should unbond the pledgers `for` the dispute
+    ├── It should unbond the pledgers `against` the dispute
+    ├── It should unbond the disputer
+    ├── It should unbond the proposer 
+    └── It should set the proposal status to NoResolution
 
 EBOCoreUnit::Finalize
-├── When proposal is not active
+├── When the proposal is not active
 │   └── It should revert
-├── When dispute window is not over
+├── When the dispute window has not passed
 │   └── It should revert
-└── When called finalize a proposal
-    ├── It should emit ProposalFinalized
-    └── It should release the proposer bond
+└── When all the preconditions are met 
+    ├── It should emit ProposalFinalized event
+    ├── It should set the proposal status to Finalized
+    └── It should unbond the proposer bond
 
 EBOCoreUnit::AmendEpochBlock
-├── When caller is not arbitrator
+├── When the caller is not the arbitrator
 │   └── It should revert
-└── Given caller is arbitrator
-    ├── When proposal is not finalized
+└── Given caller is the arbitrator
+    ├── When the proposal is not finalized
     │   └── It should revert
-    └── When proposal is finalized
-        ├── It should emit ProposalAmended
+    └── When the proposal is finalized
+        ├── It should emit ProposalAmended event
         └── It should update the block number of the proposal

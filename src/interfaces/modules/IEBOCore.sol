@@ -78,11 +78,6 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   error EBOCore_Propose_ProposalAlreadyActive();
 
   /**
-   * @notice Thrown when disputing and the proposal is already disputed
-   */
-  error EBOCore_Dispute_ProposalAlreadyDisputed();
-
-  /**
    * @notice Thrown when disputing and the dispute window is over
    */
   error EBOCore_Dispute_DisputeWindowOver();
