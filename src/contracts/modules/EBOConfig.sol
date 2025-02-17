@@ -99,7 +99,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     }
 
     if (_parameters.pledgesMargin > _parameters.maxNumberOfPledges) {
-      revert EBOConfig_SetParameters_PledgeMarginExceedsMaxPledges();
+      revert EBOConfig_SetParameters_PledgeMarginExceedsMaxNumberOfPledges();
     }
 
     if (_parameters.pledgeRefreshWindow > _parameters.pledgeWindow) {

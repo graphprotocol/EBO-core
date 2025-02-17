@@ -90,9 +90,9 @@ interface IEBOConfig is IAccessManager {
   error EBOConfig_SetParameters_ParametersCannotBeZero();
 
   /**
-   * @notice Thrown when set parameters with a pledge margin that exceeds the max pledges
+   * @notice Thrown when set parameters with a pledge margin that exceeds the max number of pledges
    */
-  error EBOConfig_SetParameters_PledgeMarginExceedsMaxPledges();
+  error EBOConfig_SetParameters_PledgeMarginExceedsMaxNumberOfPledges();
 
   /**
    * @notice Thrown when set parameters with a pledge refresh window that exceeds the pledge window

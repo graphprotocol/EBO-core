@@ -244,7 +244,7 @@ contract EBOConfigUnit is Helpers {
     _maxNumberOfPledges = bound(_maxNumberOfPledges, 1, type(uint32).max);
     _pledgesMargin = bound(_pledgesMargin, _maxNumberOfPledges + 1, type(uint64).max);
 
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeMarginExceedsMaxPledges.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeMarginExceedsMaxNumberOfPledges.selector);
     vm.prank(arbitrator);
     eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, _pledgesMargin, _maxNumberOfPledges, 1), 1);
   }
