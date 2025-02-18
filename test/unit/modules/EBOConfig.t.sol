@@ -11,6 +11,7 @@ import {Helpers} from 'test/utils/Helpers.t.sol';
 
 contract EBOConfigUnit is Helpers {
   /// Contracts
+
   EBOConfigForTest public eboConfig;
 
   /// Variables
@@ -23,413 +24,574 @@ contract EBOConfigUnit is Helpers {
     eboConfig.setCouncilForTest(council);
     eboConfig.setArbitratorForTest(arbitrator);
     eboConfig.setPendingCouncilForTest(pendingCouncil);
+    eboConfig.setGRTForTest(IERC20(grt));
+    eboConfig.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
+    eboConfig.setEpochManagerForTest(IEpochManager(epochManager));
   }
 
-  /**
-   * @notice Tests revert when caller is not council
-   */
-  function test_SetArbitratorRevertWhen_CallerIsNotCouncil() external {
+  function test_SetArbitratorRevertWhen_TheCallerIsNotTheCouncil() external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
     vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     eboConfig.setArbitrator(arbitrator);
   }
 
-  /**
-   * @notice Tests that the arbitrator can be set
-   */
-  function test_SetArbitratorWhenCalledSetArbitrator(address _newArbitrator) external {
+  modifier givenTheCallerIsTheCouncil() {
+    vm.startPrank(council);
+    _;
+  }
+
+  function test_SetArbitratorRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+    // When the address is already set
+
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    eboConfig.setArbitrator(arbitrator);
+  }
+
+  function test_SetArbitratorWhenTheAddressIsNotSet(address _newArbitrator) external givenTheCallerIsTheCouncil {
+    // When the address is not set
     vm.assume(_newArbitrator != arbitrator);
 
+    // It should emit the ArbitratorSet event
     vm.expectEmit();
     emit IEBOConfig.ArbitratorSet(_newArbitrator);
 
-    vm.prank(council);
     eboConfig.setArbitrator(_newArbitrator);
 
+    // It should set the arbitrator
     assertEq(eboConfig.arbitrator(), _newArbitrator);
   }
 
-  /**
-   * @notice Tests revert when caller is not council
-   */
-  function test_SetPendingCouncilRevertWhen_CallerIsNotCouncil() external {
+  function test_SetPendingCouncilRevertWhen_TheCallerIsNotTheCouncil() external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
     vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     eboConfig.setPendingCouncil(pendingCouncil);
   }
 
-  /**
-   * @notice Tests that the pending council can be set
-   * @param _newPendingCouncil The new pending council
-   */
-  function test_SetPendingCouncilWhenCalledSetPendingCouncil(address _newPendingCouncil) external {
+  function test_SetPendingCouncilRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+    // When the address is already set
+
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    eboConfig.setPendingCouncil(pendingCouncil);
+  }
+
+  function test_SetPendingCouncilWhenTheAddressIsNotSet(address _newPendingCouncil) external givenTheCallerIsTheCouncil {
+    // When the address is not set
     vm.assume(_newPendingCouncil != pendingCouncil);
 
+    // It should emit the PendingCouncilSet event
     vm.expectEmit();
     emit IEBOConfig.PendingCouncilSet(_newPendingCouncil);
 
-    vm.prank(council);
     eboConfig.setPendingCouncil(_newPendingCouncil);
 
+    // It should set the pending council
     assertEq(eboConfig.pendingCouncil(), _newPendingCouncil);
   }
 
-  /**
-   * @notice Tests revert when caller is not pending council
-   */
-  function test_ConfirmCouncilRevertWhen_CallerIsNotPendingCouncil() external {
+  function test_ConfirmCouncilRevertWhen_TheCallerIsNotThePendingCouncil() external {
+    // When the caller is not the pending council
+    vm.prank(notProtocolActor);
+
+    // It should revert
     vm.expectRevert(IAccessManager.AccessManager_OnlyPendingCouncil.selector);
     eboConfig.confirmCouncil();
   }
 
-  /**
-   * @notice Tests that the council can be confirmed
-   */
-  function test_ConfirmCouncilWhenCalledConfirmCouncil() external {
+  modifier givenTheCallerIsThePendingCouncil() {
+    vm.startPrank(pendingCouncil);
+    _;
+  }
+
+  function test_ConfirmCouncilWhenCalled() external givenTheCallerIsThePendingCouncil {
+    // It should emit the CouncilConfirmed event
     vm.expectEmit();
     emit IEBOConfig.CouncilConfirmed(pendingCouncil);
 
-    vm.prank(pendingCouncil);
     eboConfig.confirmCouncil();
 
+    // It should set the council
     assertEq(eboConfig.council(), pendingCouncil);
-    assertNotEq(eboConfig.pendingCouncil(), pendingCouncil);
+
+    // It should set the pending council to the zero address
+    assertEq(eboConfig.pendingCouncil(), address(0));
   }
 
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   * @param _newGRT The new GRT
-   */
-  function test_SetGRTRevertWhen_CallerIsNotArbitrator(IERC20 _newGRT) external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
+  function test_SetGRTRevertWhen_TheCallerIsNotTheCouncil(IERC20 _newGRT) external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     eboConfig.setGRT(_newGRT);
   }
 
-  /**
-   * @notice Tests that the GRT can be set
-   * @param _newGRT The new GRT
-   */
-  function test_SetGRTWhenCalledSetGRT(IERC20 _newGRT) external {
+  function test_SetGRTRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+    // When the address is already set
+
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    eboConfig.setGRT(IERC20(grt));
+  }
+
+  function test_SetGRTWhenTheAddressIsNotSet(IERC20 _newGRT) external givenTheCallerIsTheCouncil {
+    // When the address is not set
+    vm.assume(address(_newGRT) != address(eboConfig.grt()));
+
+    // It should emit the GRTSet event
     vm.expectEmit();
     emit IEBOConfig.GRTSet(_newGRT);
 
-    vm.prank(arbitrator);
     eboConfig.setGRT(_newGRT);
 
+    // It should set the GRT contract
     assertEq(address(eboConfig.grt()), address(_newGRT));
   }
 
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   * @param _newHorizonStaking The new horizon staking
-   */
-  function test_SetHorizonStakingRevertWhen_CallerIsNotArbitrator(IHorizonStaking _newHorizonStaking) external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
+  function test_SetHorizonStakingRevertWhen_TheCallerIsNotTheCouncil(IHorizonStaking _newHorizonStaking) external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     eboConfig.setHorizonStaking(_newHorizonStaking);
   }
 
-  /**
-   * @notice Tests that the horizon staking can be set
-   * @param _newHorizonStaking The new horizon staking
-   */
-  function test_SetHorizonStakingWhenCalledSetHorizonStaking(IHorizonStaking _newHorizonStaking) external {
+  function test_SetHorizonStakingRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+    // When the address is already set
+
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    eboConfig.setHorizonStaking(IHorizonStaking(horizonStaking));
+  }
+
+  function test_SetHorizonStakingWhenTheAddressIsNotSet(IHorizonStaking _newHorizonStaking)
+    external
+    givenTheCallerIsTheCouncil
+  {
+    // When the address is not set
+    vm.assume(address(_newHorizonStaking) != address(eboConfig.horizonStaking()));
+
+    // It should emit the HorizonStakingSet event
     vm.expectEmit();
     emit IEBOConfig.HorizonStakingSet(_newHorizonStaking);
 
-    vm.prank(arbitrator);
     eboConfig.setHorizonStaking(_newHorizonStaking);
 
+    // It should set the HorizonStaking contract
     assertEq(address(eboConfig.horizonStaking()), address(_newHorizonStaking));
   }
 
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   * @param _newEpochManager The new epoch manager
-   */
-  function test_SetEpochManagerRevertWhen_CallerIsNotArbitrator(IEpochManager _newEpochManager) external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
+  function test_SetEpochManagerRevertWhen_TheCallerIsNotTheCouncil(IEpochManager _newEpochManager) external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     eboConfig.setEpochManager(_newEpochManager);
   }
 
-  /**
-   * @notice Tests that the epoch manager can be set
-   * @param _newEpochManager The new epoch manager
-   */
-  function test_SetEpochManagerWhenCalledSetEpochManager(IEpochManager _newEpochManager) external {
+  function test_SetEpochManagerRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+    // When the address is already set
+
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    eboConfig.setEpochManager(IEpochManager(epochManager));
+  }
+
+  function test_SetEpochManagerWhenTheAddressIsNotSet(IEpochManager _newEpochManager)
+    external
+    givenTheCallerIsTheCouncil
+  {
+    // When the address is not set
+    vm.assume(address(_newEpochManager) != address(eboConfig.epochManager()));
+
+    // It should emit the EpochManagerSet event
     vm.expectEmit();
     emit IEBOConfig.EpochManagerSet(_newEpochManager);
 
-    vm.prank(arbitrator);
     eboConfig.setEpochManager(_newEpochManager);
 
+    // It should set the EpochManager contract
     assertEq(address(eboConfig.epochManager()), address(_newEpochManager));
   }
 
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   */
-  function test_SetParametersRevertWhen_CallerIsNotArbitrator() external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
-    eboConfig.setParameters(IEBOStorage.Parameters(0, 0, 0, 0, 0, 0, 0, 0), 0);
+  function test_SetParametersRevertWhen_TheCallerIsNotTheCouncil() external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 0,
+        pledgeBondSize: 0,
+        pledgeWindow: 0,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 0,
+        disputeWindow: 0
+      }),
+      _arbitratorResolutionWindow: 0
+    });
   }
 
-  /**
-   * @notice Tests revert when proposal bond size is zero
-   */
-  function test_SetParametersRevertWhen_ProposalBondSizeIsZero() external {
+  function test_SetParametersRevertWhen_TheProposalBondSizeIsZero() external givenTheCallerIsTheCouncil {
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(0, 1, 1, 1, 1, 1, 1, 1), 1);
+
+    // When the proposal bond size is zero
+    eboConfig.setParameters(
+      IEBOStorage.Parameters({
+        proposalBondSize: 0,
+        minThawingPeriod: 1,
+        pledgeBondSize: 1,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 1,
+        pledgesMargin: 1,
+        maxNumberOfPledges: 1,
+        disputeWindow: 1
+      }),
+      1
+    );
   }
 
-  /**
-   * @notice Tests revert when min thawing period is zero
-   */
-  function test_SetParametersRevertWhen_MinThawingPeriodIsZero() external {
+  function test_SetParametersRevertWhen_TheMinThawingPeriodIsZero() external givenTheCallerIsTheCouncil {
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 0, 1, 1, 1, 1, 1, 1), 1);
+
+    // When the min thawing period is zero
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 0,
+        pledgeBondSize: 1,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 1,
+        pledgesMargin: 1,
+        maxNumberOfPledges: 1,
+        disputeWindow: 1
+      }),
+      _arbitratorResolutionWindow: 1
+    });
   }
 
-  /**
-   * @notice Tests revert when pledge bond size is zero
-   */
-  function test_SetParametersRevertWhen_PledgeBondSizeIsZero() external {
+  function test_SetParametersRevertWhen_ThePledgeBondSizeIsZero() external givenTheCallerIsTheCouncil {
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 0, 1, 1, 1, 1, 1), 1);
+
+    // When the pledge bond size is zero
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 1,
+        pledgeBondSize: 0,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 1,
+        pledgesMargin: 1,
+        maxNumberOfPledges: 1,
+        disputeWindow: 1
+      }),
+      _arbitratorResolutionWindow: 1
+    });
   }
 
-  /**
-   * @notice Tests revert when pledge refresh window is zero
-   */
-  function test_SetParametersRevertWhen_PledgeRefreshWindowIsZero() external {
+  function test_SetParametersRevertWhen_ThePledgesMarginIsZero() external givenTheCallerIsTheCouncil {
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 0, 1, 1, 1), 1);
+
+    // When the pledges margin is zero
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 1,
+        pledgeBondSize: 1,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 1,
+        pledgesMargin: 0,
+        maxNumberOfPledges: 1,
+        disputeWindow: 1
+      }),
+      _arbitratorResolutionWindow: 1
+    });
   }
 
-  /**
-   * @notice Tests revert when pledge call margin is zero
-   */
-  function test_SetParametersRevertWhen_PledgesMarginIsZero() external {
+  function test_SetParametersRevertWhen_ThePledgeRefreshWindowIsZero() external givenTheCallerIsTheCouncil {
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, 0, 1, 1), 1);
+
+    // When the pledge refresh window is zero
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 1,
+        pledgeBondSize: 1,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 0,
+        pledgesMargin: 1,
+        maxNumberOfPledges: 1,
+        disputeWindow: 1
+      }),
+      _arbitratorResolutionWindow: 1
+    });
   }
 
-  /**
-   * @notice Tests revert when dispute window is zero
-   */
-  function test_SetParametersRevertWhen_DisputeWindowIsZero() external {
+  function test_SetParametersRevertWhen_TheDisputeWindowIsZero() external givenTheCallerIsTheCouncil {
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, 1, 1, 0), 1);
+
+    // When the dispute window is zero
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 1,
+        pledgeBondSize: 1,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 1,
+        pledgesMargin: 1,
+        maxNumberOfPledges: 1,
+        disputeWindow: 0
+      }),
+      _arbitratorResolutionWindow: 1
+    });
   }
 
-  /**
-   * @notice Tests revert when arbitrator resolution window is zero
-   */
-  function test_SetParametersRevertWhen_ArbitratorResolutionWindowIsZero() external {
+  function test_SetParametersRevertWhen_TheArbitratorResolutionWindowIsZero() external givenTheCallerIsTheCouncil {
+    // It should revert
+
+    // When the arbitrator resolution window is zero
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, 1, 1, 1), 0);
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 1,
+        pledgeBondSize: 1,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 1,
+        pledgesMargin: 1,
+        maxNumberOfPledges: 1,
+        disputeWindow: 1
+      }),
+      _arbitratorResolutionWindow: 0
+    });
   }
 
-  /**
-   * @notice Tests revert when pledge margin is greater than max number of escalations
-   */
-  function test_SetParametersRevertWhen_PledgeMarginIsGreaterThanMaxNumberOfPledges(
+  function test_SetParametersRevertWhen_ThePledgesMarginIsGreaterThanMaxNumberOfPledges(
     uint256 _pledgesMargin,
     uint256 _maxNumberOfPledges
-  ) external {
+  ) external givenTheCallerIsTheCouncil {
     _maxNumberOfPledges = bound(_maxNumberOfPledges, 1, type(uint32).max);
     _pledgesMargin = bound(_pledgesMargin, _maxNumberOfPledges + 1, type(uint64).max);
 
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeMarginExceedsMaxNumberOfPledges.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, 1, 1, _pledgesMargin, _maxNumberOfPledges, 1), 1);
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 1,
+        pledgeBondSize: 1,
+        pledgeWindow: 1,
+        pledgeRefreshWindow: 1,
+        pledgesMargin: _pledgesMargin,
+        maxNumberOfPledges: _maxNumberOfPledges,
+        disputeWindow: 1
+      }),
+      _arbitratorResolutionWindow: 1
+    });
   }
 
-  /**
-   * @notice Tests revert when pledge refresh window is greater than escalation window
-   */
-  function test_SetParametersRevertWhen_PledgeRefreshWindowIsGreaterThanPledgeWindow(
+  function test_SetParametersRevertWhen_ThePledgeRefreshWindowIsGreaterThanPledgeWindow(
     uint256 _pledgeRefreshWindow,
     uint256 _pledgeWindow
-  ) external {
+  ) external givenTheCallerIsTheCouncil {
     _pledgeWindow = bound(_pledgeWindow, 1, type(uint32).max);
     _pledgeRefreshWindow = bound(_pledgeRefreshWindow, _pledgeWindow + 1, type(uint64).max);
 
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(IEBOStorage.Parameters(1, 1, 1, _pledgeWindow, _pledgeRefreshWindow, 1, 1, 1), 1);
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: 1,
+        pledgeBondSize: 1,
+        pledgeWindow: _pledgeWindow,
+        pledgeRefreshWindow: _pledgeRefreshWindow,
+        pledgesMargin: 1,
+        maxNumberOfPledges: 1,
+        disputeWindow: 1
+      }),
+      _arbitratorResolutionWindow: 1
+    });
   }
 
-  /**
-   * @notice Tests revert when min thawing period is too short
-   * @param _disputeWindow The dispute window
-   * @param _pledgeRefreshWindow The pledge refresh window
-   * @param _maxNumberOfPledges The max number of escalations
-   * @param _pledgesMargin The pledge call margin
-   * @param _pledgeWindow The pledge window
-   * @param _arbitratorResolutionWindow The arbitrator resolution window
-   */
-  function test_SetParametersRevertWhen_MinThawingPeriodIsTooShort(
-    uint256 _disputeWindow,
-    uint256 _pledgeRefreshWindow,
-    uint256 _maxNumberOfPledges,
-    uint256 _pledgesMargin,
-    uint256 _pledgeWindow,
+  function test_SetParametersRevertWhen_TheMinThawingPeriodIsTooShort(
+    IEBOStorage.Parameters memory _parameters,
     uint256 _arbitratorResolutionWindow
-  ) external {
-    _disputeWindow = bound(_disputeWindow, 1, type(uint32).max);
-    _pledgeRefreshWindow = bound(_pledgeRefreshWindow, 1, type(uint32).max);
-    _pledgeWindow = bound(_pledgeWindow, _pledgeRefreshWindow + 1, type(uint64).max);
-    _pledgesMargin = bound(_pledgesMargin, 1, type(uint32).max);
-    _maxNumberOfPledges = bound(_maxNumberOfPledges, _pledgesMargin + 1, type(uint64).max);
+  ) external givenTheCallerIsTheCouncil {
+    _parameters.disputeWindow = bound(_parameters.disputeWindow, 1, type(uint32).max);
+    _parameters.pledgeRefreshWindow = bound(_parameters.pledgeRefreshWindow, 1, type(uint32).max);
+    _parameters.pledgeWindow = bound(_parameters.pledgeWindow, _parameters.pledgeRefreshWindow + 1, type(uint64).max);
+    _parameters.pledgesMargin = bound(_parameters.pledgesMargin, 1, type(uint32).max);
+    _parameters.maxNumberOfPledges =
+      bound(_parameters.maxNumberOfPledges, _parameters.pledgesMargin + 1, type(uint64).max);
     _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
-    uint256 _maxPledgeCalls = 1 + _ceilDiv(_maxNumberOfPledges, _pledgesMargin);
-    uint256 _maxExtensionWindow = _maxPledgeCalls * _pledgeRefreshWindow;
+    uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
+    uint256 _maxExtensionWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
 
-    uint256 _minThawingPeriod = _pledgeWindow + _disputeWindow + _maxExtensionWindow + _arbitratorResolutionWindow - 1;
+    uint256 _minThawingPeriod =
+      _parameters.pledgeWindow + _parameters.disputeWindow + _maxExtensionWindow + _arbitratorResolutionWindow - 1;
 
+    // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_MinThawingPeriodTooShort.selector);
-    vm.prank(arbitrator);
-    eboConfig.setParameters(
-      IEBOStorage.Parameters(
-        1,
-        _minThawingPeriod,
-        1,
-        _pledgeWindow,
-        _pledgeRefreshWindow,
-        _pledgesMargin,
-        _maxNumberOfPledges,
-        _disputeWindow
-      ),
-      _arbitratorResolutionWindow
-    );
+    eboConfig.setParameters({
+      _parameters: IEBOStorage.Parameters({
+        proposalBondSize: 1,
+        minThawingPeriod: _minThawingPeriod,
+        pledgeBondSize: 1,
+        pledgeWindow: _parameters.pledgeWindow,
+        pledgeRefreshWindow: _parameters.pledgeRefreshWindow,
+        pledgesMargin: _parameters.pledgesMargin,
+        maxNumberOfPledges: _parameters.maxNumberOfPledges,
+        disputeWindow: _parameters.disputeWindow
+      }),
+      _arbitratorResolutionWindow: _arbitratorResolutionWindow
+    });
   }
 
-  /**
-   * @notice Tests that the parameters can be set
-   * @param _newProposalBond The new proposal bond
-   * @param _newMinThawingPeriod The new min thawing period
-   * @param _newPledgeBondSize The new pledge bond size
-   * @param _newPledgeWindow The new pledge window
-   * @param _newPledgeRefreshWindow The new pledge refresh window
-   * @param _newPledgesMargin The new pledges margin
-   * @param _newMaxNumberOfPledges The new max number of pledges
-   * @param _newDisputeWindow The new dispute window
-   */
-  function test_SetParametersWhenCalledSetParameters(
-    uint256 _newProposalBond,
-    uint256 _newMinThawingPeriod,
-    uint256 _newPledgeBondSize,
-    uint256 _newPledgeWindow,
-    uint256 _newPledgeRefreshWindow,
-    uint256 _newPledgesMargin,
-    uint256 _newMaxNumberOfPledges,
-    uint256 _newDisputeWindow,
-    uint256 _newArbitratorResolutionWindow
-  ) external {
-    _newProposalBond = bound(_newProposalBond, 1, type(uint256).max);
-    _newPledgeBondSize = bound(_newPledgeBondSize, 1, type(uint256).max);
-    _newPledgeRefreshWindow = bound(_newPledgeRefreshWindow, 1, type(uint32).max);
-    _newPledgeWindow = bound(_newPledgeWindow, _newPledgeRefreshWindow + 1, type(uint64).max);
-    _newPledgesMargin = bound(_newPledgesMargin, 1, type(uint32).max);
-    _newMaxNumberOfPledges = bound(_newMaxNumberOfPledges, _newPledgesMargin + 1, type(uint64).max);
-    _newDisputeWindow = bound(_newDisputeWindow, 1, type(uint32).max);
-    _newArbitratorResolutionWindow = bound(_newArbitratorResolutionWindow, 1, type(uint32).max);
+  function test_SetParametersWhenAllThePreconditionsAreMet(
+    IEBOStorage.Parameters memory _parameters,
+    uint256 _arbitratorResolutionWindow
+  ) external givenTheCallerIsTheCouncil {
+    _parameters.proposalBondSize = bound(_parameters.proposalBondSize, 1, type(uint256).max);
+    _parameters.pledgeBondSize = bound(_parameters.pledgeBondSize, 1, type(uint256).max);
+    _parameters.pledgeRefreshWindow = bound(_parameters.pledgeRefreshWindow, 1, type(uint32).max);
+    _parameters.pledgeWindow = bound(_parameters.pledgeWindow, _parameters.pledgeRefreshWindow + 1, type(uint64).max);
+    _parameters.pledgesMargin = bound(_parameters.pledgesMargin, 1, type(uint32).max);
+    _parameters.maxNumberOfPledges =
+      bound(_parameters.maxNumberOfPledges, _parameters.pledgesMargin + 1, type(uint64).max);
+    _parameters.disputeWindow = bound(_parameters.disputeWindow, 1, type(uint32).max);
+    _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
-    uint256 _maxPledgeCalls = 1 + _ceilDiv(_newMaxNumberOfPledges, _newPledgesMargin);
-    uint256 _maxExtensionWindow = _maxPledgeCalls * _newPledgeRefreshWindow;
+    uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
+    uint256 _maxExtensionWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
 
-    _newMinThawingPeriod = bound(
-      _newMinThawingPeriod,
-      _newPledgeWindow + _newDisputeWindow + _maxExtensionWindow + _newArbitratorResolutionWindow,
+    _parameters.minThawingPeriod = bound(
+      _parameters.minThawingPeriod,
+      _parameters.pledgeWindow + _parameters.disputeWindow + _maxExtensionWindow + _arbitratorResolutionWindow,
       type(uint128).max
-    );
-
-    IEBOStorage.Parameters memory _newParameters = IEBOStorage.Parameters(
-      _newProposalBond,
-      _newMinThawingPeriod,
-      _newPledgeBondSize,
-      _newPledgeWindow,
-      _newPledgeRefreshWindow,
-      _newPledgesMargin,
-      _newMaxNumberOfPledges,
-      _newDisputeWindow
     );
 
     uint256 _expectedSnapshotId = eboConfig.parametersSnapshotId() + 1;
 
+    // It should emit the ParametersSet event
     vm.expectEmit();
-    emit IEBOConfig.ParametersSet(_newParameters, _expectedSnapshotId, _newArbitratorResolutionWindow);
+    emit IEBOConfig.ParametersSet(_parameters, _expectedSnapshotId, _arbitratorResolutionWindow);
 
-    vm.prank(arbitrator);
-    eboConfig.setParameters(_newParameters, _newArbitratorResolutionWindow);
+    eboConfig.setParameters({_parameters: _parameters, _arbitratorResolutionWindow: _arbitratorResolutionWindow});
 
+    IEBOStorage.Parameters memory _queriedParameters;
+
+    (
+      _queriedParameters.proposalBondSize,
+      _queriedParameters.minThawingPeriod,
+      _queriedParameters.pledgeBondSize,
+      _queriedParameters.pledgeWindow,
+      _queriedParameters.pledgeRefreshWindow,
+      _queriedParameters.pledgesMargin,
+      _queriedParameters.maxNumberOfPledges,
+      _queriedParameters.disputeWindow
+    ) = eboConfig.parametersSnapshots(_expectedSnapshotId);
+
+    // It should set the dispute parameters and increment snapshotId
     assertEq(eboConfig.parametersSnapshotId(), _expectedSnapshotId);
+    assertEq(_queriedParameters.proposalBondSize, _parameters.proposalBondSize);
+    assertEq(_queriedParameters.minThawingPeriod, _parameters.minThawingPeriod);
+    assertEq(_queriedParameters.pledgeBondSize, _parameters.pledgeBondSize);
+    assertEq(_queriedParameters.pledgeWindow, _parameters.pledgeWindow);
+    assertEq(_queriedParameters.pledgeRefreshWindow, _parameters.pledgeRefreshWindow);
+    assertEq(_queriedParameters.pledgesMargin, _parameters.pledgesMargin);
+    assertEq(_queriedParameters.maxNumberOfPledges, _parameters.maxNumberOfPledges);
+    assertEq(_queriedParameters.disputeWindow, _parameters.disputeWindow);
   }
 
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   */
-  function test_AddChainIdsRevertWhen_CallerIsNotArbitrator() external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
+  function test_AddChainIdsRevertWhen_TheCallerIsNotTheCouncil() external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     eboConfig.addChainIds(new string[](0));
   }
 
-  /**
-   * @notice Tests that the chain IDs can be added
-   * @param _chainIds The chain IDs
-   */
-  function test_AddChainIdsWhenCalledAddChainIds(string[] memory _chainIds) external {
-    vm.assume(_chainIds.length > 0 && _chainIds.length <= 30);
-    bytes32 _encodedChainId;
-    for (uint256 _i; _i < _chainIds.length; _i++) {
-      _encodedChainId = keccak256(abi.encode(_chainIds[_i]));
-      if (_chainIdsAllowedForTest[_encodedChainId] == false) {
-        vm.expectEmit();
-        emit IEBOConfig.ChainIdAdded(_chainIds[_i]);
+  function test_AddChainIdsRevertWhen_TheChainIdIsAlreadyAdded(string memory _chainId)
+    external
+    givenTheCallerIsTheCouncil
+  {
+    // When the chain id is already added
+    string[] memory _chainIds = new string[](1);
+    _chainIds[0] = _chainId;
 
-        _chainIdsAllowedForTest[_encodedChainId] = true;
-      }
-    }
+    eboConfig.addChainIds(_chainIds);
 
-    vm.prank(arbitrator);
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_AddChainId_ChainIdAlreadyAdded.selector);
     eboConfig.addChainIds(_chainIds);
   }
 
-  /**
-   * @notice Tests revert when caller is not arbitrator
-   */
-  function test_RemoveChainIdsRevertWhen_CallerIsNotArbitrator() external {
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
+  function test_AddChainIdsWhenTheChainIdIsNotAdded(string memory _chainId) external givenTheCallerIsTheCouncil {
+    // When the chain id is not added
+    string[] memory _chainIds = new string[](1);
+    _chainIds[0] = _chainId;
+
+    // It should emit the ChainIdAdded event
+    vm.expectEmit();
+    emit IEBOConfig.ChainIdAdded(_chainIds[0]);
+
+    eboConfig.addChainIds(_chainIds);
+
+    // It should set the chain id as allowed
+    assertEq(eboConfig.chainIdsAllowed(_chainIds[0]), true);
+  }
+
+  function test_RemoveChainIdsRevertWhen_TheCallerIsNotTheCouncil() external {
+    // When the caller is not the council
+    vm.prank(notProtocolActor);
+
+    // It should revert
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
     eboConfig.removeChainIds(new string[](0));
   }
 
-  /**
-   * @notice Tests that the chain IDs can be removed
-   * @param _chainIds The chain IDs
-   */
-  function test_RemoveChainIdsWhenCalledRemoveChainIds(string[] memory _chainIds) external {
-    vm.assume(_chainIds.length > 0 && _chainIds.length <= 30);
+  function test_RemoveChainIdsRevertWhen_TheChainIdIsNotAdded(string memory _chainId)
+    external
+    givenTheCallerIsTheCouncil
+  {
+    // When the chain id is not added
+    string[] memory _chainIds = new string[](1);
+    _chainIds[0] = _chainId;
 
-    eboConfig.setChainIdsAllowedForTest(_chainIds);
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_RemoveChainId_ChainIdNotAdded.selector);
+    eboConfig.removeChainIds(_chainIds);
+  }
 
-    bytes32 _encodedChainId;
-    for (uint256 _i; _i < _chainIds.length; _i++) {
-      _encodedChainId = keccak256(abi.encode(_chainIds[_i]));
+  function test_RemoveChainIdsWhenTheChainIdIsAdded(string memory _chainId) external givenTheCallerIsTheCouncil {
+    // When the chain id is not added
+    string[] memory _chainIds = new string[](1);
+    _chainIds[0] = _chainId;
 
-      if (!_chainIdsAllowedForTest[_encodedChainId]) {
-        _chainIdsAllowedForTest[_encodedChainId] = true;
-        vm.expectEmit();
-        emit IEBOConfig.ChainIdRemoved(_chainIds[_i]);
-      }
-    }
-
-    vm.prank(arbitrator);
+    // It should revert
+    vm.expectRevert(IEBOConfig.EBOConfig_RemoveChainId_ChainIdNotAdded.selector);
     eboConfig.removeChainIds(_chainIds);
   }
 

@@ -1,82 +1,106 @@
 EBOConfigUnit::SetArbitrator
-├── When caller is not council
+├── When the caller is not the council
 │   └── It should revert
-└── When called set arbitrator
-    ├── It should emit ArbitratorSet
-    └── It should set the arbitrator
+└── Given the caller is the council
+    ├── When the address is already set
+    │   └── It should revert
+    └── When the address is not set
+        ├── It should emit the ArbitratorSet event
+        └── It should set the arbitrator
 
 EBOConfigUnit::SetPendingCouncil
-├── When caller is not council
+├── When the caller is not the council
 │   └── It should revert
-└── When called set pending council
-    ├── It should emit PendingCouncilSet
-    └── It should set the pending council
+└── Given the caller is the council
+    ├── When the address is already set
+    │   └── It should revert
+    └── When the address is not set
+        ├── It should emit the PendingCouncilSet event
+        └── It should set the pending council
 
 EBOConfigUnit::ConfirmCouncil
-├── When caller is not pending council
+├── When the caller is not the pending council
 │   └── It should revert
-└── When called confirm council
-    ├── It should emit CouncilConfirmed
-    └── It should set the council
+└── Given the caller is the pending council
+    └── When called
+        ├── It should emit the CouncilConfirmed event
+        ├── It should set the pending council to the zero address
+        └── It should set the council
 
 EBOConfigUnit::SetGRT
-├── When caller is not arbitrator
+├── When the caller is not the council
 │   └── It should revert
-└── When called set GRT
-    ├── It should emit GRTSet
-    └── It should set the GRT
+└── Given the caller is the council
+    ├── When the address is already set
+    │   └── It should revert
+    └── When the address is not set
+        ├── It should emit the GRTSet event
+        └── It should set the GRT contract
 
 EBOConfigUnit::SetHorizonStaking
-├── When caller is not arbitrator
+├── When the caller is not the council
 │   └── It should revert
-└── When called set HorizonStaking
-    ├── It should emit HorizonStakingSet
-    └── It should set the HorizonStaking
+└── Given the caller is the council
+    ├── When the address is already set
+    │   └── It should revert
+    └── When the address is not set
+        ├── It should emit the HorizonStakingSet event
+        └── It should set the HorizonStaking contract
 
 EBOConfigUnit::SetEpochManager
-├── When caller is not arbitrator
+├── When the caller is not the council
 │   └── It should revert
-└── When called set epoch manager
-    ├── It should emit EpochManagerSet
-    └── It should set the epoch manager
+└── Given the caller is the council
+    ├── When the address is already set
+    │   └── It should revert
+    └── When the address is not set
+        ├── It should emit the EpochManagerSet event
+        └── It should set the EpochManager contract
 
 EBOConfigUnit::SetParameters
-├── When caller is not arbitrator
+├── When the caller is not the council
 │   └── It should revert
-├── When proposal bond size is zero
-│   └── It should revert
-├── When min thawing period is zero
-│   └── It should revert
-├── When pledge bond size is zero
-│   └── It should revert
-├── When pledges margin is zero
-│   └── It should revert
-├── When pledge refresh window is zero
-│   └── It should revert
-├── When dispute window is zero
-│   └── It should revert
-├── When arbitrator resolution window is zero
-│   └── It should revert
-├── When pledges margin is greater than max number of pledges
-│   └── It should revert
-├── When pledge refresh window is greater than pledge window
-│   └── It should revert
-├── When min thawing period is too short
-│   └── It should revert
-└── When called set parameters
-    ├── It should emit ParametersSet
-    └── It should set the dispute parameters and increment snapshotId
+└── Given the caller is the council
+    ├── When the proposal bond size is zero
+    │   └── It should revert
+    ├── When the min thawing period is zero
+    │   └── It should revert
+    ├── When the pledge bond size is zero
+    │   └── It should revert
+    ├── When the pledges margin is zero
+    │   └── It should revert
+    ├── When the pledge refresh window is zero
+    │   └── It should revert
+    ├── When the dispute window is zero
+    │   └── It should revert
+    ├── When the arbitrator resolution window is zero
+    │   └── It should revert
+    ├── When the pledges margin is greater than max number of pledges
+    │   └── It should revert
+    ├── When the pledge refresh window is greater than pledge window
+    │   └── It should revert
+    ├── When the min thawing period is too short
+    │   └── It should revert
+    └── When all the preconditions are met
+        ├── It should emit the ParametersSet event
+        └── It should set the dispute parameters and increment snapshotId
 
 EBOConfigUnit::AddChainIds
-├── When caller is not arbitrator
+├── When the caller is not the council
 │   └── It should revert
-└── When called add chain ids
-    ├── It should emit ChainIdAdded
-    └── It should set the chain ids
+└── Given the caller is the council
+    ├── When the chain id is already added
+    │   └── It should revert
+    └── When the chain id is not added
+        ├── It should emit the ChainIdAdded event
+        └── It should set the chain ids allowed
 
 EBOConfigUnit::RemoveChainIds
-├── When caller is not arbitrator
+├── When the caller is not the council
 │   └── It should revert
-└── When called remove chain ids
-    ├── It should emit ChainIdRemoved
-    └── It should set the chain ids
+└── Given the caller is the council
+    ├── When the chain id is not added
+    │   └── It should revert
+    └── When the chain id is added
+        ├── It should emit the ChainIdRemoved event
+        └── It should set the chain ids

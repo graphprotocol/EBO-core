@@ -99,6 +99,21 @@ interface IEBOConfig is IAccessManager {
    */
   error EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow();
 
+  /**
+   * @notice Thrown when configuring an address that is already set
+   */
+  error EBOConfig_AddressAlreadySet();
+
+  /**
+   * @notice Thrown when adding a chain ID that is already added
+   */
+  error EBOConfig_AddChainId_ChainIdAlreadyAdded();
+
+  /**
+   * @notice Thrown when removing a chain ID that is not added
+   */
+  error EBOConfig_RemoveChainId_ChainIdNotAdded();
+
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
   //////////////////////////////////////////////////////////////*/

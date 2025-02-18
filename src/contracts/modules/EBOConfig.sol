@@ -12,12 +12,20 @@ import {AccessManager} from 'contracts/common/AccessManager.sol';
 abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setArbitrator(address _arbitrator) external onlyCouncil {
+    if (_arbitrator == arbitrator) {
+      revert EBOConfig_AddressAlreadySet();
+    }
+
     arbitrator = _arbitrator;
     emit ArbitratorSet(_arbitrator);
   }
 
   /// @inheritdoc IEBOConfig
   function setPendingCouncil(address _pendingCouncil) external onlyCouncil {
+    if (_pendingCouncil == pendingCouncil) {
+      revert EBOConfig_AddressAlreadySet();
+    }
+
     pendingCouncil = _pendingCouncil;
     emit PendingCouncilSet(_pendingCouncil);
   }
@@ -31,25 +39,37 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /// @inheritdoc IEBOConfig
-  function setGRT(IERC20 _grt) external onlyArbitrator {
+  function setGRT(IERC20 _grt) external onlyCouncil {
+    if (_grt == grt) {
+      revert EBOConfig_AddressAlreadySet();
+    }
+
     grt = _grt;
     emit GRTSet(_grt);
   }
 
   /// @inheritdoc IEBOConfig
-  function setHorizonStaking(IHorizonStaking _horizonStaking) external onlyArbitrator {
+  function setHorizonStaking(IHorizonStaking _horizonStaking) external onlyCouncil {
+    if (_horizonStaking == horizonStaking) {
+      revert EBOConfig_AddressAlreadySet();
+    }
+
     horizonStaking = _horizonStaking;
     emit HorizonStakingSet(_horizonStaking);
   }
 
   /// @inheritdoc IEBOConfig
-  function setEpochManager(IEpochManager _epochManager) external onlyArbitrator {
+  function setEpochManager(IEpochManager _epochManager) external onlyCouncil {
+    if (_epochManager == epochManager) {
+      revert EBOConfig_AddressAlreadySet();
+    }
+
     epochManager = _epochManager;
     emit EpochManagerSet(_epochManager);
   }
 
   /// @inheritdoc IEBOConfig
-  function setParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) external onlyArbitrator {
+  function setParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) external onlyCouncil {
     _checkParameters(_parameters, _arbitratorResolutionWindow);
 
     uint256 _parametersSnapshotId = ++parametersSnapshotId;
@@ -59,28 +79,27 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /// @inheritdoc IEBOConfig
-  function addChainIds(string[] calldata _chainIds) external onlyArbitrator {
+  function addChainIds(string[] calldata _chainIds) external onlyCouncil {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
 
-      if (!chainIdsAllowed[_chainId]) {
-        chainIdsAllowed[_chainId] = true;
-        emit ChainIdAdded(_chainId);
-      }
+      if (chainIdsAllowed[_chainId]) revert EBOConfig_AddChainId_ChainIdAlreadyAdded();
+      chainIdsAllowed[_chainId] = true;
+      emit ChainIdAdded(_chainId);
     }
   }
 
   /// @inheritdoc IEBOConfig
-  function removeChainIds(string[] calldata _chainIds) external onlyArbitrator {
+  function removeChainIds(string[] calldata _chainIds) external onlyCouncil {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
 
-      if (chainIdsAllowed[_chainId]) {
-        chainIdsAllowed[_chainId] = false;
-        emit ChainIdRemoved(_chainId);
-      }
+      if (!chainIdsAllowed[_chainId]) revert EBOConfig_RemoveChainId_ChainIdNotAdded();
+
+      chainIdsAllowed[_chainId] = false;
+      emit ChainIdRemoved(_chainId);
     }
   }
 
