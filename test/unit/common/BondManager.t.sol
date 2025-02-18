@@ -79,7 +79,16 @@ contract BondManagerUnit is Helpers {
     _minThawingPeriod = uint64(bound(_minThawingPeriod, 1, type(uint64).max));
     _thawingPeriod = uint64(bound(_thawingPeriod, 0, _minThawingPeriod - 1));
 
-    _provisionData = IHorizonStaking.Provision(0, 0, 0, bondManager.MAX_VERIFIER_CUT(), _thawingPeriod, 0, 0, 0);
+    _provisionData = IHorizonStaking.Provision({
+      tokens: 0,
+      tokensThawing: 0,
+      sharesThawing: 0,
+      maxVerifierCut: bondManager.MAX_MAX_VERIFIER_CUT(),
+      thawingPeriod: _thawingPeriod,
+      createdAt: 0,
+      maxVerifierCutPending: 0,
+      thawingPeriodPending: 0
+    });
 
     // When the min thawing period is invalid
     _mockAndExpect(
@@ -116,7 +125,16 @@ contract BondManagerUnit is Helpers {
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, _tokens - _tokensThawing + 1, type(uint256).max);
 
-    _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
+    _provisionData = IHorizonStaking.Provision({
+      tokens: _tokens,
+      tokensThawing: _tokensThawing,
+      sharesThawing: 0,
+      maxVerifierCut: bondManager.MAX_MAX_VERIFIER_CUT(),
+      thawingPeriod: 0,
+      createdAt: 0,
+      maxVerifierCutPending: 0,
+      thawingPeriodPending: 0
+    });
 
     // When the amount is greater than available
     _mockAndExpect(
@@ -141,7 +159,16 @@ contract BondManagerUnit is Helpers {
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
     _bondSize = bound(_bondSize, _tokens - _tokensThawing, type(uint128).max);
 
-    _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
+    _provisionData = IHorizonStaking.Provision({
+      tokens: _tokens,
+      tokensThawing: _tokensThawing,
+      sharesThawing: 0,
+      maxVerifierCut: bondManager.MAX_MAX_VERIFIER_CUT(),
+      thawingPeriod: 0,
+      createdAt: 0,
+      maxVerifierCutPending: 0,
+      thawingPeriodPending: 0
+    });
 
     // When the bonder's bond size is greater than available
     _mockAndExpect(
@@ -162,7 +189,16 @@ contract BondManagerUnit is Helpers {
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
 
-    _provisionData = IHorizonStaking.Provision(_tokens, _tokensThawing, 0, bondManager.MAX_VERIFIER_CUT(), 0, 0, 0, 0);
+    _provisionData = IHorizonStaking.Provision({
+      tokens: _tokens,
+      tokensThawing: _tokensThawing,
+      sharesThawing: 0,
+      maxVerifierCut: bondManager.MAX_MAX_VERIFIER_CUT(),
+      thawingPeriod: 0,
+      createdAt: 0,
+      maxVerifierCutPending: 0,
+      thawingPeriodPending: 0
+    });
 
     // When all preconditions are met
     _mockAndExpect(

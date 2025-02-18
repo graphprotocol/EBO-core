@@ -331,9 +331,16 @@ contract EBODisputeEscalationUnit is Helpers {
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
       abi.encode(
-        IHorizonStaking.Provision(
-          _pledgeBondSize * _pledgesMargin, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0
-        )
+        IHorizonStaking.Provision({
+          tokens: _pledgeBondSize * _pledgesMargin,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
+          thawingPeriod: 0,
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
       )
     );
 
@@ -406,7 +413,18 @@ contract EBODisputeEscalationUnit is Helpers {
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_amount, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(
+        IHorizonStaking.Provision({
+          tokens: _amount,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
+          thawingPeriod: 0,
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
+      )
     );
 
     vm.expectEmit();
@@ -469,9 +487,16 @@ contract EBODisputeEscalationUnit is Helpers {
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
       abi.encode(
-        IHorizonStaking.Provision(
-          _pledgeBondSize * _pledgeFactor, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0
-        )
+        IHorizonStaking.Provision({
+          tokens: _pledgeBondSize * _pledgeFactor,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
+          thawingPeriod: 0,
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
       )
     );
 
@@ -639,9 +664,16 @@ contract EBODisputeEscalationUnit is Helpers {
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
       abi.encode(
-        IHorizonStaking.Provision(
-          _pledgeBondSize * _pledgesMargin, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0
-        )
+        IHorizonStaking.Provision({
+          tokens: _pledgeBondSize * _pledgesMargin,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
+          thawingPeriod: 0,
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
       )
     );
 
@@ -714,7 +746,18 @@ contract EBODisputeEscalationUnit is Helpers {
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_amount, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(
+        IHorizonStaking.Provision({
+          tokens: _amount,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
+          thawingPeriod: 0,
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
+      )
     );
 
     vm.expectEmit();
@@ -775,7 +818,18 @@ contract EBODisputeEscalationUnit is Helpers {
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, _pledger, address(eboDisputeEscalation)),
-      abi.encode(IHorizonStaking.Provision(_pledgeBondSize, 0, 0, eboDisputeEscalation.MAX_VERIFIER_CUT(), 0, 0, 0, 0))
+      abi.encode(
+        IHorizonStaking.Provision({
+          tokens: _pledgeBondSize,
+          tokensThawing: 0,
+          sharesThawing: 0,
+          maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
+          thawingPeriod: 0,
+          createdAt: 0,
+          maxVerifierCutPending: 0,
+          thawingPeriodPending: 0
+        })
+      )
     );
 
     vm.expectEmit();

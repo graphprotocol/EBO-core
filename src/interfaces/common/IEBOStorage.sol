@@ -105,10 +105,11 @@ interface IEBOStorage {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Returns the maximum verifier cut
-   * @return _maxVerifierCut The maximum verifier cut
+   * @notice Returns the maximum value that can be set as the maxVerifierCut in a HorizonStaking provision
+   * @dev It is equivalent to 100% in parts-per-million
+   * @return _maxMaxVerifierCut The maximum value that can be set as the maxVerifierCut in a HorizonStaking provision
    */
-  function MAX_VERIFIER_CUT() external view returns (uint32 _maxVerifierCut);
+  function MAX_MAX_VERIFIER_CUT() external view returns (uint32 _maxMaxVerifierCut);
 
   /**
    * @notice Returns the address of the GRT token

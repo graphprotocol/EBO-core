@@ -18,7 +18,7 @@ abstract contract BondManager is EBOStorage, IBondManager {
   function _bond(address _bonder, uint256 _amount) internal {
     IHorizonStaking.Provision memory _provisionData = horizonStaking.getProvision(_bonder, address(this));
 
-    if (_provisionData.maxVerifierCut != MAX_VERIFIER_CUT) revert BondManager_InvalidMaxVerifierCut();
+    if (_provisionData.maxVerifierCut != MAX_MAX_VERIFIER_CUT) revert BondManager_InvalidMaxVerifierCut();
     if (_provisionData.thawingPeriod < parametersSnapshots[parametersSnapshotId].minThawingPeriod) {
       revert BondManager_InvalidThawingPeriod();
     }

@@ -13,7 +13,7 @@ abstract contract EBOStorage is IEBOStorage {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /// @inheritdoc IEBOStorage
-  uint32 public constant MAX_VERIFIER_CUT = 1_000_000;
+  uint32 public constant MAX_MAX_VERIFIER_CUT = 1_000_000;
 
   /// @inheritdoc IEBOStorage
   IERC20 public grt;
