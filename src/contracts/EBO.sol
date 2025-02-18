@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {OwnableUpgradeable} from '@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol';
 import {UUPSUpgradeable} from '@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol';
 import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
 
@@ -16,7 +15,7 @@ import {EBODisputeEscalation} from 'contracts/modules/EBODisputeEscalation.sol';
  * @title EBO contract
  * @notice Contains all the EBO logic
  */
-contract EBO is EBOCore, EBODisputeEscalation, EBOConfig, UUPSUpgradeable, OwnableUpgradeable, IEBO {
+contract EBO is EBOCore, EBODisputeEscalation, EBOConfig, UUPSUpgradeable, IEBO {
   constructor() {
     _disableInitializers();
   }
@@ -29,8 +28,6 @@ contract EBO is EBOCore, EBODisputeEscalation, EBOConfig, UUPSUpgradeable, Ownab
     // variables
     startEpoch = _init.startEpoch;
     parametersSnapshots[parametersSnapshotId] = _init.parameters;
-
-    __Ownable_init(_init.council);
   }
 
   /**
@@ -42,5 +39,5 @@ contract EBO is EBOCore, EBODisputeEscalation, EBOConfig, UUPSUpgradeable, Ownab
   }
 
   /// @inheritdoc UUPSUpgradeable
-  function _authorizeUpgrade(address) internal override onlyOwner {}
+  function _authorizeUpgrade(address) internal override onlyCouncil {}
 }

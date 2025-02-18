@@ -3,12 +3,12 @@ pragma solidity 0.8.26;
 
 import {Helpers} from 'test/utils/Helpers.t.sol';
 
-import {Ownable} from '@openzeppelin/contracts/access/Ownable.sol';
 import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
 import {UnsafeUpgrades} from '@openzeppelin/foundry-upgrades/src/Upgrades.sol';
 
 import {EBO, IEBO} from 'contracts/EBO.sol';
-import {IEBOStorage} from 'interfaces/IEBO.sol';
+import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
+import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 import {IEBOConfig} from 'interfaces/modules/IEBOConfig.sol';
 import {IEBOCore} from 'interfaces/modules/IEBOCore.sol';
 import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.sol';
@@ -69,7 +69,6 @@ contract EBOUnit is Helpers {
     assertEq(eboProxy.startEpoch(), _startEpoch);
     assertEq(eboProxy.arbitrator(), arbitrator);
     assertEq(eboProxy.council(), council);
-    assertEq(eboProxy.owner(), council);
     assertEq(address(eboProxy.horizonStaking()), address(horizonStaking));
     assertEq(address(eboProxy.grt()), address(grt));
     assertEq(eboProxy.parametersSnapshotId(), 0);
@@ -247,13 +246,13 @@ contract EBOUnit is Helpers {
   }
 
   modifier givenCallerIsNotCouncil() {
-    vm.startPrank(makeAddr('NotCouncil'));
+    vm.startPrank(notProtocolActor);
     _;
   }
 
   function test_UpgradeToAndCallRevertGiven_CallerIsNotCouncil() external givenCallerIsNotCouncil {
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, makeAddr('NotCouncil')));
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
 
     eboProxy.upgradeToAndCall(address(0), '');
   }
