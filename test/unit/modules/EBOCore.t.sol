@@ -163,7 +163,7 @@ contract EBOCoreUnit is Helpers {
       })
     });
 
-    // It should emit ProposalCreated
+    // It should emit the ProposalCreated event
     vm.expectEmit();
     emit IEBOCore.ProposalCreated(_newProposalId, _params.epoch, _params.chainId, _params.blockNumber, caller);
 
@@ -231,13 +231,15 @@ contract EBOCoreUnit is Helpers {
 
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: caller,
-      _createdAt: block.timestamp,
-      _snapshotId: _snapshotId,
-      _status: IEBOStorage.ProposalStatus.Active
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: _snapshotId,
+        status: IEBOStorage.ProposalStatus.Active
+      })
     });
 
     // When the dispute window has passed
@@ -277,13 +279,15 @@ contract EBOCoreUnit is Helpers {
 
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: caller,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Active
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Active
+      })
     });
 
     // It should bond the proposal bond size of the bonder
@@ -304,7 +308,7 @@ contract EBOCoreUnit is Helpers {
       )
     );
 
-    // It should emit ProposalDisputed event
+    // It should emit the ProposalDisputed event
     vm.expectEmit();
     emit IEBOCore.ProposalDisputed(_proposalId);
 
@@ -376,13 +380,15 @@ contract EBOCoreUnit is Helpers {
 
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: caller,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Escalated
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Escalated
+      })
     });
 
     vm.prank(arbitrator);
@@ -395,23 +401,26 @@ contract EBOCoreUnit is Helpers {
   function test_ResolveWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasNotPassed(uint256 _proposalId)
     external
   {
-    eboCore.setProposalForTest({
-      _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: proposer,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Escalated
-    });
-
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: block.timestamp,
       _lastPledgeTimestamp: 0
     });
+
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Escalated
+      })
+    });
+
     eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 2);
     eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 1);
 
@@ -471,23 +480,26 @@ contract EBOCoreUnit is Helpers {
   function test_ResolveWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasNotPassed(uint256 _proposalId)
     external
   {
-    eboCore.setProposalForTest({
-      _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: proposer,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Escalated
-    });
-
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: block.timestamp,
       _lastPledgeTimestamp: 0
     });
+
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Escalated
+      })
+    });
+
     eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
     eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
 
@@ -548,23 +560,26 @@ contract EBOCoreUnit is Helpers {
   function test_ResolveWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasPassed(uint256 _proposalId)
     external
   {
-    eboCore.setProposalForTest({
-      _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: proposer,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Escalated
-    });
-
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: block.timestamp,
       _lastPledgeTimestamp: 0
     });
+
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Escalated
+      })
+    });
+
     eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 2);
     eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 1);
 
@@ -601,23 +616,26 @@ contract EBOCoreUnit is Helpers {
   function test_ResolveWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasPassed(uint256 _proposalId)
     external
   {
-    eboCore.setProposalForTest({
-      _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: proposer,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Escalated
-    });
-
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: block.timestamp,
       _lastPledgeTimestamp: 0
     });
+
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Escalated
+      })
+    });
+
     eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
     eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
 
@@ -652,23 +670,26 @@ contract EBOCoreUnit is Helpers {
   }
 
   function test_ResolveWhenTheResolutionStatusIsNoResolution(uint256 _proposalId) external {
-    eboCore.setProposalForTest({
-      _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: proposer,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Escalated
-    });
-
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: block.timestamp,
       _lastPledgeTimestamp: 0
     });
+
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Escalated
+      })
+    });
+
     eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
     eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
 
@@ -730,13 +751,15 @@ contract EBOCoreUnit is Helpers {
 
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
-      _epoch: 0,
-      _chainId: '',
-      _blockNumber: 0,
-      _proposer: caller,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Active
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Active
+      })
     });
 
     // It should revert
@@ -752,13 +775,15 @@ contract EBOCoreUnit is Helpers {
   ) external {
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
-      _epoch: _epoch,
-      _chainId: _chainId,
-      _blockNumber: _blockNumber,
-      _proposer: proposer,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Active
+      _proposal: IEBOStorage.Proposal({
+        epoch: _epoch,
+        chainId: _chainId,
+        blockNumber: _blockNumber,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Active
+      })
     });
 
     vm.warp(block.timestamp + parameters.disputeWindow);
@@ -812,16 +837,18 @@ contract EBOCoreUnit is Helpers {
     // When the proposal is finalized
     eboCore.setProposalForTest({
       _proposalId: _proposalId,
-      _epoch: _epoch,
-      _chainId: _chainId,
-      _blockNumber: _oldBlockNumber,
-      _proposer: caller,
-      _createdAt: block.timestamp,
-      _snapshotId: 0,
-      _status: IEBOStorage.ProposalStatus.Finalized
+      _proposal: IEBOStorage.Proposal({
+        epoch: _epoch,
+        chainId: _chainId,
+        blockNumber: _oldBlockNumber,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Finalized
+      })
     });
 
-    // It should emit ProposalAmended event
+    // It should emit the ProposalAmended event
     vm.expectEmit();
     emit IEBOCore.ProposalAmended(_proposalId, _epoch, _chainId, _newBlockNumber);
 
@@ -842,7 +869,7 @@ contract EBOCoreUnit is Helpers {
     assertEq(_proposal.epoch, _epoch);
     assertEq(_proposal.chainId, _chainId);
     assertEq(_proposal.blockNumber, _newBlockNumber);
-    assertEq(_proposal.proposer, caller);
+    assertEq(_proposal.proposer, proposer);
     assertEq(_proposal.createdAt, block.timestamp);
     assertEq(_proposal.parametersSnapshotId, 0);
     assertEq(uint8(_proposal.status), uint8(IEBOStorage.ProposalStatus.Finalized));

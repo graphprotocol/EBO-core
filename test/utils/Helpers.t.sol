@@ -15,8 +15,6 @@ contract Helpers is Test {
   address public horizonStaking;
   address public grt;
   address public epochManager;
-
-  /// EOAs
   address public caller;
   address public proposer;
   address public disputer;
@@ -137,5 +135,22 @@ contract Helpers is Test {
     vm.label(_address1, 'random address');
 
     return _address1;
+  }
+
+  /**
+   * @notice Checks if an address is contained in an array of addresses
+   *
+   * @param _address The address to check
+   * @param _addresses The array of addresses to check
+   * @return bool Whether the address is contained in the array
+   */
+  function _containsAddress(address _address, address[] memory _addresses) internal pure returns (bool) {
+    for (uint256 _i; _i < _addresses.length; _i++) {
+      if (_addresses[_i] == _address) {
+        return true;
+      }
+    }
+
+    return false;
   }
 }

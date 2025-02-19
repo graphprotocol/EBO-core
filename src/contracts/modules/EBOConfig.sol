@@ -83,8 +83,8 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
-
       if (chainIdsAllowed[_chainId]) revert EBOConfig_AddChainId_ChainIdAlreadyAdded();
+
       chainIdsAllowed[_chainId] = true;
       emit ChainIdAdded(_chainId);
     }
@@ -95,7 +95,6 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
-
       if (!chainIdsAllowed[_chainId]) revert EBOConfig_RemoveChainId_ChainIdNotAdded();
 
       chainIdsAllowed[_chainId] = false;

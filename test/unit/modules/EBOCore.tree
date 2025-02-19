@@ -10,7 +10,7 @@ EBOCoreUnit::Propose
 ├── When the proposal is already active
 │   └── It should revert
 └── When all the preconditions are met
-    ├── It should emit ProposalCreated
+    ├── It should emit the ProposalCreated event
     ├── It should bond the proposal bond size of the bonder
     ├── It should increase the proposal id
     ├── It should store the proposal id in the active proposal mapping for the epoch and the chain id
@@ -24,7 +24,7 @@ EBOCoreUnit::Dispute
 ├── When the dispute window has passed
 │   └── It should revert
 └── When all the preconditions are met
-    ├── It should emit ProposalDisputed event
+    ├── It should emit the ProposalDisputed event
     ├── It should bond the proposal bond size of the bonder
     ├── It should set the proposal status to Disputed
     ├── It should delete the active proposal id from active proposal mapping for the epoch and the chain id
@@ -85,7 +85,7 @@ EBOCoreUnit::Finalize
 ├── When the dispute window has not passed
 │   └── It should revert
 └── When all the preconditions are met 
-    ├── It should emit ProposalFinalized event
+    ├── It should emit the ProposalFinalized event
     ├── It should set the proposal status to Finalized
     └── It should unbond the proposer bond
 
@@ -96,5 +96,5 @@ EBOCoreUnit::AmendEpochBlock
     ├── When the proposal is not finalized
     │   └── It should revert
     └── When the proposal is finalized
-        ├── It should emit ProposalAmended event
+        ├── It should emit the ProposalAmended event
         └── It should update the block number of the proposal

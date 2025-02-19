@@ -1,71 +1,126 @@
 EBODisputeEscalationUnit::ClaimEscalationReward
-├── When proposal status has no resolution
+├── When the proposal status is neither DisputerWon nor DisputerLost
 │   └── It should revert
-├── When pledger already claim
+├── When the pledger already claimed
 │   └── It should revert
 ├── When there is no reward to claim
 │   └── It should revert
-├── When proposal status is DisputerWon
-│   └── It should update pledger claimed
-│   └── It should transfer the reward
-│   └── It should emit EscalationRewardClaimed
-└── When proposal status is DisputerLost
-    └── It should update pledger claimed
-    └── It should transfer the reward
-    └── It should emit EscalationRewardClaimed
+├── When all the preconditions are met and the status is DisputerWon
+│   ├── It should update the pledger claimed mapping
+│   ├── It should transfer the reward to the winning pledger
+│   └── It should emit the EscalationRewardClaimed event
+└── When all the preconditions are met and the status is DisputerLost
+    ├── It should update the pledger claimed mapping
+    ├── It should transfer the reward to the winning pledger
+    └── It should emit the EscalationRewardClaimed event
 
 EBODisputeEscalationUnit::PledgeForDispute
-├── When caller is not valid operator
+├── When the caller is not a valid operator
 │   └── It should revert
-├── When proposal is not disputed
+├── When the proposal is not disputed
 │   └── It should revert
-├── When escalation is over
+├── When the pledge window has passed
 │   └── It should revert
-├── When called pledge for and against did not surpass for votes
+├── When the 'against' pledges do not surpass the 'for' pledges
 │   └── It should revert
-├── When called pledge for and is the first pledge
-│   └── It should bond the pledge amount
-│   └── It should pledge for
-│   └── It should emit PledgedForDispute
-├── When called pledge for surpassing the against 
-│   └── It should bond the pledge amount
-│   └── It should pledge for
-│   └── It should emit PledgedForDispute
-└── When called pledge for and the dispute escalate
-    └── It should bond the pledge amount
-    └── It should pledge for
-    └── It should emit PledgedForDispute
-    └── It should emit DisputeEscalated
+├── When it is the first pledge
+│   ├── It should bond the pledge amount
+│   ├── It should set the last pledge timestamp
+│   ├── It should add the pledger to the dispute pledgers `for` enum
+│   ├── It should update the dispute number of pledgers `for`
+│   ├── It should update the pledger pledges number
+│   └── It should emit the PledgedForDispute event
+├── When it's not the first pledge
+│   ├── It should bond the pledge amount
+│   ├── It should set the last pledge timestamp
+│   ├── It should add the pledger to the dispute pledgers `for` enum
+│   ├── It should update the dispute number of pledgers `for`
+│   ├── It should update the pledger pledges number
+│   └── It should emit the PledgedForDispute event
+└── When the max pledge number is reached
+    ├── It should emit the PledgedForDispute event
+    ├── It should emit the DisputeEscalated event
+    ├── It should bond the pledge amount
+    ├── It should set the last pledge timestamp
+    ├── It should add the pledger to the dispute pledgers `for` enum
+    ├── It should update the dispute number of pledgers `for`
+    ├── It should update the pledger pledges number
+    └── It should update the proposal status to Escalated
 
 EBODisputeEscalationUnit::PledgeAgainstDispute
-├── When caller is not valid operator
+├── When the caller is not a valid operator
 │   └── It should revert
-├── When proposal is not disputed
+├── When the proposal is not disputed
 │   └── It should revert
-├── When escalation is over
+├── When the pledge window has passed
 │   └── It should revert
-├── When called pledge against and for votes did not surpass against votes
+├── When the 'for' pledges do not surpass the 'against' pledges
 │   └── It should revert
-├── When called pledge against and is the first pledge
-│   └── It should bond the pledge amount
-│   └── It should pledge for
-│   └── It should emit PledgedAgainstDispute
-├── When called pledge against surpassing the for 
-│   └── It should bond the pledge amount
-│   └── It should pledge against
-│   └── It should emit PledgedAgainstDispute
-└── When called pledge against and the dispute escalate
-    └── It should bond the pledge amount
-    └── It should pledge against
-    └── It should emit PledgedAgainstDispute
-    └── It should emit DisputeEscalated
+├── When it is the first pledge
+│   ├── It should bond the pledge amount
+│   ├── It should set the last pledge timestamp
+│   ├── It should add the pledger to the dispute pledgers `against` enum
+│   ├── It should update the dispute number of pledgers `against`
+│   ├── It should update the pledger pledges number
+│   └── It should emit the PledgedAgainstDispute event
+├── When it's not the first pledge
+│   ├── It should emit the PledgedAgainstDispute event
+│   ├── It should bond the pledge amount
+│   ├── It should set the last pledge timestamp
+│   ├── It should add the pledger to the dispute pledgers `against` enum
+│   ├── It should update the dispute number of pledgers `against`
+│   └── It should update the pledger pledges number
+└── When the max pledge number is reached
+    ├── It should emit the PledgedAgainstDispute event
+    ├── It should emit the DisputeEscalated event
+    ├── It should bond the pledge amount
+    ├── It should set the last pledge timestamp
+    ├── It should add the pledger to the dispute pledgers `against` enum
+    ├── It should update the dispute number of pledgers `against`
+    ├── It should update the pledger pledges number
+    └── It should update the proposal status to Escalated
 
-EBODisputeEscalationUnit::SettleEscalation
-├── When proposal is not disputed
+EBODisputeEscalationUnit::SettleDispute
+├── When the proposal is not disputed
 │   └── It should revert
-├── When escalation is not over
+├── When the pledge window has not passed
 │   └── It should revert
-├── When called in a tie
-│   └── It should resolve dispute with no resolution
-└── When called and is not a tie
-    └── It should resolve dispute
+├── When called and pledges for and against are zero
+│   ├── It should emit the DisputeResolved event with the NoResolution status
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer
+│   └── It should set the proposal status to NoResolution
+├── When the resolution status is DisputerWon and the min thawing period has not passed
+│   ├── It should emit the DisputeResolved event with the DisputerWon status
+│   ├── It should slash the pledgers `against` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should slash the proposer and pay the disputer
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   ├── It should set the proposal status to DisputerWon
+│   └── It should set the dispute reward per winning pledge
+├── When the resolution status is DisputerLost and the min thawing period has not passed
+│   ├── It should emit the DisputeResolved event with DisputerLost status
+│   ├── It should slash the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should slash the disputer and pay the proposer
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   ├── It should set the proposal status to DisputerLost
+│   └── It should set the dispute reward per winning pledge
+├── When the resolution status is DisputerWon and the min thawing period has passed
+│   ├── It should emit the DisputeResolved event with NoResolution status
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   └── It should set the proposal status to NoResolution
+└── When the resolution status is DisputerLost and the min thawing period has passed
+    ├── It should emit the DisputeResolved event with NoResolution status
+    ├── It should unbond the pledgers `for` the dispute
+    ├── It should unbond the pledgers `against` the dispute
+    ├── It should unbond the disputer
+    ├── It should unbond the proposer 
+    └── It should set the proposal status to NoResolution

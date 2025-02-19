@@ -111,35 +111,12 @@ contract StorageHelper is EBOStorage {
    * @notice Sets the proposal
    *
    * @param _proposalId The proposal ID
-   * @param _epoch The epoch
-   * @param _chainId The chain ID
-   * @param _blockNumber The block number
-   * @param _proposer The proposer
-   * @param _createdAt The created at
-   * @param _snapshotId The snapshotId
-   * @param _status The status
+   * @param _proposal The proposal
    */
-  function setProposalForTest(
-    uint256 _proposalId,
-    uint256 _epoch,
-    string memory _chainId,
-    uint256 _blockNumber,
-    address _proposer,
-    uint256 _createdAt,
-    uint256 _snapshotId,
-    ProposalStatus _status
-  ) external {
-    proposals[_proposalId] = Proposal({
-      epoch: _epoch,
-      chainId: _chainId,
-      blockNumber: _blockNumber,
-      proposer: _proposer,
-      createdAt: _createdAt,
-      parametersSnapshotId: _snapshotId,
-      status: _status
-    });
+  function setProposalForTest(uint256 _proposalId, Proposal memory _proposal) external {
+    proposals[_proposalId] = _proposal;
 
-    bonds[_proposer] += parametersSnapshots[_snapshotId].proposalBondSize;
+    bonds[_proposal.proposer] += parametersSnapshots[_proposal.parametersSnapshotId].proposalBondSize;
   }
 
   /**
@@ -195,25 +172,34 @@ contract StorageHelper is EBOStorage {
       rewardPerWinningPledge: 0
     });
 
+    proposals[_proposalId].status = ProposalStatus.Disputed;
+
     bonds[_disputer] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].proposalBondSize;
   }
 
   /**
-   * @notice Sets the  escalation
+   * @notice Sets the dispute pledges number
    *
    * @param _proposalId The proposal ID
    * @param _numberOfPledgesForDispute The amount of pledges for dispute
    * @param _numberOfPledgesAgainstDispute The amount of pledges against dispute
-   * @param _rewardPerWinningPledge The reward per winning pledge
    */
-  function setEscalationForTest(
+  function setDisputePledgesNumberForTest(
     uint256 _proposalId,
     uint256 _numberOfPledgesForDispute,
-    uint256 _numberOfPledgesAgainstDispute,
-    uint256 _rewardPerWinningPledge
+    uint256 _numberOfPledgesAgainstDispute
   ) external {
     disputes[_proposalId].numberOfPledgesForDispute = _numberOfPledgesForDispute;
     disputes[_proposalId].numberOfPledgesAgainstDispute = _numberOfPledgesAgainstDispute;
+  }
+
+  /**
+   * @notice Sets the dispute reward per winning pledge
+   *
+   * @param _proposalId The proposal ID
+   * @param _rewardPerWinningPledge The reward per winning pledge
+   */
+  function setDisputeRewardPerWinningPledgeForTest(uint256 _proposalId, uint256 _rewardPerWinningPledge) external {
     disputes[_proposalId].rewardPerWinningPledge = _rewardPerWinningPledge;
   }
 
@@ -245,6 +231,16 @@ contract StorageHelper is EBOStorage {
    */
   function setProposalIdForTest(uint256 _proposalId) external {
     proposalId = _proposalId;
+  }
+
+  /**
+   * @notice Sets the proposal status
+   *
+   * @param _proposalId The proposal ID
+   * @param _status The status
+   */
+  function setProposalStatusForTest(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external {
+    proposals[_proposalId].status = _status;
   }
 
   /**

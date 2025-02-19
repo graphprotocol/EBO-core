@@ -25,7 +25,7 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
    * @notice Emitted when a bonder pledges for a dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _amount The amount of pledges in favor of the dispute
+   * @param _amount The amount of GRT tokens bonded
    */
   event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
@@ -33,7 +33,7 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
    * @notice Emitted when a bonder pledges against a dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _amount The amount
+   * @param _amount The amount of GRT tokens bonded
    */
   event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
 
