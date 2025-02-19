@@ -125,10 +125,10 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     }
 
     uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
-    uint256 _maxExtensionWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow = (_maxPledgeCalls - 1) * _parameters.pledgeRefreshWindow;
     if (
-      _parameters.disputeWindow + _parameters.pledgeWindow + _maxExtensionWindow + _arbitratorResolutionWindow
-        > _parameters.minThawingPeriod
+      _parameters.disputeWindow + _parameters.pledgeWindow + _maxCumulativePledgeRefreshWindow
+        + _arbitratorResolutionWindow > _parameters.minThawingPeriod
     ) {
       revert EBOConfig_SetParameters_MinThawingPeriodTooShort();
     }

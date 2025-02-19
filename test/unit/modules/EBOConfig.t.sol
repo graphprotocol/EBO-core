@@ -446,10 +446,10 @@ contract EBOConfigUnit is Helpers {
     _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
     uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
-    uint256 _maxExtensionWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow = (_maxPledgeCalls - 1) * _parameters.pledgeRefreshWindow;
 
-    uint256 _minThawingPeriod =
-      _parameters.pledgeWindow + _parameters.disputeWindow + _maxExtensionWindow + _arbitratorResolutionWindow - 1;
+    uint256 _minThawingPeriod = _parameters.pledgeWindow + _parameters.disputeWindow + _maxCumulativePledgeRefreshWindow
+      + _arbitratorResolutionWindow - 1;
 
     // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_MinThawingPeriodTooShort.selector);
@@ -483,11 +483,12 @@ contract EBOConfigUnit is Helpers {
     _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
     uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
-    uint256 _maxExtensionWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
 
     _parameters.minThawingPeriod = bound(
       _parameters.minThawingPeriod,
-      _parameters.pledgeWindow + _parameters.disputeWindow + _maxExtensionWindow + _arbitratorResolutionWindow,
+      _parameters.pledgeWindow + _parameters.disputeWindow + _maxCumulativePledgeRefreshWindow
+        + _arbitratorResolutionWindow,
       type(uint128).max
     );
 
