@@ -25,17 +25,17 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
    * @notice Emitted when a bonder pledges for a dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _amount The amount of GRT tokens bonded
+   * @param _pledgedAmount The amount of GRT tokens pledged
    */
-  event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
+  event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _pledgedAmount);
 
   /**
    * @notice Emitted when a bonder pledges against a dispute
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _amount The amount of GRT tokens bonded
+   * @param _pledgedAmount The amount of GRT tokens pledged
    */
-  event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _amount);
+  event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _pledgedAmount);
 
   /**
    * @notice Emitted when a dispute is escalated
@@ -68,14 +68,9 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   error EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
   /**
-   * @notice Thrown when pledging for before the against pledges number surpasses the for pledges
+   * @notice Thrown when pledging and the pledging side has more pledges than the opposing side
    */
-  error EBODisputeEscalation_Pledge_CannotPledgeForUntilAgainstSurpasses();
-
-  /**
-   * @notice Thrown when pledging against before the for pledges number surpasses the against pledges
-   */
-  error EBODisputeEscalation_Pledge_CannotPledgeAgainstUntilForSurpasses();
+  error EBODisputeEscalation_Pledge_CannotPledgeIfWinning();
 
   /**
    * @notice Thrown when settling the dispute and the escalation period is not over

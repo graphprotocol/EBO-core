@@ -260,7 +260,7 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeForDisputeRevertWhen_TheAgainstPledgesDoNotSurpassTheForPledges(
+  function test_PledgeForDisputeRevertWhen_TheForSideOfTheDisputeIsWinning(
     uint256 _proposalId,
     address _pledger
   ) external {
@@ -271,7 +271,7 @@ contract EBODisputeEscalationUnit is Helpers {
       _lastPledgeTimestamp: 0
     });
 
-    // When the 'against' pledges do not surpass the 'for' pledges
+    // When the 'for' side of the dispute is winning
     eboDisputeEscalation.setDisputePledgesNumberForTest({
       _proposalId: _proposalId,
       _numberOfPledgesForDispute: 1,
@@ -279,7 +279,7 @@ contract EBODisputeEscalationUnit is Helpers {
     });
 
     // It should revert
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_CannotPledgeForUntilAgainstSurpasses.selector);
+    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_CannotPledgeIfWinning.selector);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeForDispute(_proposalId, _pledger);
@@ -548,7 +548,7 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeAgainstDisputeRevertWhen_TheForPledgesDoNotSurpassTheAgainstPledges(
+  function test_PledgeAgainstDisputeRevertWhen_TheAgainstSideOfTheDisputeIsWinning(
     uint256 _proposalId,
     address _pledger
   ) external {
@@ -559,7 +559,7 @@ contract EBODisputeEscalationUnit is Helpers {
       _lastPledgeTimestamp: 0
     });
 
-    // When the 'for' pledges do not surpass the 'against' pledges
+    // When the 'against' side of the dispute is winning
     eboDisputeEscalation.setDisputePledgesNumberForTest({
       _proposalId: _proposalId,
       _numberOfPledgesForDispute: 0,
@@ -567,7 +567,7 @@ contract EBODisputeEscalationUnit is Helpers {
     });
 
     // It should revert
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_CannotPledgeAgainstUntilForSurpasses.selector);
+    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_CannotPledgeIfWinning.selector);
 
     vm.prank(_pledger);
     eboDisputeEscalation.pledgeAgainstDispute(_proposalId, _pledger);

@@ -21,7 +21,7 @@ EBODisputeEscalationUnit::PledgeForDispute
 │   └── It should revert
 ├── When the pledge window has passed
 │   └── It should revert
-├── When the 'against' pledges do not surpass the 'for' pledges
+├── When the 'for' side of the dispute is winning
 │   └── It should revert
 ├── When it is the first pledge
 │   ├── It should bond the pledge amount
@@ -54,7 +54,7 @@ EBODisputeEscalationUnit::PledgeAgainstDispute
 │   └── It should revert
 ├── When the pledge window has passed
 │   └── It should revert
-├── When the 'for' pledges do not surpass the 'against' pledges
+├── When the 'against' side of the dispute is winning
 │   └── It should revert
 ├── When it is the first pledge
 │   ├── It should bond the pledge amount
