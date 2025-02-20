@@ -124,8 +124,8 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
       revert EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow();
     }
 
-    uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
-    uint256 _maxCumulativePledgeRefreshWindow = (_maxPledgeCalls - 1) * _parameters.pledgeRefreshWindow;
+    uint256 _maxPledgeRefreshes = _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
+    uint256 _maxCumulativePledgeRefreshWindow = _maxPledgeRefreshes * _parameters.pledgeRefreshWindow;
     if (
       _parameters.disputeWindow + _parameters.pledgeWindow + _maxCumulativePledgeRefreshWindow
         + _arbitratorResolutionWindow > _parameters.minThawingPeriod

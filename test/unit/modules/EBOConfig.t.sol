@@ -445,8 +445,9 @@ contract EBOConfigUnit is Helpers {
       bound(_parameters.maxNumberOfPledges, _parameters.pledgesMargin + 1, type(uint64).max);
     _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
-    uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
-    uint256 _maxCumulativePledgeRefreshWindow = (_maxPledgeCalls - 1) * _parameters.pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow = _getMaxCumulativePledgeRefreshWindow(
+      _parameters.maxNumberOfPledges, _parameters.pledgesMargin, _parameters.pledgeRefreshWindow
+    );
 
     uint256 _minThawingPeriod = _parameters.pledgeWindow + _parameters.disputeWindow + _maxCumulativePledgeRefreshWindow
       + _arbitratorResolutionWindow - 1;
@@ -482,8 +483,9 @@ contract EBOConfigUnit is Helpers {
     _parameters.disputeWindow = bound(_parameters.disputeWindow, 1, type(uint32).max);
     _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
-    uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
-    uint256 _maxCumulativePledgeRefreshWindow = _maxPledgeCalls * _parameters.pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow = _getMaxCumulativePledgeRefreshWindow(
+      _parameters.maxNumberOfPledges, _parameters.pledgesMargin, _parameters.pledgeRefreshWindow
+    );
 
     _parameters.minThawingPeriod = bound(
       _parameters.minThawingPeriod,
@@ -611,6 +613,22 @@ contract EBOConfigUnit is Helpers {
    */
   function _ceilDiv(uint256 _a, uint256 _b) internal pure returns (uint256 _result) {
     _result = (_a + _b - 1) / _b;
+  }
+
+  /**
+   * @notice Returns the maximum cumulative pledge refresh window
+   * @param _maxNumberOfPledges The maximum number of pledges
+   * @param _pledgesMargin The pledges margin
+   * @param _pledgeRefreshWindow The pledge refresh window
+   * @return _maxCumulativePledgeRefreshWindow The maximum cumulative pledge refresh window
+   */
+  function _getMaxCumulativePledgeRefreshWindow(
+    uint256 _maxNumberOfPledges,
+    uint256 _pledgesMargin,
+    uint256 _pledgeRefreshWindow
+  ) internal pure returns (uint256 _maxCumulativePledgeRefreshWindow) {
+    uint256 _maxPledgeRefreshes = _ceilDiv(_maxNumberOfPledges, _pledgesMargin);
+    _maxCumulativePledgeRefreshWindow = _maxPledgeRefreshes * _pledgeRefreshWindow;
   }
 }
 
