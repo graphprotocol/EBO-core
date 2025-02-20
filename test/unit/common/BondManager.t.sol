@@ -42,7 +42,7 @@ contract BondManagerUnit is Helpers {
     bondManager.setBondsForTest(bonder, _bondSize);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
+    vm.expectRevert(IBondManager.BondManager_Unbond_InsufficientBondedTokens.selector);
     bondManager.unbond(bonder, _amountToUnbound);
   }
 
@@ -71,7 +71,7 @@ contract BondManagerUnit is Helpers {
     );
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidMaxVerifierCut.selector));
+    vm.expectRevert(IBondManager.BondManager_Bond_InvalidMaxVerifierCut.selector);
     bondManager.bond(bonder, 1);
   }
 
@@ -112,7 +112,7 @@ contract BondManagerUnit is Helpers {
     });
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InvalidThawingPeriod.selector));
+    vm.expectRevert(IBondManager.BondManager_Bond_InvalidThawingPeriod.selector);
     bondManager.bond(bonder, 1);
   }
 
@@ -144,7 +144,7 @@ contract BondManagerUnit is Helpers {
     );
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientTokens.selector));
+    vm.expectRevert(IBondManager.BondManager_Bond_InsufficientNonThawingTokens.selector);
     bondManager.bond(bonder, _amountToBond);
   }
 
@@ -180,7 +180,7 @@ contract BondManagerUnit is Helpers {
     bondManager.setBondsForTest(bonder, _bondSize);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IBondManager.BondManager_InsufficientBondedTokens.selector));
+    vm.expectRevert(IBondManager.BondManager_Bond_BondedTokensExceedNonThawingTokens.selector);
     bondManager.bond(bonder, _amountToBond);
   }
 

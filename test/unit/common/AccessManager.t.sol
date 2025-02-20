@@ -34,7 +34,7 @@ contract AccessManagerUnit is Helpers {
 
     vm.prank(_badCaller);
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
     accessManager.onlyOperatorForTest(_serviceProvider);
   }
 
@@ -66,7 +66,7 @@ contract AccessManagerUnit is Helpers {
 
     vm.prank(_badCaller);
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator_NotArbitrator.selector);
     accessManager.onlyArbitratorForTest();
   }
 
@@ -83,7 +83,7 @@ contract AccessManagerUnit is Helpers {
 
     vm.prank(_badCaller);
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     accessManager.onlyCouncilForTest();
   }
 
@@ -100,7 +100,7 @@ contract AccessManagerUnit is Helpers {
 
     vm.prank(_badCaller);
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyPendingCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyPendingCouncil_NotPendingCouncil.selector);
     accessManager.onlyPendingCouncilForTest();
   }
 

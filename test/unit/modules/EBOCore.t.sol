@@ -59,7 +59,7 @@ contract EBOCoreUnit is Helpers {
     _mockAndExpect(horizonStaking, abi.encodeWithSelector(IHorizonStaking.isAuthorized.selector), abi.encode(false));
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyOperator.selector));
+    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
 
     // When the caller is not a valid operator
     vm.prank(notProtocolActor);
@@ -75,7 +75,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(caller);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Propose_InvalidEpoch.selector);
     eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
@@ -90,7 +90,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(caller);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_InvalidEpoch.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Propose_InvalidEpoch.selector);
     eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
@@ -102,7 +102,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(caller);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ChainNotAdded.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Propose_ChainNotAdded.selector);
     eboCore.propose({_epoch: _epoch, _chainId: '', _blockNumber: 0, _serviceProvider: caller});
   }
 
@@ -116,7 +116,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(caller);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Propose_ProposalAlreadyActive.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Propose_ProposalAlreadyActive.selector);
     eboCore.propose({_epoch: _epoch, _chainId: _chainId, _blockNumber: 0, _serviceProvider: caller});
   }
 
@@ -205,7 +205,7 @@ contract EBOCoreUnit is Helpers {
     _mockAndExpect(horizonStaking, abi.encodeWithSelector(IHorizonStaking.isAuthorized.selector), abi.encode(false));
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyOperator.selector));
+    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
 
     // When the caller is not a valid operator
     vm.prank(notProtocolActor);
@@ -217,7 +217,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(caller);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalNotActive.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Dispute_ProposalNotActive.selector);
     eboCore.dispute(_proposalId, caller);
   }
 
@@ -248,7 +248,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(caller);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Dispute_DisputeWindowOver.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Dispute_DisputeWindowOver.selector);
     eboCore.dispute(_proposalId, caller);
   }
 
@@ -347,7 +347,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyArbitrator.selector));
+    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator_NotArbitrator.selector);
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.None);
   }
 
@@ -360,7 +360,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(arbitrator);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_ProposalNotEscalated.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_ProposalNotEscalated.selector);
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_status));
   }
 
@@ -394,7 +394,7 @@ contract EBOCoreUnit is Helpers {
     vm.prank(arbitrator);
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Resolve_InvalidStatus.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_InvalidStatus.selector);
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_invalidResolutionStatus));
   }
 
@@ -727,7 +727,7 @@ contract EBOCoreUnit is Helpers {
     // When the proposal is not active
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_ProposalNotActive.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Finalize_ProposalNotActive.selector);
     eboCore.finalize(_proposalId);
   }
 
@@ -763,7 +763,7 @@ contract EBOCoreUnit is Helpers {
     });
 
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_Finalize_DisputeWindowNotOver.selector));
+    vm.expectRevert(IEBOCore.EBOCore_Finalize_DisputeWindowNotOver.selector);
     eboCore.finalize(_proposalId);
   }
 
@@ -808,7 +808,7 @@ contract EBOCoreUnit is Helpers {
     uint256 _blockNumber
   ) external {
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IAccessManager.AccessManager_OnlyArbitrator.selector));
+    vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator_NotArbitrator.selector);
     eboCore.amendEpochBlock(_proposalId, _blockNumber);
   }
 
@@ -823,7 +823,7 @@ contract EBOCoreUnit is Helpers {
   ) external givenCallerIsTheArbitrator {
     // When the proposal is not finalized
     // It should revert
-    vm.expectRevert(abi.encodeWithSelector(IEBOCore.EBOCore_AmendEpochBlock_ProposalNotFinalized.selector));
+    vm.expectRevert(IEBOCore.EBOCore_AmendEpochBlock_ProposalNotFinalized.selector);
     eboCore.amendEpochBlock(_proposalId, _blockNumber);
   }
 

@@ -53,7 +53,7 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   error EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
   /**
-   * @notice Thrown when the dispute has resolution
+   * @notice Thrown when claiming the escalation reward and the dispute has no resolution
    */
   error EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
 
@@ -68,12 +68,12 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   error EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
   /**
-   * @notice Thrown when trying to pledge for before the against pledges number surpasses the for pledges
+   * @notice Thrown when pledging for before the against pledges number surpasses the for pledges
    */
   error EBODisputeEscalation_Pledge_CannotPledgeForUntilAgainstSurpasses();
 
   /**
-   * @notice Thrown when trying to pledge against before the for pledges number surpasses the against pledges
+   * @notice Thrown when pledging against before the for pledges number surpasses the against pledges
    */
   error EBODisputeEscalation_Pledge_CannotPledgeAgainstUntilForSurpasses();
 

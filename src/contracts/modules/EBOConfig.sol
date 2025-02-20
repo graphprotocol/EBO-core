@@ -13,7 +13,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setArbitrator(address _arbitrator) external onlyCouncil {
     if (_arbitrator == arbitrator) {
-      revert EBOConfig_AddressAlreadySet();
+      revert EBOConfig_SetArbitrator_AddressAlreadySet();
     }
 
     arbitrator = _arbitrator;
@@ -23,7 +23,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setPendingCouncil(address _pendingCouncil) external onlyCouncil {
     if (_pendingCouncil == pendingCouncil) {
-      revert EBOConfig_AddressAlreadySet();
+      revert EBOConfig_SetPendingCouncil_AddressAlreadySet();
     }
 
     pendingCouncil = _pendingCouncil;
@@ -41,7 +41,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setGRT(IERC20 _grt) external onlyCouncil {
     if (_grt == grt) {
-      revert EBOConfig_AddressAlreadySet();
+      revert EBOConfig_SetGRT_AddressAlreadySet();
     }
 
     grt = _grt;
@@ -51,7 +51,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setHorizonStaking(IHorizonStaking _horizonStaking) external onlyCouncil {
     if (_horizonStaking == horizonStaking) {
-      revert EBOConfig_AddressAlreadySet();
+      revert EBOConfig_SetHorizonStaking_AddressAlreadySet();
     }
 
     horizonStaking = _horizonStaking;
@@ -61,7 +61,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setEpochManager(IEpochManager _epochManager) external onlyCouncil {
     if (_epochManager == epochManager) {
-      revert EBOConfig_AddressAlreadySet();
+      revert EBOConfig_SetEpochManager_AddressAlreadySet();
     }
 
     epochManager = _epochManager;
@@ -83,7 +83,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
-      if (chainIdsAllowed[_chainId]) revert EBOConfig_AddChainId_ChainIdAlreadyAdded();
+      if (chainIdsAllowed[_chainId]) revert EBOConfig_AddChainIds_ChainIdAlreadyAdded();
 
       chainIdsAllowed[_chainId] = true;
       emit ChainIdAdded(_chainId);
@@ -95,7 +95,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
-      if (!chainIdsAllowed[_chainId]) revert EBOConfig_RemoveChainId_ChainIdNotAdded();
+      if (!chainIdsAllowed[_chainId]) revert EBOConfig_RemoveChainIds_ChainIdNotAdded();
 
       chainIdsAllowed[_chainId] = false;
       emit ChainIdRemoved(_chainId);
@@ -113,15 +113,15 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
         || _parameters.pledgeRefreshWindow == 0 || _parameters.disputeWindow == 0 || _parameters.minThawingPeriod == 0
         || _arbitratorResolutionWindow == 0
     ) {
-      revert EBOConfig_SetParameters_ParametersCannotBeZero();
+      revert EBOConfig_CheckParameters_ParametersCannotBeZero();
     }
 
     if (_parameters.pledgesMargin > _parameters.maxNumberOfPledges) {
-      revert EBOConfig_SetParameters_PledgeMarginExceedsMaxNumberOfPledges();
+      revert EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges();
     }
 
     if (_parameters.pledgeRefreshWindow > _parameters.pledgeWindow) {
-      revert EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow();
+      revert EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow();
     }
 
     uint256 _maxPledgeCalls = 1 + _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
@@ -130,7 +130,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
       _parameters.disputeWindow + _parameters.pledgeWindow + _maxCumulativePledgeRefreshWindow
         + _arbitratorResolutionWindow > _parameters.minThawingPeriod
     ) {
-      revert EBOConfig_SetParameters_MinThawingPeriodTooShort();
+      revert EBOConfig_CheckParameters_MinThawingPeriodTooShort();
     }
   }
 

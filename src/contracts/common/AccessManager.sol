@@ -16,7 +16,7 @@ abstract contract AccessManager is EBOStorage, IAccessManager {
    */
   modifier onlyOperator(address _serviceProvider) {
     if (_serviceProvider != msg.sender && !horizonStaking.isAuthorized(_serviceProvider, address(this), msg.sender)) {
-      revert AccessManager_OnlyOperator();
+      revert AccessManager_OnlyOperator_NotOperator();
     }
     _;
   }
@@ -25,7 +25,7 @@ abstract contract AccessManager is EBOStorage, IAccessManager {
    * @notice Checks that the caller is the arbitrator
    */
   modifier onlyArbitrator() {
-    if (msg.sender != arbitrator) revert AccessManager_OnlyArbitrator();
+    if (msg.sender != arbitrator) revert AccessManager_OnlyArbitrator_NotArbitrator();
     _;
   }
 
@@ -33,7 +33,7 @@ abstract contract AccessManager is EBOStorage, IAccessManager {
    * @notice Checks that the caller is The Graph's Council
    */
   modifier onlyCouncil() {
-    if (msg.sender != council) revert AccessManager_OnlyCouncil();
+    if (msg.sender != council) revert AccessManager_OnlyCouncil_NotCouncil();
     _;
   }
 
@@ -41,7 +41,7 @@ abstract contract AccessManager is EBOStorage, IAccessManager {
    * @notice Checks that the caller is the pending The Graph's Council
    */
   modifier onlyPendingCouncil() {
-    if (msg.sender != pendingCouncil) revert AccessManager_OnlyPendingCouncil();
+    if (msg.sender != pendingCouncil) revert AccessManager_OnlyPendingCouncil_NotPendingCouncil();
     _;
   }
 }

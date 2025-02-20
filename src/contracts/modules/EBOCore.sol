@@ -20,7 +20,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   ) external onlyOperator(_serviceProvider) {
     if (_epoch > epochManager.currentEpoch() || startEpoch > _epoch) revert EBOCore_Propose_InvalidEpoch();
 
-    if (!chainIdsAllowed[_chainId]) revert EBOCore_ChainNotAdded();
+    if (!chainIdsAllowed[_chainId]) revert EBOCore_Propose_ChainNotAdded();
 
     if (activeProposal[_epoch][_chainId] != 0) {
       revert EBOCore_Propose_ProposalAlreadyActive();
@@ -49,7 +49,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function dispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
     Proposal memory _proposal = proposals[_proposalId];
-    if (_proposal.status != ProposalStatus.Active) revert EBOCore_ProposalNotActive();
+    if (_proposal.status != ProposalStatus.Active) revert EBOCore_Dispute_ProposalNotActive();
 
     Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
@@ -105,7 +105,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function finalize(uint256 _proposalId) external {
     Proposal memory _proposal = proposals[_proposalId];
-    if (_proposal.status != ProposalStatus.Active) revert EBOCore_ProposalNotActive();
+    if (_proposal.status != ProposalStatus.Active) revert EBOCore_Finalize_ProposalNotActive();
 
     Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 

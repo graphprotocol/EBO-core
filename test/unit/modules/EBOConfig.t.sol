@@ -34,7 +34,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     eboConfig.setArbitrator(arbitrator);
   }
 
@@ -47,7 +47,7 @@ contract EBOConfigUnit is Helpers {
     // When the address is already set
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_SetArbitrator_AddressAlreadySet.selector);
     eboConfig.setArbitrator(arbitrator);
   }
 
@@ -70,7 +70,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     eboConfig.setPendingCouncil(pendingCouncil);
   }
 
@@ -78,7 +78,7 @@ contract EBOConfigUnit is Helpers {
     // When the address is already set
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_SetPendingCouncil_AddressAlreadySet.selector);
     eboConfig.setPendingCouncil(pendingCouncil);
   }
 
@@ -101,7 +101,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyPendingCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyPendingCouncil_NotPendingCouncil.selector);
     eboConfig.confirmCouncil();
   }
 
@@ -129,7 +129,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     eboConfig.setGRT(_newGRT);
   }
 
@@ -137,7 +137,7 @@ contract EBOConfigUnit is Helpers {
     // When the address is already set
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_SetGRT_AddressAlreadySet.selector);
     eboConfig.setGRT(IERC20(grt));
   }
 
@@ -160,7 +160,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     eboConfig.setHorizonStaking(_newHorizonStaking);
   }
 
@@ -168,7 +168,7 @@ contract EBOConfigUnit is Helpers {
     // When the address is already set
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_SetHorizonStaking_AddressAlreadySet.selector);
     eboConfig.setHorizonStaking(IHorizonStaking(horizonStaking));
   }
 
@@ -194,7 +194,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     eboConfig.setEpochManager(_newEpochManager);
   }
 
@@ -202,7 +202,7 @@ contract EBOConfigUnit is Helpers {
     // When the address is already set
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_AddressAlreadySet.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_SetEpochManager_AddressAlreadySet.selector);
     eboConfig.setEpochManager(IEpochManager(epochManager));
   }
 
@@ -228,7 +228,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
 
     eboConfig.setParameters({
       _parameters: IEBOStorage.Parameters({
@@ -247,7 +247,7 @@ contract EBOConfigUnit is Helpers {
 
   function test_SetParametersRevertWhen_TheProposalBondSizeIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
     // When the proposal bond size is zero
     eboConfig.setParameters(
@@ -267,7 +267,7 @@ contract EBOConfigUnit is Helpers {
 
   function test_SetParametersRevertWhen_TheMinThawingPeriodIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
     // When the min thawing period is zero
     eboConfig.setParameters({
@@ -287,7 +287,7 @@ contract EBOConfigUnit is Helpers {
 
   function test_SetParametersRevertWhen_ThePledgeBondSizeIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
     // When the pledge bond size is zero
     eboConfig.setParameters({
@@ -307,7 +307,7 @@ contract EBOConfigUnit is Helpers {
 
   function test_SetParametersRevertWhen_ThePledgesMarginIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
     // When the pledges margin is zero
     eboConfig.setParameters({
@@ -327,7 +327,7 @@ contract EBOConfigUnit is Helpers {
 
   function test_SetParametersRevertWhen_ThePledgeRefreshWindowIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
     // When the pledge refresh window is zero
     eboConfig.setParameters({
@@ -347,7 +347,7 @@ contract EBOConfigUnit is Helpers {
 
   function test_SetParametersRevertWhen_TheDisputeWindowIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
     // When the dispute window is zero
     eboConfig.setParameters({
@@ -369,7 +369,7 @@ contract EBOConfigUnit is Helpers {
     // It should revert
 
     // When the arbitrator resolution window is zero
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_ParametersCannotBeZero.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
     eboConfig.setParameters({
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: 1,
@@ -393,7 +393,7 @@ contract EBOConfigUnit is Helpers {
     _pledgesMargin = bound(_pledgesMargin, _maxNumberOfPledges + 1, type(uint64).max);
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeMarginExceedsMaxNumberOfPledges.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges.selector);
     eboConfig.setParameters({
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: 1,
@@ -417,7 +417,7 @@ contract EBOConfigUnit is Helpers {
     _pledgeRefreshWindow = bound(_pledgeRefreshWindow, _pledgeWindow + 1, type(uint64).max);
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow.selector);
     eboConfig.setParameters({
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: 1,
@@ -452,7 +452,7 @@ contract EBOConfigUnit is Helpers {
       + _arbitratorResolutionWindow - 1;
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_SetParameters_MinThawingPeriodTooShort.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_MinThawingPeriodTooShort.selector);
     eboConfig.setParameters({
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: 1,
@@ -530,7 +530,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     eboConfig.addChainIds(new string[](0));
   }
 
@@ -545,7 +545,7 @@ contract EBOConfigUnit is Helpers {
     eboConfig.addChainIds(_chainIds);
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_AddChainId_ChainIdAlreadyAdded.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_AddChainIds_ChainIdAlreadyAdded.selector);
     eboConfig.addChainIds(_chainIds);
   }
 
@@ -556,12 +556,12 @@ contract EBOConfigUnit is Helpers {
 
     // It should emit the ChainIdAdded event
     vm.expectEmit();
-    emit IEBOConfig.ChainIdAdded(_chainIds[0]);
+    emit IEBOConfig.ChainIdAdded(_chainId);
 
     eboConfig.addChainIds(_chainIds);
 
     // It should set the chain id as allowed
-    assertEq(eboConfig.chainIdsAllowed(_chainIds[0]), true);
+    assertEq(eboConfig.chainIdsAllowed(_chainId), true);
   }
 
   function test_RemoveChainIdsRevertWhen_TheCallerIsNotTheCouncil() external {
@@ -569,7 +569,7 @@ contract EBOConfigUnit is Helpers {
     vm.prank(notProtocolActor);
 
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
     eboConfig.removeChainIds(new string[](0));
   }
 
@@ -582,18 +582,25 @@ contract EBOConfigUnit is Helpers {
     _chainIds[0] = _chainId;
 
     // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_RemoveChainId_ChainIdNotAdded.selector);
+    vm.expectRevert(IEBOConfig.EBOConfig_RemoveChainIds_ChainIdNotAdded.selector);
     eboConfig.removeChainIds(_chainIds);
   }
 
   function test_RemoveChainIdsWhenTheChainIdIsAdded(string memory _chainId) external givenTheCallerIsTheCouncil {
-    // When the chain id is not added
+    // When the chain id is added
     string[] memory _chainIds = new string[](1);
     _chainIds[0] = _chainId;
 
-    // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_RemoveChainId_ChainIdNotAdded.selector);
+    eboConfig.addChainIds(_chainIds);
+
+    // It should emit the ChainIdRemoved event
+    vm.expectEmit();
+    emit IEBOConfig.ChainIdRemoved(_chainId);
+
     eboConfig.removeChainIds(_chainIds);
+
+    // It should set the chain id as not allowed
+    assertEq(eboConfig.chainIdsAllowed(_chainId), false);
   }
 
   /**

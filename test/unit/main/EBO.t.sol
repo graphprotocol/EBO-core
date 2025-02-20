@@ -252,7 +252,7 @@ contract EBOUnit is Helpers {
 
   function test_UpgradeToAndCallRevertGiven_CallerIsNotCouncil() external givenCallerIsNotCouncil {
     // It should revert
-    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil.selector);
+    vm.expectRevert(IAccessManager.AccessManager_OnlyCouncil_NotCouncil.selector);
 
     eboProxy.upgradeToAndCall(address(0), '');
   }

@@ -68,9 +68,9 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   error EBOCore_Propose_InvalidEpoch();
 
   /**
-   * @notice Thrown when the chain is not added
+   * @notice Thrown when proposing and the chain is not added
    */
-  error EBOCore_ChainNotAdded();
+  error EBOCore_Propose_ChainNotAdded();
 
   /**
    * @notice Thrown when proposing and the proposal is already active
@@ -83,9 +83,9 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   error EBOCore_Dispute_DisputeWindowOver();
 
   /**
-   * @notice Thrown when the proposal is not active
+   * @notice Thrown when disputing and the proposal is not active
    */
-  error EBOCore_ProposalNotActive();
+  error EBOCore_Dispute_ProposalNotActive();
 
   /**
    * @notice Thrown when amending the epoch block and the proposal is not finalized
@@ -98,9 +98,9 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   error EBOCore_Finalize_DisputeWindowNotOver();
 
   /**
-   * @notice Thrown when escalating and the proposal is not disputed
+   * @notice Thrown when finalizing and the proposal is not active
    */
-  error EBOCore_Escalate_ProposalNotDisputed();
+  error EBOCore_Finalize_ProposalNotActive();
 
   /**
    * @notice Thrown when the proposal is not escalated

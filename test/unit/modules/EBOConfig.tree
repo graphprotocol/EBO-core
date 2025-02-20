@@ -103,4 +103,4 @@ EBOConfigUnit::RemoveChainIds
     │   └── It should revert
     └── When the chain id is added
         ├── It should emit the ChainIdRemoved event
-        └── It should set the chain ids
+        └── It should set the chain ids allowed

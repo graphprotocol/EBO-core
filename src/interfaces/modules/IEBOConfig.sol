@@ -80,39 +80,59 @@ interface IEBOConfig is IAccessManager {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Thrown when set parameters with a min thawing period that is too short
+   * @notice Thrown when checking parameters and the min thawing period is too short
    */
-  error EBOConfig_SetParameters_MinThawingPeriodTooShort();
+  error EBOConfig_CheckParameters_MinThawingPeriodTooShort();
 
   /**
-   * @notice Thrown when attempting to set parameters with a zero value
+   * @notice Thrown when checking parameters and a parameter is zero
    */
-  error EBOConfig_SetParameters_ParametersCannotBeZero();
+  error EBOConfig_CheckParameters_ParametersCannotBeZero();
 
   /**
-   * @notice Thrown when set parameters with a pledge margin that exceeds the max number of pledges
+   * @notice Thrown when checking parameters and the pledge margin exceeds the max number of pledges
    */
-  error EBOConfig_SetParameters_PledgeMarginExceedsMaxNumberOfPledges();
+  error EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges();
 
   /**
-   * @notice Thrown when set parameters with a pledge refresh window that exceeds the pledge window
+   * @notice Thrown when checking parameters and the pledge refresh window exceeds the pledge window
    */
-  error EBOConfig_SetParameters_PledgeRefreshWindowExceedsPledgeWindow();
+  error EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow();
 
   /**
-   * @notice Thrown when configuring an address that is already set
+   * @notice Thrown when setting the arbitrator with an address that is already set
    */
-  error EBOConfig_AddressAlreadySet();
+  error EBOConfig_SetArbitrator_AddressAlreadySet();
+
+  /**
+   * @notice Thrown when setting the pending council with an address that is already set
+   */
+  error EBOConfig_SetPendingCouncil_AddressAlreadySet();
+
+  /**
+   * @notice Thrown when setting the GRT with an address that is already set
+   */
+  error EBOConfig_SetGRT_AddressAlreadySet();
+
+  /**
+   * @notice Thrown when setting the horizon staking with an address that is already set
+   */
+  error EBOConfig_SetHorizonStaking_AddressAlreadySet();
+
+  /**
+   * @notice Thrown when setting the epoch manager with an address that is already set
+   */
+  error EBOConfig_SetEpochManager_AddressAlreadySet();
 
   /**
    * @notice Thrown when adding a chain ID that is already added
    */
-  error EBOConfig_AddChainId_ChainIdAlreadyAdded();
+  error EBOConfig_AddChainIds_ChainIdAlreadyAdded();
 
   /**
    * @notice Thrown when removing a chain ID that is not added
    */
-  error EBOConfig_RemoveChainId_ChainIdNotAdded();
+  error EBOConfig_RemoveChainIds_ChainIdNotAdded();
 
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS

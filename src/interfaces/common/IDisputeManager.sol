@@ -44,12 +44,4 @@ interface IDisputeManager is IBondManager {
    * @param _status The proposal status
    */
   event DisputeResolved(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
-
-  /*///////////////////////////////////////////////////////////////
-                              ERRORS
-  //////////////////////////////////////////////////////////////*/
-  /**
-   * @notice Thrown when a dispute has already been resolved
-   */
-  error DisputeManager_AlreadyResolved();
 }
