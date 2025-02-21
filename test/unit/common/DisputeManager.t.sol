@@ -47,13 +47,13 @@ contract DisputeManagerUnit is Helpers {
 
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
       proposalBondSize: _proposalBondSize,
-      minThawingPeriod: _minThawingPeriod,
       pledgeBondSize: _pledgeBondSize,
+      minThawingPeriod: _minThawingPeriod,
+      disputeWindow: 0,
       pledgeWindow: 0,
       pledgeRefreshWindow: 0,
       pledgesMargin: 0,
-      maxNumberOfPledges: 0,
-      disputeWindow: 0
+      maxNumberOfPledges: 0
     });
 
     disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
@@ -123,13 +123,13 @@ contract DisputeManagerUnit is Helpers {
 
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
       proposalBondSize: _proposalBondSize,
-      minThawingPeriod: 0,
       pledgeBondSize: _pledgeBondSize,
+      minThawingPeriod: 0,
+      disputeWindow: 0,
       pledgeWindow: 0,
       pledgeRefreshWindow: 0,
       pledgesMargin: 0,
-      maxNumberOfPledges: 0,
-      disputeWindow: 0
+      maxNumberOfPledges: 0
     });
 
     disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
@@ -200,13 +200,13 @@ contract DisputeManagerUnit is Helpers {
 
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
       proposalBondSize: _proposalBondSize,
-      minThawingPeriod: 0,
       pledgeBondSize: _pledgeBondSize,
+      minThawingPeriod: 0,
+      disputeWindow: 0,
       pledgeWindow: 0,
       pledgeRefreshWindow: 0,
       pledgesMargin: 0,
-      maxNumberOfPledges: 0,
-      disputeWindow: 0
+      maxNumberOfPledges: 0
     });
 
     disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
@@ -288,13 +288,13 @@ contract DisputeManagerUnit is Helpers {
 
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
       proposalBondSize: _proposalBondSize,
-      minThawingPeriod: 0,
       pledgeBondSize: _pledgeBondSize,
+      minThawingPeriod: 0,
+      disputeWindow: 0,
       pledgeWindow: 0,
       pledgeRefreshWindow: 0,
       pledgesMargin: 0,
-      maxNumberOfPledges: 0,
-      disputeWindow: 0
+      maxNumberOfPledges: 0
     });
     disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
 

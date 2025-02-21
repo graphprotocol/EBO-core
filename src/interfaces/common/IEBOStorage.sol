@@ -63,23 +63,23 @@ interface IEBOStorage {
   /**
    * @notice Contains the parameters for proposals and disputes
    * @param proposalBondSize The proposal bond size
-   * @param minThawingPeriod The minimum thawing period
    * @param pledgeBondSize The bond size of the pledges
+   * @param minThawingPeriod The minimum thawing period
+   * @param disputeWindow The dispute window
    * @param pledgeWindow The pledge window
    * @param pledgeRefreshWindow The pledge refresh window
    * @param pledgesMargin The pledges margin
    * @param maxNumberOfPledges The max number of pledges for disputes
-   * @param disputeWindow The dispute window
    */
   struct Parameters {
     uint256 proposalBondSize;
-    uint256 minThawingPeriod;
     uint256 pledgeBondSize;
+    uint256 minThawingPeriod;
+    uint256 disputeWindow;
     uint256 pledgeWindow;
     uint256 pledgeRefreshWindow;
     uint256 pledgesMargin;
     uint256 maxNumberOfPledges;
-    uint256 disputeWindow;
   }
 
   /**
@@ -207,26 +207,26 @@ interface IEBOStorage {
    * @notice Returns the parameters of the proposal and dispute for the given parametersSnapshotId
    * @param _parametersSnapshotId The parametersSnapshotId
    * @return _proposalBondSize The proposal bond size
-   * @return _minThawingPeriod The minimum thawing period
    * @return _pledgeBondSize The bond size of the pledges
+   * @return _minThawingPeriod The minimum thawing period
+   * @return _disputeWindow The dispute window
    * @return _pledgeWindow The pledge window
    * @return _pledgeRefreshWindow The pledge refresh window
    * @return _pledgesMargin The pledges margin
    * @return _maxNumberOfPledges The max number of pledges
-   * @return _disputeWindow The dispute window
    */
   function parametersSnapshots(uint256 _parametersSnapshotId)
     external
     view
     returns (
       uint256 _proposalBondSize,
-      uint256 _minThawingPeriod,
       uint256 _pledgeBondSize,
+      uint256 _minThawingPeriod,
+      uint256 _disputeWindow,
       uint256 _pledgeWindow,
       uint256 _pledgeRefreshWindow,
       uint256 _pledgesMargin,
-      uint256 _maxNumberOfPledges,
-      uint256 _disputeWindow
+      uint256 _maxNumberOfPledges
     );
 
   /**

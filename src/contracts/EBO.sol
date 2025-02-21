@@ -2,10 +2,8 @@
 pragma solidity 0.8.26;
 
 import {UUPSUpgradeable} from '@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol';
-import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
 
 import {IEBO} from 'interfaces/IEBO.sol';
-import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 import {EBOConfig} from 'contracts/modules/EBOConfig.sol';
 import {EBOCore} from 'contracts/modules/EBOCore.sol';
@@ -20,14 +18,15 @@ contract EBO is EBOCore, EBODisputeEscalation, EBOConfig, UUPSUpgradeable, IEBO 
     _disableInitializers();
   }
 
-  function initialize(EBOInitializationParams calldata _init) public initializer {
-    arbitrator = _init.arbitrator;
-    council = _init.council;
-    horizonStaking = IHorizonStaking(_init.horizonStaking);
-    grt = IERC20(_init.grt);
-    // variables
-    startEpoch = _init.startEpoch;
-    parametersSnapshots[parametersSnapshotId] = _init.parameters;
+  function initialize(EBOInitializationParams calldata _init) external initializer {
+    _setArbitrator(_init.arbitrator);
+    _setCouncil(_init.council);
+    _setGRT(_init.grt);
+    _setHorizonStaking(_init.horizonStaking);
+    _setEpochManager(_init.epochManager);
+    _setStartEpoch(_init.startEpoch);
+    _addChainIds(_init.chainIds);
+    _setParameters(_init.parameters, _init.arbitratorResolutionWindow);
   }
 
   /**

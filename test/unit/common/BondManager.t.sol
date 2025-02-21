@@ -101,13 +101,13 @@ contract BondManagerUnit is Helpers {
       _snapshotId: 0,
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: 0,
-        minThawingPeriod: _minThawingPeriod,
         pledgeBondSize: 0,
+        minThawingPeriod: _minThawingPeriod,
+        disputeWindow: 0,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
         pledgesMargin: 0,
-        maxNumberOfPledges: 0,
-        disputeWindow: 0
+        maxNumberOfPledges: 0
       })
     });
 

@@ -1,85 +1,133 @@
+EBOUnit::Constructor
+└── When called
+    └── It should emit the Initialized event
+
 EBOUnit::Initialize
-└── When called
-   └── It should initialize the EBOProxy with the correct initial parameters
-
-EBOUnit::ClaimEscalationReward
-└── When called
-   └── It should delegate to the EBO implementation
-
-EBOUnit::PledgeForDispute
-└── When called
-   └── It should delegate to the EBO implementation
-
-EBOUnit::PledgeAgainstDispute
-└── When called
-   └── It should delegate to the EBO implementation
-
-EBOUnit::SettleDispute
-└── When called
-   └── It should delegate to the EBO implementation
+├── When the call is not delegated
+│   └── It should revert
+├── When the EBOProxy is already initialized
+│   └── It should revert
+├── When the arbitrator is the zero address
+│   └── It should revert
+├── When the council is the zero address
+│   └── It should revert
+├── When the GRT is the zero address
+│   └── It should revert
+├── When the HorizonStaking is the zero address
+│   └── It should revert
+├── When the EpochManager is the zero address
+│   └── It should revert
+├── When the chain id is already added
+│   └── It should revert
+├── When the proposal bond size is zero
+│   └── It should revert
+├── When the pledge bond size is zero
+│   └── It should revert
+├── When the dispute window is zero
+│   └── It should revert
+├── When the pledge refresh window is zero
+│   └── It should revert
+├── When the pledges margin is zero
+│   └── It should revert
+├── When the arbitrator resolution window is zero
+│   └── It should revert
+├── When the pledge refresh window is greater than pledge window
+│   └── It should revert
+├── When the pledges margin is greater than max number of pledges
+│   └── It should revert
+├── When the min thawing period is too short
+│   └── It should revert
+└── When all the preconditions are met
+    ├── It should emit the Upgraded event
+    ├── It should emit the ArbitratorSet event
+    ├── It should emit the CouncilSet event
+    ├── It should emit the GRTSet event
+    ├── It should emit the HorizonStakingSet event
+    ├── It should emit the EpochManagerSet event
+    ├── It should emit the StartEpochSet event
+    ├── It should emit the ChainIdAdded event
+    ├── It should emit the ParametersSet event
+    ├── It should emit the Initialized event
+    └── It should initialize the EBOProxy with the correct initial parameters
 
 EBOUnit::Propose
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::Dispute
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::Resolve
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::Finalize
 └── When called
-  └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::AmendEpochBlock
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
+
+EBOUnit::ClaimEscalationReward
+└── When called
+    └── It should delegate to the EBO implementation
+
+EBOUnit::PledgeForDispute
+└── When called
+    └── It should delegate to the EBO implementation
+
+EBOUnit::PledgeAgainstDispute
+└── When called
+    └── It should delegate to the EBO implementation
+
+EBOUnit::SettleDispute
+└── When called
+    └── It should delegate to the EBO implementation
 
 EBOUnit::SetArbitrator
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::SetPendingCouncil
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::ConfirmCouncil
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::SetGRT
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::SetHorizonStaking
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::SetEpochManager
 └── When called
-   └── It should delegate to the EBO implementation
-
-EBOUnit::SetParameters
-└── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::AddChainIds
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
 
 EBOUnit::RemoveChainIds
 └── When called
-   └── It should delegate to the EBO implementation
+    └── It should delegate to the EBO implementation
+
+EBOUnit::SetParameters
+└── When called
+    └── It should delegate to the EBO implementation
 
 EBOUnit::Version
 └── When called
-   └── It should return the semantic version
+    └── It should return the semantic version
 
 EBOUnit::UpgradeToAndCall
-├── Given caller is not council
-   └── It should revert
-└── Given caller is council
+├── Given the caller is not the council
+│   └── It should revert
+└── Given the caller is the council
     └── It should upgrade the EBO contract to the implementation address

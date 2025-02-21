@@ -92,7 +92,7 @@ EBOCoreUnit::Finalize
 EBOCoreUnit::AmendEpochBlock
 ├── When the caller is not the arbitrator
 │   └── It should revert
-└── Given caller is the arbitrator
+└── Given the caller is the arbitrator
     ├── When the proposal is not finalized
     │   └── It should revert
     └── When the proposal is finalized

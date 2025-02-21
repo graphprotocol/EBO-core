@@ -22,10 +22,13 @@ EBOConfigUnit::ConfirmCouncil
 ├── When the caller is not the pending council
 │   └── It should revert
 └── Given the caller is the pending council
-    └── When called
-        ├── It should emit the CouncilConfirmed event
-        ├── It should set the pending council to the zero address
-        └── It should set the council
+    ├── When the address is already set
+    │   └── It should revert
+    └── When the address is not set
+        ├── It should emit the CouncilSet event
+        ├── It should emit the PendingCouncilSet event
+        ├── It should set the council
+        └── It should set the pending council to the zero address
 
 EBOConfigUnit::SetGRT
 ├── When the caller is not the council
@@ -57,34 +60,6 @@ EBOConfigUnit::SetEpochManager
         ├── It should emit the EpochManagerSet event
         └── It should set the EpochManager contract
 
-EBOConfigUnit::SetParameters
-├── When the caller is not the council
-│   └── It should revert
-└── Given the caller is the council
-    ├── When the proposal bond size is zero
-    │   └── It should revert
-    ├── When the min thawing period is zero
-    │   └── It should revert
-    ├── When the pledge bond size is zero
-    │   └── It should revert
-    ├── When the pledges margin is zero
-    │   └── It should revert
-    ├── When the pledge refresh window is zero
-    │   └── It should revert
-    ├── When the dispute window is zero
-    │   └── It should revert
-    ├── When the arbitrator resolution window is zero
-    │   └── It should revert
-    ├── When the pledges margin is greater than max number of pledges
-    │   └── It should revert
-    ├── When the pledge refresh window is greater than pledge window
-    │   └── It should revert
-    ├── When the min thawing period is too short
-    │   └── It should revert
-    └── When all the preconditions are met
-        ├── It should emit the ParametersSet event
-        └── It should set the dispute parameters and increment snapshotId
-
 EBOConfigUnit::AddChainIds
 ├── When the caller is not the council
 │   └── It should revert
@@ -104,3 +79,34 @@ EBOConfigUnit::RemoveChainIds
     └── When the chain id is added
         ├── It should emit the ChainIdRemoved event
         └── It should set the chain ids allowed
+
+EBOConfigUnit::SetParameters
+├── When the caller is not the council
+│   └── It should revert
+└── Given the caller is the council
+    ├── When the proposal bond size is zero
+    │   └── It should revert
+    ├── When the pledge bond size is zero
+    │   └── It should revert
+    ├── When the dispute window is zero
+    │   └── It should revert
+    ├── When the pledge refresh window is zero
+    │   └── It should revert
+    ├── When the pledges margin is zero
+    │   └── It should revert
+    ├── When the arbitrator resolution window is zero
+    │   └── It should revert
+    ├── When the pledge refresh window is greater than pledge window
+    │   └── It should revert
+    ├── When the pledges margin is greater than max number of pledges
+    │   └── It should revert
+    ├── When the min thawing period is too short
+    │   └── It should revert
+    └── When all the preconditions are met
+        ├── It should emit the ParametersSet event
+        └── It should set the dispute parameters and increment snapshotId
+
+EBOConfigUnit::SetStartEpoch
+└── When called
+    └── It should emit the StartEpochSet event
+    └── It should set the start epoch

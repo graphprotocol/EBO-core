@@ -85,7 +85,7 @@ EBODisputeEscalationUnit::SettleDispute
 │   └── It should revert
 ├── When the pledge window has not passed
 │   └── It should revert
-├── When called and pledges for and against are zero
+├── When the pledges for and against are zero
 │   ├── It should emit the DisputeResolved event with the NoResolution status
 │   ├── It should unbond the disputer
 │   ├── It should unbond the proposer

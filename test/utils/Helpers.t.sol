@@ -8,12 +8,12 @@ import {Test} from 'forge-std/Test.sol';
  * @notice Contains helper functions for tests
  */
 contract Helpers is Test {
-  /// EOAs
+  /// Accounts
   address public arbitrator;
   address public council;
   address public pendingCouncil;
-  address public horizonStaking;
   address public grt;
+  address public horizonStaking;
   address public epochManager;
   address public caller;
   address public proposer;
@@ -29,8 +29,8 @@ contract Helpers is Test {
     arbitrator = makeAddr('arbitrator');
     council = makeAddr('council');
     pendingCouncil = makeAddr('pendingCouncil');
-    horizonStaking = makeAddr('horizonStaking');
     grt = makeAddr('grt');
+    horizonStaking = makeAddr('horizonStaking');
     epochManager = makeAddr('epochManager');
 
     caller = makeAddr('caller');
@@ -39,6 +39,40 @@ contract Helpers is Test {
     pledgerFor = makeAddr('pledgerFor');
     pledgerAgainst = makeAddr('pledgerAgainst');
     notProtocolActor = makeAddr('notProtocolActor');
+  }
+
+  /**
+   * @notice Returns the maximum proposal lifecycle duration
+   * @param _disputeWindow The dispute window
+   * @param _pledgeWindow The pledge window
+   * @param _pledgeRefreshWindow The pledge refresh window
+   * @param _pledgesMargin The pledges margin
+   * @param _maxNumberOfPledges The maximum number of pledges
+   * @param _arbitratorResolutionWindow The arbitrator resolution window
+   * @return _maxProposalLifecycleDuration The maximum proposal lifecycle duration
+   */
+  function _getMaxProposalLifecycleDuration(
+    uint256 _disputeWindow,
+    uint256 _pledgeWindow,
+    uint256 _pledgeRefreshWindow,
+    uint256 _pledgesMargin,
+    uint256 _maxNumberOfPledges,
+    uint256 _arbitratorResolutionWindow
+  ) internal pure returns (uint256 _maxProposalLifecycleDuration) {
+    uint256 _maxPledgeRefreshes = _ceilDiv(_maxNumberOfPledges, _pledgesMargin);
+    uint256 _maxCumulativePledgeRefreshWindow = _maxPledgeRefreshes * _pledgeRefreshWindow;
+    _maxProposalLifecycleDuration =
+      _disputeWindow + _pledgeWindow + _maxCumulativePledgeRefreshWindow + _arbitratorResolutionWindow;
+  }
+
+  /**
+   * @notice Returns the ceiling of the division of two numbers
+   * @param _a The dividend
+   * @param _b The divisor
+   * @return _result The ceiling of the division
+   */
+  function _ceilDiv(uint256 _a, uint256 _b) internal pure returns (uint256 _result) {
+    _result = (_a + _b - 1) / _b;
   }
 
   /**

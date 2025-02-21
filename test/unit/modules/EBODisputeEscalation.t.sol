@@ -25,17 +25,18 @@ contract EBODisputeEscalationUnit is Helpers {
 
     eboDisputeEscalation = new EBODisputeEscalationForTest();
 
-    eboDisputeEscalation.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
     eboDisputeEscalation.setGRTForTest(IERC20(grt));
+    eboDisputeEscalation.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
+
     parameters = IEBOStorage.Parameters({
-      proposalBondSize: 1e18 * 150_000,
-      minThawingPeriod: 2_592_000,
-      pledgeBondSize: 1e18 * 20_000,
-      pledgeWindow: 259_200,
-      pledgeRefreshWindow: 3600,
-      pledgesMargin: 2,
-      maxNumberOfPledges: 10,
-      disputeWindow: 604_800
+      proposalBondSize: 15_000 ether,
+      pledgeBondSize: 15_000 ether,
+      minThawingPeriod: 2 weeks,
+      disputeWindow: 12 hours,
+      pledgeWindow: 2 days,
+      pledgeRefreshWindow: 1 days,
+      pledgesMargin: 1,
+      maxNumberOfPledges: 4
     });
 
     eboDisputeEscalation.setParametersForTest({_snapshotId: 0, _parameters: parameters});
@@ -238,17 +239,11 @@ contract EBODisputeEscalationUnit is Helpers {
   }
 
   function test_PledgeForDisputeRevertWhen_ThePledgeWindowHasPassed(uint256 _proposalId, address _pledger) external {
-    eboDisputeEscalation.setProposalForTest({
+    eboDisputeEscalation.setDisputeForTest({
       _proposalId: _proposalId,
-      _proposal: IEBOStorage.Proposal({
-        epoch: 0,
-        chainId: '',
-        blockNumber: 0,
-        proposer: proposer,
-        createdAt: block.timestamp,
-        parametersSnapshotId: 0,
-        status: IEBOStorage.ProposalStatus.Disputed
-      })
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
     });
 
     // When the pledge window has passed
@@ -799,7 +794,7 @@ contract EBODisputeEscalationUnit is Helpers {
     eboDisputeEscalation.settleDispute(_proposalId);
   }
 
-  function test_SettleDisputeWhenCalledAndPledgesForAndAgainstAreZero(uint256 _proposalId) external {
+  function test_SettleDisputeWhenThePledgesForAndAgainstAreZero(uint256 _proposalId) external {
     eboDisputeEscalation.setProposalForTest({
       _proposalId: _proposalId,
       _proposal: IEBOStorage.Proposal({
@@ -977,7 +972,7 @@ contract EBODisputeEscalationUnit is Helpers {
     emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     // When the min thawing period has not passed
-    vm.warp(block.timestamp + parameters.disputeWindow);
+    vm.warp(block.timestamp + parameters.pledgeWindow);
 
     vm.prank(arbitrator);
 

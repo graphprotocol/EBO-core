@@ -21,15 +21,6 @@ contract EBOCoreUnit is Helpers {
   /// Contracts
   EBOCoreForTest public eboCore;
 
-  struct ProposeTestParams {
-    uint64 epoch;
-    string chainId;
-    uint256 blockNumber;
-    uint256 proposalBondSize;
-    uint64 minThawingPeriod;
-    uint256 parametersSnapshotId;
-  }
-
   IEBOStorage.Parameters public parameters;
 
   function setUp() public override {
@@ -37,19 +28,19 @@ contract EBOCoreUnit is Helpers {
 
     eboCore = new EBOCoreForTest();
 
-    eboCore.setEpochManagerForTest(IEpochManager(epochManager));
-    eboCore.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
     eboCore.setArbitratorForTest(arbitrator);
+    eboCore.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
+    eboCore.setEpochManagerForTest(IEpochManager(epochManager));
 
     parameters = IEBOStorage.Parameters({
-      proposalBondSize: 1e18 * 150_000,
-      minThawingPeriod: 2_592_000,
-      pledgeBondSize: 1e18 * 20_000,
-      pledgeWindow: 259_200,
-      pledgeRefreshWindow: 3600,
+      proposalBondSize: 15_000 ether,
+      pledgeBondSize: 15_000 ether,
+      minThawingPeriod: 2 weeks,
+      disputeWindow: 12 hours,
+      pledgeWindow: 2 days,
+      pledgeRefreshWindow: 1 days,
       pledgesMargin: 1,
-      maxNumberOfPledges: 10,
-      disputeWindow: 604_800
+      maxNumberOfPledges: 4
     });
 
     eboCore.setParametersForTest({_snapshotId: 0, _parameters: parameters});
@@ -120,9 +111,18 @@ contract EBOCoreUnit is Helpers {
     eboCore.propose({_epoch: _epoch, _chainId: _chainId, _blockNumber: 0, _serviceProvider: caller});
   }
 
+  struct ProposeTestParams {
+    uint256 epoch;
+    string chainId;
+    uint256 blockNumber;
+    uint256 proposalBondSize;
+    uint256 minThawingPeriod;
+    uint256 parametersSnapshotId;
+  }
+
   function test_ProposeWhenAllThePreconditionsAreMet(ProposeTestParams memory _params) external {
     _params.proposalBondSize = bound(_params.proposalBondSize, 1, type(uint256).max);
-    _params.minThawingPeriod = uint64(bound(uint256(_params.minThawingPeriod), 1, type(uint64).max));
+    _params.minThawingPeriod = bound(_params.minThawingPeriod, 1, type(uint64).max);
 
     _mockAndExpect(epochManager, abi.encodeWithSelector(IEpochManager.currentEpoch.selector), abi.encode(_params.epoch));
 
@@ -153,13 +153,13 @@ contract EBOCoreUnit is Helpers {
       _snapshotId: _params.parametersSnapshotId,
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: _params.proposalBondSize,
-        minThawingPeriod: _params.minThawingPeriod,
         pledgeBondSize: 0,
+        minThawingPeriod: _params.minThawingPeriod,
+        disputeWindow: 0,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
         pledgesMargin: 0,
-        maxNumberOfPledges: 0,
-        disputeWindow: 0
+        maxNumberOfPledges: 0
       })
     });
 
@@ -180,7 +180,7 @@ contract EBOCoreUnit is Helpers {
       IEBOStorage.ProposalStatus _status
     ) = eboCore.proposals(_newProposalId);
 
-    (uint256 _proposalProposalBond, uint256 _proposalMinThawingPeriod,,,,,,) =
+    (uint256 _proposalProposalBond,, uint256 _proposalMinThawingPeriod,,,,,) =
       eboCore.parametersSnapshots(_parametersSnapshotId);
 
     // It should increase the proposal id
@@ -267,13 +267,13 @@ contract EBOCoreUnit is Helpers {
       _snapshotId: 0,
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: _proposalBondSize,
-        minThawingPeriod: _minThawingPeriod,
         pledgeBondSize: 0,
+        minThawingPeriod: _minThawingPeriod,
+        disputeWindow: _disputeWindow,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
         pledgesMargin: 0,
-        maxNumberOfPledges: 0,
-        disputeWindow: _disputeWindow
+        maxNumberOfPledges: 0
       })
     });
 
@@ -739,13 +739,13 @@ contract EBOCoreUnit is Helpers {
       _snapshotId: 0,
       _parameters: IEBOStorage.Parameters({
         proposalBondSize: 0,
-        minThawingPeriod: 0,
         pledgeBondSize: 0,
+        minThawingPeriod: 0,
+        disputeWindow: _disputeWindow,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
         pledgesMargin: 0,
-        maxNumberOfPledges: 0,
-        disputeWindow: _disputeWindow
+        maxNumberOfPledges: 0
       })
     });
 
@@ -812,7 +812,7 @@ contract EBOCoreUnit is Helpers {
     eboCore.amendEpochBlock(_proposalId, _blockNumber);
   }
 
-  modifier givenCallerIsTheArbitrator() {
+  modifier givenTheCallerIsTheArbitrator() {
     vm.startPrank(arbitrator);
     _;
   }
@@ -820,7 +820,7 @@ contract EBOCoreUnit is Helpers {
   function test_AmendEpochBlockRevertWhen_TheProposalIsNotFinalized(
     uint256 _proposalId,
     uint256 _blockNumber
-  ) external givenCallerIsTheArbitrator {
+  ) external givenTheCallerIsTheArbitrator {
     // When the proposal is not finalized
     // It should revert
     vm.expectRevert(IEBOCore.EBOCore_AmendEpochBlock_ProposalNotFinalized.selector);
@@ -833,7 +833,7 @@ contract EBOCoreUnit is Helpers {
     string memory _chainId,
     uint256 _oldBlockNumber,
     uint256 _newBlockNumber
-  ) external givenCallerIsTheArbitrator {
+  ) external givenTheCallerIsTheArbitrator {
     // When the proposal is finalized
     eboCore.setProposalForTest({
       _proposalId: _proposalId,

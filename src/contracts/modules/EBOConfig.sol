@@ -12,6 +12,55 @@ import {AccessManager} from 'contracts/common/AccessManager.sol';
 abstract contract EBOConfig is AccessManager, IEBOConfig {
   /// @inheritdoc IEBOConfig
   function setArbitrator(address _arbitrator) external onlyCouncil {
+    _setArbitrator(_arbitrator);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setPendingCouncil(address _pendingCouncil) external onlyCouncil {
+    _setPendingCouncil(_pendingCouncil);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function confirmCouncil() external onlyPendingCouncil {
+    _setCouncil(pendingCouncil);
+    _setPendingCouncil(address(0));
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setGRT(IERC20 _grt) external onlyCouncil {
+    _setGRT(_grt);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setHorizonStaking(IHorizonStaking _horizonStaking) external onlyCouncil {
+    _setHorizonStaking(_horizonStaking);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setEpochManager(IEpochManager _epochManager) external onlyCouncil {
+    _setEpochManager(_epochManager);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function addChainIds(string[] calldata _chainIds) external onlyCouncil {
+    _addChainIds(_chainIds);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function removeChainIds(string[] calldata _chainIds) external onlyCouncil {
+    _removeChainIds(_chainIds);
+  }
+
+  /// @inheritdoc IEBOConfig
+  function setParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) external onlyCouncil {
+    _setParameters(_parameters, _arbitratorResolutionWindow);
+  }
+
+  /**
+   * @notice Sets the arbitrator
+   * @param _arbitrator The address of the arbitrator
+   */
+  function _setArbitrator(address _arbitrator) internal {
     if (_arbitrator == arbitrator) {
       revert EBOConfig_SetArbitrator_AddressAlreadySet();
     }
@@ -20,8 +69,11 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     emit ArbitratorSet(_arbitrator);
   }
 
-  /// @inheritdoc IEBOConfig
-  function setPendingCouncil(address _pendingCouncil) external onlyCouncil {
+  /**
+   * @notice Sets the pending council
+   * @param _pendingCouncil The address of the pending council
+   */
+  function _setPendingCouncil(address _pendingCouncil) internal {
     if (_pendingCouncil == pendingCouncil) {
       revert EBOConfig_SetPendingCouncil_AddressAlreadySet();
     }
@@ -30,16 +82,24 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     emit PendingCouncilSet(_pendingCouncil);
   }
 
-  /// @inheritdoc IEBOConfig
-  function confirmCouncil() external onlyPendingCouncil {
-    council = pendingCouncil;
-    delete pendingCouncil;
+  /**
+   * @notice Sets the council
+   * @param _council The address of the council
+   */
+  function _setCouncil(address _council) internal {
+    if (_council == council) {
+      revert EBOConfig_SetCouncil_AddressAlreadySet();
+    }
 
-    emit CouncilConfirmed(council);
+    council = _council;
+    emit CouncilSet(_council);
   }
 
-  /// @inheritdoc IEBOConfig
-  function setGRT(IERC20 _grt) external onlyCouncil {
+  /**
+   * @notice Sets the GRT
+   * @param _grt The address of the GRT
+   */
+  function _setGRT(IERC20 _grt) internal {
     if (_grt == grt) {
       revert EBOConfig_SetGRT_AddressAlreadySet();
     }
@@ -48,8 +108,11 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     emit GRTSet(_grt);
   }
 
-  /// @inheritdoc IEBOConfig
-  function setHorizonStaking(IHorizonStaking _horizonStaking) external onlyCouncil {
+  /**
+   * @notice Sets the HorizonStaking
+   * @param _horizonStaking The address of the HorizonStaking
+   */
+  function _setHorizonStaking(IHorizonStaking _horizonStaking) internal {
     if (_horizonStaking == horizonStaking) {
       revert EBOConfig_SetHorizonStaking_AddressAlreadySet();
     }
@@ -58,8 +121,11 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     emit HorizonStakingSet(_horizonStaking);
   }
 
-  /// @inheritdoc IEBOConfig
-  function setEpochManager(IEpochManager _epochManager) external onlyCouncil {
+  /**
+   * @notice Sets the EpochManager
+   * @param _epochManager The address of the EpochManager
+   */
+  function _setEpochManager(IEpochManager _epochManager) internal {
     if (_epochManager == epochManager) {
       revert EBOConfig_SetEpochManager_AddressAlreadySet();
     }
@@ -68,18 +134,21 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     emit EpochManagerSet(_epochManager);
   }
 
-  /// @inheritdoc IEBOConfig
-  function setParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) external onlyCouncil {
-    _checkParameters(_parameters, _arbitratorResolutionWindow);
-
-    uint256 _parametersSnapshotId = ++parametersSnapshotId;
-
-    parametersSnapshots[_parametersSnapshotId] = _parameters;
-    emit ParametersSet(_parameters, _parametersSnapshotId, _arbitratorResolutionWindow);
+  /**
+   * @notice Sets the start epoch
+   * @dev To be set only once during initialization
+   * @param _startEpoch The start epoch
+   */
+  function _setStartEpoch(uint256 _startEpoch) internal {
+    startEpoch = _startEpoch;
+    emit StartEpochSet(_startEpoch);
   }
 
-  /// @inheritdoc IEBOConfig
-  function addChainIds(string[] calldata _chainIds) external onlyCouncil {
+  /**
+   * @notice Add an array of chain IDs
+   * @param _chainIds The chain IDs
+   */
+  function _addChainIds(string[] calldata _chainIds) internal {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
@@ -90,8 +159,11 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
     }
   }
 
-  /// @inheritdoc IEBOConfig
-  function removeChainIds(string[] calldata _chainIds) external onlyCouncil {
+  /**
+   * @notice Removes an array of chain IDs
+   * @param _chainIds The chain IDs
+   */
+  function _removeChainIds(string[] calldata _chainIds) internal {
     string memory _chainId;
     for (uint256 _i; _i < _chainIds.length; ++_i) {
       _chainId = _chainIds[_i];
@@ -103,33 +175,46 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /**
+   * @notice Sets the parameters for proposals and disputes
+   * @param _parameters The parameters for proposals and disputes
+   * @param _arbitratorResolutionWindow The arbitrator resolution window
+   */
+  function _setParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) internal {
+    _checkParameters(_parameters, _arbitratorResolutionWindow);
+
+    uint256 _parametersSnapshotId = ++parametersSnapshotId;
+
+    parametersSnapshots[_parametersSnapshotId] = _parameters;
+    emit ParametersSet(_parameters, _parametersSnapshotId, _arbitratorResolutionWindow);
+  }
+
+  /**
    * @notice Checks if the parameters are valid and compliant with the EBO protocol
    * @param _parameters The parameters to check
    * @param _arbitratorResolutionWindow The arbitrator resolution window
    */
-  function _checkParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) internal pure {
+  function _checkParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) private pure {
     if (
-      _parameters.proposalBondSize == 0 || _parameters.pledgeBondSize == 0 || _parameters.pledgesMargin == 0
-        || _parameters.pledgeRefreshWindow == 0 || _parameters.disputeWindow == 0 || _parameters.minThawingPeriod == 0
-        || _arbitratorResolutionWindow == 0
+      _parameters.proposalBondSize == 0 || _parameters.pledgeBondSize == 0 || _parameters.disputeWindow == 0
+        || _parameters.pledgeRefreshWindow == 0 || _parameters.pledgesMargin == 0 || _arbitratorResolutionWindow == 0
     ) {
       revert EBOConfig_CheckParameters_ParametersCannotBeZero();
-    }
-
-    if (_parameters.pledgesMargin > _parameters.maxNumberOfPledges) {
-      revert EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges();
     }
 
     if (_parameters.pledgeRefreshWindow > _parameters.pledgeWindow) {
       revert EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow();
     }
 
+    if (_parameters.pledgesMargin > _parameters.maxNumberOfPledges) {
+      revert EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges();
+    }
+
     uint256 _maxPledgeRefreshes = _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
     uint256 _maxCumulativePledgeRefreshWindow = _maxPledgeRefreshes * _parameters.pledgeRefreshWindow;
-    if (
-      _parameters.disputeWindow + _parameters.pledgeWindow + _maxCumulativePledgeRefreshWindow
-        + _arbitratorResolutionWindow > _parameters.minThawingPeriod
-    ) {
+    uint256 _maxProposalLifecycleDuration = _parameters.disputeWindow + _parameters.pledgeWindow
+      + _maxCumulativePledgeRefreshWindow + _arbitratorResolutionWindow;
+
+    if (_maxProposalLifecycleDuration > _parameters.minThawingPeriod) {
       revert EBOConfig_CheckParameters_MinThawingPeriodTooShort();
     }
   }
@@ -140,7 +225,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
    * @param _b The divisor
    * @return _result The ceiling of the division
    */
-  function _ceilDiv(uint256 _a, uint256 _b) internal pure returns (uint256 _result) {
+  function _ceilDiv(uint256 _a, uint256 _b) private pure returns (uint256 _result) {
     _result = (_a + _b - 1) / _b;
   }
 }

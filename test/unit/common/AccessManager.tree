@@ -7,20 +7,20 @@ AccessManagerUnit::OnlyOperator
     └── It should not revert
 
 AccessManagerUnit::OnlyArbitrator
-├── When caller is not arbitrator
+├── When the caller is not arbitrator
 │   └── It should revert
-└── When caller is arbitrator
+└── When the caller is arbitrator
     └── It should not revert
 
 AccessManagerUnit::OnlyCouncil
-├── When caller is not council
+├── When the caller is not council
 │   └── It should revert
-└── When caller is council
+└── When the caller is council
     └── It should not revert
 
 AccessManagerUnit::OnlyPendingCouncil
-├── When caller is not pending council
+├── When the caller is not pending council
 │   └── It should revert
-└── When caller is pending counci
+└── When the caller is pending council
     └── It should not revert
 

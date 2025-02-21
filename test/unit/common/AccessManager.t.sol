@@ -60,8 +60,8 @@ contract AccessManagerUnit is Helpers {
     assertEq(accessManager.onlyOperatorForTest(_serviceProvider), true);
   }
 
-  function test_OnlyArbitratorRevertWhen_CallerIsNotArbitrator(address _badCaller) external {
-    // When caller is not arbitrator
+  function test_OnlyArbitratorRevertWhen_TheCallerIsNotArbitrator(address _badCaller) external {
+    // When the caller is not arbitrator
     vm.assume(arbitrator != _badCaller);
 
     vm.prank(_badCaller);
@@ -70,15 +70,15 @@ contract AccessManagerUnit is Helpers {
     accessManager.onlyArbitratorForTest();
   }
 
-  function test_OnlyArbitratorWhenCallerIsArbitrator() external {
-    // When caller is arbitrator
+  function test_OnlyArbitratorWhenTheCallerIsArbitrator() external {
+    // When the caller is arbitrator
     vm.prank(arbitrator);
     // It should not revert
     assertEq(accessManager.onlyArbitratorForTest(), true);
   }
 
-  function test_OnlyCouncilRevertWhen_CallerIsNotCouncil(address _badCaller) external {
-    // When caller is not council
+  function test_OnlyCouncilRevertWhen_TheCallerIsNotCouncil(address _badCaller) external {
+    // When the caller is not council
     vm.assume(council != _badCaller);
 
     vm.prank(_badCaller);
@@ -87,15 +87,15 @@ contract AccessManagerUnit is Helpers {
     accessManager.onlyCouncilForTest();
   }
 
-  function test_OnlyCouncilWhenCallerIsCouncil() external {
-    // When caller is council
+  function test_OnlyCouncilWhenTheCallerIsCouncil() external {
+    // When the caller is council
     vm.prank(council);
     // It should not revert
     assertEq(accessManager.onlyCouncilForTest(), true);
   }
 
-  function test_OnlyPendingCouncilRevertWhen_CallerIsNotPendingCouncil(address _badCaller) external {
-    // When caller is not pending council
+  function test_OnlyPendingCouncilRevertWhen_TheCallerIsNotPendingCouncil(address _badCaller) external {
+    // When the caller is not pending council
     vm.assume(pendingCouncil != _badCaller);
 
     vm.prank(_badCaller);
@@ -104,8 +104,8 @@ contract AccessManagerUnit is Helpers {
     accessManager.onlyPendingCouncilForTest();
   }
 
-  function test_OnlyPendingCouncilWhenCallerIsPendingCouncil() external {
-    // When caller is pending council
+  function test_OnlyPendingCouncilWhenTheCallerIsPendingCouncil() external {
+    // When the caller is pending council
     vm.prank(pendingCouncil);
     // It should not revert
     assertEq(accessManager.onlyPendingCouncilForTest(), true);
