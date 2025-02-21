@@ -48,10 +48,10 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
   /// @inheritdoc IEBOCore
   function dispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
-    Proposal memory _proposal = proposals[_proposalId];
+    Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Active) revert EBOCore_Dispute_ProposalNotActive();
 
-    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
     if (_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
       revert EBOCore_Dispute_DisputeWindowOver();
@@ -68,7 +68,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
       rewardPerWinningPledge: 0
     });
 
-    proposals[_proposalId].status = ProposalStatus.Disputed;
+    _proposal.status = ProposalStatus.Disputed;
 
     activeProposal[_proposal.epoch][_proposal.chainId] = 0;
 
@@ -77,7 +77,7 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
   /// @inheritdoc IEBOCore
   function resolve(uint256 _proposalId, ProposalStatus _status) external onlyArbitrator {
-    Proposal memory _proposal = proposals[_proposalId];
+    Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Escalated) revert EBOCore_Resolve_ProposalNotEscalated();
 
     if (
@@ -85,14 +85,16 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
         && _status != ProposalStatus.NoResolution
     ) revert EBOCore_Resolve_InvalidStatus();
 
-    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
-    Dispute memory _dispute = disputes[_proposalId];
+    Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Dispute storage _dispute = disputes[_proposalId];
 
     _resolveDispute(
       ResolveDisputeParams({
         proposalId: _proposalId,
         createdAt: _proposal.createdAt,
-        parameters: _parameters,
+        minThawingPeriod: _parameters.minThawingPeriod,
+        proposalBondSize: _parameters.proposalBondSize,
+        pledgeBondSize: _parameters.pledgeBondSize,
         proposer: _proposal.proposer,
         disputer: _dispute.disputer,
         pledgesForDispute: _dispute.numberOfPledgesForDispute,
@@ -104,10 +106,10 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
   /// @inheritdoc IEBOCore
   function finalize(uint256 _proposalId) external {
-    Proposal memory _proposal = proposals[_proposalId];
+    Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Active) revert EBOCore_Finalize_ProposalNotActive();
 
-    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
     if (!_disputeWindowHasPassed(_proposal.createdAt, _parameters.disputeWindow)) {
       revert EBOCore_Finalize_DisputeWindowNotOver();
@@ -115,17 +117,17 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
 
     _unbond({_bonder: _proposal.proposer, _amount: _parameters.proposalBondSize});
 
-    proposals[_proposalId].status = ProposalStatus.Finalized;
+    _proposal.status = ProposalStatus.Finalized;
 
     emit ProposalFinalized(_proposalId, _proposal.epoch, _proposal.chainId, _proposal.blockNumber);
   }
 
   /// @inheritdoc IEBOCore
   function amendEpochBlock(uint256 _proposalId, uint256 _blockNumber) external onlyArbitrator {
-    Proposal memory _proposal = proposals[_proposalId];
+    Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Finalized) revert EBOCore_AmendEpochBlock_ProposalNotFinalized();
 
-    proposals[_proposalId].blockNumber = _blockNumber;
+    _proposal.blockNumber = _blockNumber;
 
     emit ProposalAmended(_proposalId, _proposal.epoch, _proposal.chainId, _blockNumber);
   }

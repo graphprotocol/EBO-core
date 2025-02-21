@@ -91,7 +91,9 @@ contract DisputeManagerUnit is Helpers {
     disputeManager.disputeResolved(
       _proposalId,
       _createdAt,
-      _parameters,
+      _parameters.minThawingPeriod,
+      _parameters.proposalBondSize,
+      _parameters.pledgeBondSize,
       proposer,
       disputer,
       _pledgesForDispute,
@@ -163,7 +165,9 @@ contract DisputeManagerUnit is Helpers {
     disputeManager.disputeResolved(
       _proposalId,
       block.timestamp,
-      _parameters,
+      _parameters.minThawingPeriod,
+      _parameters.proposalBondSize,
+      _parameters.pledgeBondSize,
       proposer,
       disputer,
       _pledgesForDispute,
@@ -253,7 +257,9 @@ contract DisputeManagerUnit is Helpers {
     disputeManager.disputeResolved(
       _proposalId,
       block.timestamp,
-      _parameters,
+      _parameters.minThawingPeriod,
+      _parameters.proposalBondSize,
+      _parameters.pledgeBondSize,
       proposer,
       disputer,
       _pledgesForDispute,
@@ -337,7 +343,9 @@ contract DisputeManagerUnit is Helpers {
     disputeManager.disputeResolved(
       _proposalId,
       block.timestamp,
-      _parameters,
+      _parameters.minThawingPeriod,
+      _parameters.proposalBondSize,
+      _parameters.pledgeBondSize,
       proposer,
       disputer,
       _pledgesForDispute,
@@ -383,7 +391,15 @@ contract DisputeManagerUnit is Helpers {
     vm.warp(block.timestamp + 1);
 
     // It should return true
-    assertEq(disputeManager.escalationTimeHasPassed(_dispute, _parameters), true);
+    assertEq(
+      disputeManager.escalationTimeHasPassed({
+        _disputeCreatedAt: _dispute.createdAt,
+        _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
+        _pledgeWindow: _parameters.pledgeWindow,
+        _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
+      }),
+      true
+    );
   }
 
   function test_PledgeWindowHasPassedWhenThePeriodHasNotElapsed(uint256 _disputeCreatedAt) external view {
@@ -402,7 +418,15 @@ contract DisputeManagerUnit is Helpers {
     });
 
     // It should return false
-    assertEq(disputeManager.escalationTimeHasPassed(_dispute, _parameters), false);
+    assertEq(
+      disputeManager.escalationTimeHasPassed({
+        _disputeCreatedAt: _dispute.createdAt,
+        _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
+        _pledgeWindow: _parameters.pledgeWindow,
+        _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
+      }),
+      false
+    );
   }
 
   /**
@@ -445,7 +469,9 @@ contract DisputeManagerForTest is DisputeManager, StorageHelper {
   function disputeResolved(
     uint256 _proposalId,
     uint256 _createdAt,
-    IEBOStorage.Parameters memory _parameters,
+    uint256 _minThawingPeriod,
+    uint256 _proposalBondSize,
+    uint256 _pledgeBondSize,
     address _proposer,
     address _disputer,
     uint256 _pledgesForDispute,
@@ -455,7 +481,9 @@ contract DisputeManagerForTest is DisputeManager, StorageHelper {
     _resolveDispute(
       ResolveDisputeParams({
         createdAt: _createdAt,
-        parameters: _parameters,
+        minThawingPeriod: _minThawingPeriod,
+        proposalBondSize: _proposalBondSize,
+        pledgeBondSize: _pledgeBondSize,
         proposer: _proposer,
         disputer: _disputer,
         pledgesForDispute: _pledgesForDispute,
@@ -474,9 +502,11 @@ contract DisputeManagerForTest is DisputeManager, StorageHelper {
   }
 
   function escalationTimeHasPassed(
-    IEBOStorage.Dispute memory _dispute,
-    IEBOStorage.Parameters memory _parameters
+    uint256 _disputeCreatedAt,
+    uint256 _lastPledgeTimestamp,
+    uint256 _pledgeWindow,
+    uint256 _pledgeRefreshWindow
   ) external view returns (bool _passed) {
-    return _pledgeWindowHasPassed(_dispute, _parameters);
+    return _pledgeWindowHasPassed(_disputeCreatedAt, _lastPledgeTimestamp, _pledgeWindow, _pledgeRefreshWindow);
   }
 }

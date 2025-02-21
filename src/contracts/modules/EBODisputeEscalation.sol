@@ -59,9 +59,9 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
   /// @inheritdoc IEBODisputeEscalation
   function settleDispute(uint256 _proposalId) external {
-    Proposal memory _proposal = proposals[_proposalId];
-    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
-    Dispute memory _dispute = disputes[_proposalId];
+    Proposal storage _proposal = proposals[_proposalId];
+    Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Dispute storage _dispute = disputes[_proposalId];
     uint256 _pledgesForDispute = _dispute.numberOfPledgesForDispute;
     uint256 _pledgesAgainstDispute = _dispute.numberOfPledgesAgainstDispute;
     ProposalStatus _status;
@@ -70,7 +70,14 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       revert EBODisputeEscalation_SettleDispute_ProposalNotDisputed();
     }
 
-    if (!_pledgeWindowHasPassed(_dispute, _parameters)) {
+    if (
+      !_pledgeWindowHasPassed({
+        _disputeCreatedAt: _dispute.createdAt,
+        _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
+        _pledgeWindow: _parameters.pledgeWindow,
+        _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
+      })
+    ) {
       revert EBODisputeEscalation_SettleDispute_EscalationNotOver();
     }
 
@@ -84,7 +91,9 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       ResolveDisputeParams({
         proposalId: _proposalId,
         createdAt: _proposal.createdAt,
-        parameters: _parameters,
+        minThawingPeriod: _parameters.minThawingPeriod,
+        proposalBondSize: _parameters.proposalBondSize,
+        pledgeBondSize: _parameters.pledgeBondSize,
         proposer: _proposal.proposer,
         disputer: _dispute.disputer,
         pledgesForDispute: _pledgesForDispute,
@@ -106,9 +115,16 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     if (_proposal.status != ProposalStatus.Disputed) revert EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
     Dispute storage _dispute = disputes[_proposalId];
-    Parameters memory _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
-    if (_pledgeWindowHasPassed(_dispute, _parameters)) {
+    if (
+      _pledgeWindowHasPassed({
+        _disputeCreatedAt: _dispute.createdAt,
+        _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
+        _pledgeWindow: _parameters.pledgeWindow,
+        _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
+      })
+    ) {
       revert EBODisputeEscalation_Pledge_EscalationOver();
     }
 

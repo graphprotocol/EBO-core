@@ -23,7 +23,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    */
   function _resolveDispute(ResolveDisputeParams memory _resolveParams) internal {
     // If the dispute is resolved after the thawing period, set the status to NoResolution
-    if (block.timestamp > _resolveParams.createdAt + _resolveParams.parameters.minThawingPeriod) {
+    if (block.timestamp > _resolveParams.createdAt + _resolveParams.minThawingPeriod) {
       _resolveParams.disputeStatus = ProposalStatus.NoResolution;
     }
 
@@ -32,12 +32,12 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     if (_resolveParams.disputeStatus == ProposalStatus.NoResolution) {
       // Unbond the pledgers of both sides
       _unbondPledges({
-        _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+        _pledgeBondSize: _resolveParams.pledgeBondSize,
         _pledgersToUnbond: _disputePledgersFor[_resolveParams.proposalId],
         _pledgesToUnbond: pledgesForDispute[_resolveParams.proposalId]
       });
       _unbondPledges({
-        _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+        _pledgeBondSize: _resolveParams.pledgeBondSize,
         _pledgersToUnbond: _disputePledgersAgainst[_resolveParams.proposalId],
         _pledgesToUnbond: pledgesAgainstDispute[_resolveParams.proposalId]
       });
@@ -48,38 +48,38 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       if (_resolveParams.disputeStatus == ProposalStatus.DisputerWon) {
         _payer = _resolveParams.proposer;
         _receiver = _resolveParams.disputer;
-        _rewardPerWinningPledge = _resolveParams.parameters.pledgeBondSize * _resolveParams.pledgesAgainstDispute
-          / _resolveParams.pledgesForDispute;
+        _rewardPerWinningPledge =
+          _resolveParams.pledgeBondSize * _resolveParams.pledgesAgainstDispute / _resolveParams.pledgesForDispute;
 
         // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
         _slashPledges({
-          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgeBondSize: _resolveParams.pledgeBondSize,
           _pledgersToSlash: _disputePledgersAgainst[_resolveParams.proposalId],
           _pledgesToSlash: pledgesAgainstDispute[_resolveParams.proposalId]
         });
 
         // Unbond the pledges of the winning side
         _unbondPledges({
-          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgeBondSize: _resolveParams.pledgeBondSize,
           _pledgersToUnbond: _disputePledgersFor[_resolveParams.proposalId],
           _pledgesToUnbond: pledgesForDispute[_resolveParams.proposalId]
         });
       } else {
         _payer = _resolveParams.disputer;
         _receiver = _resolveParams.proposer;
-        _rewardPerWinningPledge = _resolveParams.parameters.pledgeBondSize * _resolveParams.pledgesForDispute
-          / _resolveParams.pledgesAgainstDispute;
+        _rewardPerWinningPledge =
+          _resolveParams.pledgeBondSize * _resolveParams.pledgesForDispute / _resolveParams.pledgesAgainstDispute;
 
         // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
         _slashPledges({
-          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgeBondSize: _resolveParams.pledgeBondSize,
           _pledgersToSlash: _disputePledgersFor[_resolveParams.proposalId],
           _pledgesToSlash: pledgesForDispute[_resolveParams.proposalId]
         });
 
         // Unbond the pledges of the winning side
         _unbondPledges({
-          _pledgeBondSize: _resolveParams.parameters.pledgeBondSize,
+          _pledgeBondSize: _resolveParams.pledgeBondSize,
           _pledgersToUnbond: _disputePledgersAgainst[_resolveParams.proposalId],
           _pledgesToUnbond: pledgesAgainstDispute[_resolveParams.proposalId]
         });
@@ -88,15 +88,15 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       // Slash the payer and pay the receiver
       horizonStaking.slash({
         _serviceProvider: _payer,
-        _tokens: _resolveParams.parameters.proposalBondSize,
-        _tokensVerifier: _resolveParams.parameters.proposalBondSize,
+        _tokens: _resolveParams.proposalBondSize,
+        _tokensVerifier: _resolveParams.proposalBondSize,
         _verifierDestination: _receiver
       });
     }
 
     // Unbond the disputer and proposer bonds
-    _unbond({_bonder: _resolveParams.disputer, _amount: _resolveParams.parameters.proposalBondSize});
-    _unbond({_bonder: _resolveParams.proposer, _amount: _resolveParams.parameters.proposalBondSize});
+    _unbond({_bonder: _resolveParams.disputer, _amount: _resolveParams.proposalBondSize});
+    _unbond({_bonder: _resolveParams.proposer, _amount: _resolveParams.proposalBondSize});
 
     // Update the dispute status
     proposals[_resolveParams.proposalId].status = _resolveParams.disputeStatus;
@@ -172,16 +172,20 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
   /**
    * @notice Returns true if the pledge window has passed for a dispute
-   * @param _dispute The dispute
-   * @param _parameters The parameters of the dispute
+   * @param _disputeCreatedAt The creation time of the dispute
+   * @param _lastPledgeTimestamp The timestamp of the last pledge
+   * @param _pledgeWindow The pledge window
+   * @param _pledgeRefreshWindow The pledge refresh window
    * @return _passed true if the pledge window has passed
    */
   function _pledgeWindowHasPassed(
-    Dispute memory _dispute,
-    Parameters memory _parameters
+    uint256 _disputeCreatedAt,
+    uint256 _lastPledgeTimestamp,
+    uint256 _pledgeWindow,
+    uint256 _pledgeRefreshWindow
   ) internal view returns (bool _passed) {
-    if (block.timestamp >= _dispute.createdAt + _parameters.pledgeWindow) {
-      _passed = block.timestamp >= _dispute.lastPledgeTimestamp + _parameters.pledgeRefreshWindow;
+    if (block.timestamp >= _disputeCreatedAt + _pledgeWindow) {
+      _passed = block.timestamp >= _lastPledgeTimestamp + _pledgeRefreshWindow;
     }
   }
 }

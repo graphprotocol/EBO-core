@@ -15,24 +15,28 @@ interface IDisputeManager is IBondManager {
 
   /**
    * @notice Read only parameters for resolving a dispute
+   * @param proposalId The proposal ID
    * @param createdAt The creation time of the proposal
-   * @param parameters The parameters of the proposal and the dispute
-   * @param proposer The proposer of the proposal
-   * @param disputer The disputer of the proposal
+   * @param minThawingPeriod The minimum thawing period
+   * @param proposalBondSize The bond size of the proposal
+   * @param pledgeBondSize The bond size of the pledge
    * @param pledgesForDispute The number of pledges for the dispute
    * @param pledgesAgainstDispute The number of pledges against the dispute
+   * @param proposer The proposer of the proposal
+   * @param disputer The disputer of the proposal
    * @param disputeStatus The status of the dispute to be set
-   * @param proposalId The proposal ID
    */
   struct ResolveDisputeParams {
+    uint256 proposalId;
     uint256 createdAt;
-    IEBOStorage.Parameters parameters;
-    address proposer;
-    address disputer;
+    uint256 minThawingPeriod;
+    uint256 proposalBondSize;
+    uint256 pledgeBondSize;
     uint256 pledgesForDispute;
     uint256 pledgesAgainstDispute;
+    address proposer;
+    address disputer;
     IEBOStorage.ProposalStatus disputeStatus;
-    uint256 proposalId;
   }
 
   /*///////////////////////////////////////////////////////////////
