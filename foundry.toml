@@ -29,6 +29,8 @@ runs = 1000
 
 [rpc_endpoints]
 arbitrum = "${ARBITRUM_RPC}"
+arbitrum-sepolia = "${ARBITRUM_SEPOLIA_RPC}"
 
 [etherscan]
 arbitrum = { key = "${ARBISCAN_API_KEY}" }
+arbitrum-sepolia = { key = "${ARBISCAN_API_KEY}" }

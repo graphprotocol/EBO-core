@@ -103,6 +103,16 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     );
   }
 
+  /// @inheritdoc IEBODisputeEscalation
+  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
+    _pledgers = _disputePledgersFor[_proposalId].values();
+  }
+
+  /// @inheritdoc IEBODisputeEscalation
+  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
+    _pledgers = _disputePledgersAgainst[_proposalId].values();
+  }
+
   /**
    * @notice Pledges `for` or `against` a dispute
    * @param _pledger The address of the pledger
@@ -163,15 +173,5 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       _proposal.status = ProposalStatus.Escalated;
       emit DisputeEscalated(_proposalId);
     }
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
-  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
-    _pledgers = _disputePledgersFor[_proposalId].values();
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
-  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
-    _pledgers = _disputePledgersAgainst[_proposalId].values();
   }
 }

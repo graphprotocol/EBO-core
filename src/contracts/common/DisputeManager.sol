@@ -107,57 +107,6 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   }
 
   /**
-   * @notice Slash and unbond the pledgers of the losing dispute side
-   * @param _pledgeBondSize The bond size of the pledges
-   * @param _pledgersToSlash The pledgers to slash
-   * @param _pledgesToSlash The pledges to slash
-   */
-  function _slashPledges(
-    uint256 _pledgeBondSize,
-    EnumerableSet.AddressSet storage _pledgersToSlash,
-    mapping(address _pledger => uint256 _pledges) storage _pledgesToSlash
-  ) private {
-    address _pledgerToSlash;
-    uint256 _slashAmount;
-    uint256 _pledgersToSlashLength = _pledgersToSlash.length();
-
-    for (uint256 _i; _i < _pledgersToSlashLength; ++_i) {
-      _pledgerToSlash = _pledgersToSlash.at(_i);
-      _slashAmount = _pledgeBondSize * _pledgesToSlash[_pledgerToSlash];
-
-      // Slash the bonder and get the GRT slashed amount in the EBO contract
-      horizonStaking.slash({
-        _serviceProvider: _pledgerToSlash,
-        _tokens: _slashAmount,
-        _tokensVerifier: _slashAmount,
-        _verifierDestination: address(this)
-      });
-
-      _unbond({_bonder: _pledgerToSlash, _amount: _slashAmount});
-    }
-  }
-
-  /**
-   * @notice Releases the pledges of the winning side
-   * @param _pledgeBondSize The bond size of the pledges
-   * @param _pledgersToUnbond The pledgers to unbond
-   * @param _pledgesToUnbond The pledges to unbond
-   */
-  function _unbondPledges(
-    uint256 _pledgeBondSize,
-    EnumerableSet.AddressSet storage _pledgersToUnbond,
-    mapping(address _pledger => uint256 _pledges) storage _pledgesToUnbond
-  ) private {
-    address _pledgerToUnbond;
-    uint256 _pledgersToUnbondLength = _pledgersToUnbond.length();
-
-    for (uint256 _i; _i < _pledgersToUnbondLength; ++_i) {
-      _pledgerToUnbond = _pledgersToUnbond.at(_i);
-      _unbond({_bonder: _pledgerToUnbond, _amount: _pledgeBondSize * _pledgesToUnbond[_pledgerToUnbond]});
-    }
-  }
-
-  /**
    * @notice Returns true if the dispute window has passed for a proposal
    * @param _proposalCreatedAt The creation time of the proposal
    * @param _disputeWindow The dispute window
@@ -186,6 +135,57 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   ) internal view returns (bool _passed) {
     if (block.timestamp >= _disputeCreatedAt + _pledgeWindow) {
       _passed = block.timestamp >= _lastPledgeTimestamp + _pledgeRefreshWindow;
+    }
+  }
+
+  /**
+   * @notice Releases the pledges of the winning side
+   * @param _pledgeBondSize The bond size of the pledges
+   * @param _pledgersToUnbond The pledgers to unbond
+   * @param _pledgesToUnbond The pledges to unbond
+   */
+  function _unbondPledges(
+    uint256 _pledgeBondSize,
+    EnumerableSet.AddressSet storage _pledgersToUnbond,
+    mapping(address _pledger => uint256 _pledges) storage _pledgesToUnbond
+  ) private {
+    address _pledgerToUnbond;
+    uint256 _pledgersToUnbondLength = _pledgersToUnbond.length();
+
+    for (uint256 _i; _i < _pledgersToUnbondLength; ++_i) {
+      _pledgerToUnbond = _pledgersToUnbond.at(_i);
+      _unbond({_bonder: _pledgerToUnbond, _amount: _pledgeBondSize * _pledgesToUnbond[_pledgerToUnbond]});
+    }
+  }
+
+  /**
+   * @notice Slash and unbond the pledgers of the losing dispute side
+   * @param _pledgeBondSize The bond size of the pledges
+   * @param _pledgersToSlash The pledgers to slash
+   * @param _pledgesToSlash The pledges to slash
+   */
+  function _slashPledges(
+    uint256 _pledgeBondSize,
+    EnumerableSet.AddressSet storage _pledgersToSlash,
+    mapping(address _pledger => uint256 _pledges) storage _pledgesToSlash
+  ) private {
+    address _pledgerToSlash;
+    uint256 _slashAmount;
+    uint256 _pledgersToSlashLength = _pledgersToSlash.length();
+
+    for (uint256 _i; _i < _pledgersToSlashLength; ++_i) {
+      _pledgerToSlash = _pledgersToSlash.at(_i);
+      _slashAmount = _pledgeBondSize * _pledgesToSlash[_pledgerToSlash];
+
+      // Slash the bonder and get the GRT slashed amount in the EBO contract
+      horizonStaking.slash({
+        _serviceProvider: _pledgerToSlash,
+        _tokens: _slashAmount,
+        _tokensVerifier: _slashAmount,
+        _verifierDestination: address(this)
+      });
+
+      _unbond({_bonder: _pledgerToSlash, _amount: _slashAmount});
     }
   }
 }

@@ -26,21 +26,45 @@ interface IHorizonStaking {
   }
 
   /**
-   * @notice Gets the details of a provision.
-   * @param _serviceProvider The address of the service provider.
-   * @param _verifier The address of the verifier.
-   * @return The provision details.
+   * @notice Deposit tokens on the staking contract.
+   * @dev Pulls tokens from the caller.
+   *
+   * Requirements:
+   * - `_tokens` cannot be zero.
+   * - Caller must have previously approved this contract to pull tokens from their balance.
+   *
+   * Emits a {StakeDeposited} event.
+   *
+   * @param _tokens Amount of tokens to stake
    */
-  function getProvision(address _serviceProvider, address _verifier) external view returns (Provision memory);
+  function stake(uint256 _tokens) external;
 
   /**
-   * @notice Check if an operator is authorized for the caller on a specific verifier / data service.
-   * @param _serviceProvider The service provider on behalf of whom they're claiming to act
-   * @param _verifier The verifier / data service on which they're claiming to act
-   * @param _operator The address to check for auth
-   * @return Whether the operator is authorized or not
+   * @notice Provision stake to a verifier. The tokens will be locked with a thawing period
+   * and will be slashable by the verifier. This is the main mechanism to provision stake to a data
+   * service, where the data service is the verifier.
+   * This function can be called by the service provider or by an operator authorized by the provider
+   * for this specific verifier.
+   * @dev Requirements:
+   * - `tokens` cannot be zero and must be over the data service minimum required.
+   * - Provision parameters must be within the range allowed by the verifier (`maxVerifierCut` and `thawingPeriod`)
+   * - The `serviceProvider` must have enough idle stake to cover the tokens to provision.
+   *
+   * Emits a {ProvisionCreated} event.
+   *
+   * @param _serviceProvider The service provider address
+   * @param _verifier The verifier address for which the tokens are provisioned (who will be able to slash the tokens)
+   * @param _tokens The amount of tokens that will be locked and slashable
+   * @param _maxVerifierCut The maximum cut, expressed in PPM, that a verifier can transfer instead of burning when slashing
+   * @param _thawingPeriod The period in seconds that the tokens will be thawing before they can be removed from the provision
    */
-  function isAuthorized(address _serviceProvider, address _verifier, address _operator) external view returns (bool);
+  function provision(
+    address _serviceProvider,
+    address _verifier,
+    uint256 _tokens,
+    uint32 _maxVerifierCut,
+    uint64 _thawingPeriod
+  ) external;
 
   /**
    * @notice Slash a service provider. This can only be called by a verifier to which
@@ -69,4 +93,21 @@ interface IHorizonStaking {
     uint256 _tokensVerifier,
     address _verifierDestination
   ) external;
+
+  /**
+   * @notice Gets the details of a provision.
+   * @param _serviceProvider The address of the service provider.
+   * @param _verifier The address of the verifier.
+   * @return The provision details.
+   */
+  function getProvision(address _serviceProvider, address _verifier) external view returns (Provision memory);
+
+  /**
+   * @notice Check if an operator is authorized for the caller on a specific verifier / data service.
+   * @param _serviceProvider The service provider on behalf of whom they're claiming to act
+   * @param _verifier The verifier / data service on which they're claiming to act
+   * @param _operator The address to check for auth
+   * @return Whether the operator is authorized or not
+   */
+  function isAuthorized(address _serviceProvider, address _verifier, address _operator) external view returns (bool);
 }

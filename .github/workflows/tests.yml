@@ -8,6 +8,7 @@ concurrency:
 
 env:
   ARBITRUM_RPC: ${{ secrets.ARBITRUM_RPC }}
+  ARBITRUM_SEPOLIA_RPC: ${{ secrets.ARBITRUM_SEPOLIA_RPC }}
 
 jobs:
   unit-tests:
@@ -38,8 +39,6 @@ jobs:
         run: yarn test:unit
 
   integration-tests:
-    # TODO: Remove the following line whenever integration tests exist
-    if: false
     name: Run Integration Tests
     runs-on: ubuntu-latest
     steps:
