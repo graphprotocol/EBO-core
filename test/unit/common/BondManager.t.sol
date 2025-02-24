@@ -106,7 +106,6 @@ contract BondManagerUnit is Helpers {
         disputeWindow: 0,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
-        pledgesMargin: 0,
         maxNumberOfPledges: 0
       })
     });

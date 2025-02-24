@@ -331,7 +331,6 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: 0,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
-        pledgesMargin: 0,
         maxNumberOfPledges: 0
       }),
       _arbitratorResolutionWindow: 0
@@ -351,7 +350,6 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: 1,
         pledgeWindow: 1,
         pledgeRefreshWindow: 1,
-        pledgesMargin: 1,
         maxNumberOfPledges: 1
       }),
       1
@@ -371,7 +369,6 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: 1,
         pledgeWindow: 1,
         pledgeRefreshWindow: 1,
-        pledgesMargin: 1,
         maxNumberOfPledges: 1
       }),
       _arbitratorResolutionWindow: 1
@@ -391,7 +388,6 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: 0,
         pledgeWindow: 1,
         pledgeRefreshWindow: 1,
-        pledgesMargin: 1,
         maxNumberOfPledges: 1
       }),
       _arbitratorResolutionWindow: 1
@@ -411,27 +407,6 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: 1,
         pledgeWindow: 1,
         pledgeRefreshWindow: 0,
-        pledgesMargin: 1,
-        maxNumberOfPledges: 1
-      }),
-      _arbitratorResolutionWindow: 1
-    });
-  }
-
-  function test_SetParametersRevertWhen_ThePledgesMarginIsZero() external givenTheCallerIsTheCouncil {
-    // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
-
-    // When the pledges margin is zero
-    eboConfig.setParameters({
-      _parameters: IEBOStorage.Parameters({
-        proposalBondSize: 1,
-        pledgeBondSize: 1,
-        minThawingPeriod: 1,
-        disputeWindow: 1,
-        pledgeWindow: 1,
-        pledgeRefreshWindow: 1,
-        pledgesMargin: 0,
         maxNumberOfPledges: 1
       }),
       _arbitratorResolutionWindow: 1
@@ -451,7 +426,6 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: 1,
         pledgeWindow: 1,
         pledgeRefreshWindow: 1,
-        pledgesMargin: 1,
         maxNumberOfPledges: 1
       }),
       _arbitratorResolutionWindow: 0
@@ -475,32 +449,7 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: 1,
         pledgeWindow: _pledgeWindow,
         pledgeRefreshWindow: _pledgeRefreshWindow,
-        pledgesMargin: 1,
         maxNumberOfPledges: 1
-      }),
-      _arbitratorResolutionWindow: 1
-    });
-  }
-
-  function test_SetParametersRevertWhen_ThePledgesMarginIsGreaterThanMaxNumberOfPledges(
-    uint256 _pledgesMargin,
-    uint256 _maxNumberOfPledges
-  ) external givenTheCallerIsTheCouncil {
-    _maxNumberOfPledges = bound(_maxNumberOfPledges, 1, type(uint32).max);
-    _pledgesMargin = bound(_pledgesMargin, _maxNumberOfPledges + 1, type(uint64).max);
-
-    // It should revert
-    vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges.selector);
-    eboConfig.setParameters({
-      _parameters: IEBOStorage.Parameters({
-        proposalBondSize: 1,
-        pledgeBondSize: 1,
-        minThawingPeriod: 1,
-        disputeWindow: 1,
-        pledgeWindow: 1,
-        pledgeRefreshWindow: 1,
-        pledgesMargin: _pledgesMargin,
-        maxNumberOfPledges: _maxNumberOfPledges
       }),
       _arbitratorResolutionWindow: 1
     });
@@ -513,16 +462,13 @@ contract EBOConfigUnit is Helpers {
     _parameters.disputeWindow = bound(_parameters.disputeWindow, 1, type(uint32).max);
     _parameters.pledgeRefreshWindow = bound(_parameters.pledgeRefreshWindow, 1, type(uint32).max);
     _parameters.pledgeWindow = bound(_parameters.pledgeWindow, _parameters.pledgeRefreshWindow + 1, type(uint64).max);
-    _parameters.pledgesMargin = bound(_parameters.pledgesMargin, 1, type(uint32).max);
-    _parameters.maxNumberOfPledges =
-      bound(_parameters.maxNumberOfPledges, _parameters.pledgesMargin + 1, type(uint64).max);
+    _parameters.maxNumberOfPledges = bound(_parameters.maxNumberOfPledges, 1, type(uint64).max);
     _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
     uint256 _maxProposalLifecycleDuration = _getMaxProposalLifecycleDuration(
       _parameters.disputeWindow,
       _parameters.pledgeWindow,
       _parameters.pledgeRefreshWindow,
-      _parameters.pledgesMargin,
       _parameters.maxNumberOfPledges,
       _arbitratorResolutionWindow
     );
@@ -539,7 +485,6 @@ contract EBOConfigUnit is Helpers {
         disputeWindow: _parameters.disputeWindow,
         pledgeWindow: _parameters.pledgeWindow,
         pledgeRefreshWindow: _parameters.pledgeRefreshWindow,
-        pledgesMargin: _parameters.pledgesMargin,
         maxNumberOfPledges: _parameters.maxNumberOfPledges
       }),
       _arbitratorResolutionWindow: _arbitratorResolutionWindow
@@ -555,16 +500,13 @@ contract EBOConfigUnit is Helpers {
     _parameters.disputeWindow = bound(_parameters.disputeWindow, 1, type(uint32).max);
     _parameters.pledgeRefreshWindow = bound(_parameters.pledgeRefreshWindow, 1, type(uint32).max);
     _parameters.pledgeWindow = bound(_parameters.pledgeWindow, _parameters.pledgeRefreshWindow + 1, type(uint64).max);
-    _parameters.pledgesMargin = bound(_parameters.pledgesMargin, 1, type(uint32).max);
-    _parameters.maxNumberOfPledges =
-      bound(_parameters.maxNumberOfPledges, _parameters.pledgesMargin + 1, type(uint64).max);
+    _parameters.maxNumberOfPledges = bound(_parameters.maxNumberOfPledges, 1, type(uint64).max);
     _arbitratorResolutionWindow = bound(_arbitratorResolutionWindow, 1, type(uint32).max);
 
     uint256 _maxProposalLifecycleDuration = _getMaxProposalLifecycleDuration(
       _parameters.disputeWindow,
       _parameters.pledgeWindow,
       _parameters.pledgeRefreshWindow,
-      _parameters.pledgesMargin,
       _parameters.maxNumberOfPledges,
       _arbitratorResolutionWindow
     );
@@ -587,7 +529,6 @@ contract EBOConfigUnit is Helpers {
       _queriedParameters.disputeWindow,
       _queriedParameters.pledgeWindow,
       _queriedParameters.pledgeRefreshWindow,
-      _queriedParameters.pledgesMargin,
       _queriedParameters.maxNumberOfPledges
     ) = eboConfig.parametersSnapshots(_expectedSnapshotId);
 
@@ -598,7 +539,6 @@ contract EBOConfigUnit is Helpers {
     assertEq(_queriedParameters.pledgeBondSize, _parameters.pledgeBondSize);
     assertEq(_queriedParameters.pledgeWindow, _parameters.pledgeWindow);
     assertEq(_queriedParameters.pledgeRefreshWindow, _parameters.pledgeRefreshWindow);
-    assertEq(_queriedParameters.pledgesMargin, _parameters.pledgesMargin);
     assertEq(_queriedParameters.maxNumberOfPledges, _parameters.maxNumberOfPledges);
     assertEq(_queriedParameters.disputeWindow, _parameters.disputeWindow);
   }

@@ -196,7 +196,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   function _checkParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) private pure {
     if (
       _parameters.proposalBondSize == 0 || _parameters.pledgeBondSize == 0 || _parameters.disputeWindow == 0
-        || _parameters.pledgeRefreshWindow == 0 || _parameters.pledgesMargin == 0 || _arbitratorResolutionWindow == 0
+        || _parameters.pledgeRefreshWindow == 0 || _arbitratorResolutionWindow == 0
     ) {
       revert EBOConfig_CheckParameters_ParametersCannotBeZero();
     }
@@ -205,12 +205,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
       revert EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow();
     }
 
-    if (_parameters.pledgesMargin > _parameters.maxNumberOfPledges) {
-      revert EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges();
-    }
-
-    uint256 _maxPledgeRefreshes = _ceilDiv(_parameters.maxNumberOfPledges, _parameters.pledgesMargin);
-    uint256 _maxCumulativePledgeRefreshWindow = _maxPledgeRefreshes * _parameters.pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow = _parameters.maxNumberOfPledges * _parameters.pledgeRefreshWindow;
     uint256 _maxProposalLifecycleDuration = _parameters.disputeWindow + _parameters.pledgeWindow
       + _maxCumulativePledgeRefreshWindow + _arbitratorResolutionWindow;
 

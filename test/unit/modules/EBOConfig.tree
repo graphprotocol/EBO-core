@@ -92,13 +92,9 @@ EBOConfigUnit::SetParameters
     │   └── It should revert
     ├── When the pledge refresh window is zero
     │   └── It should revert
-    ├── When the pledges margin is zero
-    │   └── It should revert
     ├── When the arbitrator resolution window is zero
     │   └── It should revert
     ├── When the pledge refresh window is greater than pledge window
-    │   └── It should revert
-    ├── When the pledges margin is greater than max number of pledges
     │   └── It should revert
     ├── When the min thawing period is too short
     │   └── It should revert

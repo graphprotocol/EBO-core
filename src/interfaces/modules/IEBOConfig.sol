@@ -137,11 +137,6 @@ interface IEBOConfig is IAccessManager {
   error EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow();
 
   /**
-   * @notice Thrown when checking parameters and the pledge margin exceeds the max number of pledges
-   */
-  error EBOConfig_CheckParameters_PledgeMarginExceedsMaxNumberOfPledges();
-
-  /**
    * @notice Thrown when checking parameters and the min thawing period is too short
    */
   error EBOConfig_CheckParameters_MinThawingPeriodTooShort();

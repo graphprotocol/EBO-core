@@ -46,7 +46,6 @@ contract Helpers is Test {
    * @param _disputeWindow The dispute window
    * @param _pledgeWindow The pledge window
    * @param _pledgeRefreshWindow The pledge refresh window
-   * @param _pledgesMargin The pledges margin
    * @param _maxNumberOfPledges The maximum number of pledges
    * @param _arbitratorResolutionWindow The arbitrator resolution window
    * @return _maxProposalLifecycleDuration The maximum proposal lifecycle duration
@@ -55,12 +54,10 @@ contract Helpers is Test {
     uint256 _disputeWindow,
     uint256 _pledgeWindow,
     uint256 _pledgeRefreshWindow,
-    uint256 _pledgesMargin,
     uint256 _maxNumberOfPledges,
     uint256 _arbitratorResolutionWindow
   ) internal pure returns (uint256 _maxProposalLifecycleDuration) {
-    uint256 _maxPledgeRefreshes = _ceilDiv(_maxNumberOfPledges, _pledgesMargin);
-    uint256 _maxCumulativePledgeRefreshWindow = _maxPledgeRefreshes * _pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow = _maxNumberOfPledges * _pledgeRefreshWindow;
     _maxProposalLifecycleDuration =
       _disputeWindow + _pledgeWindow + _maxCumulativePledgeRefreshWindow + _arbitratorResolutionWindow;
   }

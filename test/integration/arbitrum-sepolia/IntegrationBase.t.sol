@@ -25,7 +25,6 @@ import {
   MAX_NUMBER_OF_PLEDGES,
   MIN_THAWING_PERIOD,
   OPTIMISM_CHAIN_ID,
-  PLEDGES_MARGIN,
   PLEDGE_BOND_SIZE,
   PLEDGE_REFRESH_WINDOW,
   PLEDGE_WINDOW,
@@ -99,7 +98,6 @@ contract IntegrationBase is Deploy, Test {
       pledgeBondSize: PLEDGE_BOND_SIZE,
       pledgeWindow: PLEDGE_WINDOW,
       pledgeRefreshWindow: PLEDGE_REFRESH_WINDOW,
-      pledgesMargin: PLEDGES_MARGIN,
       maxNumberOfPledges: MAX_NUMBER_OF_PLEDGES,
       disputeWindow: DISPUTE_WINDOW
     });

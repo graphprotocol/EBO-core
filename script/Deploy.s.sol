@@ -78,7 +78,6 @@ abstract contract Deploy is Script {
       uint256 _disputeWindow,
       uint256 _pledgeWindow,
       uint256 _pledgeRefreshWindow,
-      uint256 _pledgesMargin,
       uint256 _maxNumberOfPledges
     ) = eboProxy.parametersSnapshots(eboProxy.parametersSnapshotId());
 
@@ -88,7 +87,6 @@ abstract contract Deploy is Script {
     console.log('Dispute Window:', _disputeWindow);
     console.log('Pledge Window:', _pledgeWindow);
     console.log('Pledge Refresh Window:', _pledgeRefreshWindow);
-    console.log('Pledges Margin:', _pledgesMargin);
     console.log('Max Number of Pledges:', _maxNumberOfPledges);
 
     console.log('---------------------------------------------------------------------------------------');

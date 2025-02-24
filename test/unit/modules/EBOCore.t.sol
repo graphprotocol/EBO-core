@@ -39,7 +39,6 @@ contract EBOCoreUnit is Helpers {
       disputeWindow: 12 hours,
       pledgeWindow: 2 days,
       pledgeRefreshWindow: 1 days,
-      pledgesMargin: 1,
       maxNumberOfPledges: 4
     });
 
@@ -158,7 +157,6 @@ contract EBOCoreUnit is Helpers {
         disputeWindow: 0,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
-        pledgesMargin: 0,
         maxNumberOfPledges: 0
       })
     });
@@ -180,7 +178,7 @@ contract EBOCoreUnit is Helpers {
       IEBOStorage.ProposalStatus _status
     ) = eboCore.proposals(_newProposalId);
 
-    (uint256 _proposalProposalBond,, uint256 _proposalMinThawingPeriod,,,,,) =
+    (uint256 _proposalProposalBond,, uint256 _proposalMinThawingPeriod,,,,) =
       eboCore.parametersSnapshots(_parametersSnapshotId);
 
     // It should increase the proposal id
@@ -272,7 +270,6 @@ contract EBOCoreUnit is Helpers {
         disputeWindow: _disputeWindow,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
-        pledgesMargin: 0,
         maxNumberOfPledges: 0
       })
     });
@@ -744,7 +741,6 @@ contract EBOCoreUnit is Helpers {
         disputeWindow: _disputeWindow,
         pledgeWindow: 0,
         pledgeRefreshWindow: 0,
-        pledgesMargin: 0,
         maxNumberOfPledges: 0
       })
     });

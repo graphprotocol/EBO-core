@@ -35,7 +35,6 @@ contract EBODisputeEscalationUnit is Helpers {
       disputeWindow: 12 hours,
       pledgeWindow: 2 days,
       pledgeRefreshWindow: 1 days,
-      pledgesMargin: 1,
       maxNumberOfPledges: 4
     });
 
@@ -294,7 +293,7 @@ contract EBODisputeEscalationUnit is Helpers {
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, pledgerFor, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision({
-          tokens: parameters.pledgeBondSize * parameters.pledgesMargin,
+          tokens: parameters.pledgeBondSize,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
@@ -306,11 +305,13 @@ contract EBODisputeEscalationUnit is Helpers {
       )
     );
 
+    // One pledge should be required, since it's the first pledge
+    uint256 _requiredPledges = 1;
+    uint256 _pledgedAmount = parameters.pledgeBondSize;
+
     // It should emit the PledgedForDispute event
     vm.expectEmit();
-    emit IEBODisputeEscalation.PledgedForDispute(
-      _proposalId, pledgerFor, parameters.pledgeBondSize * parameters.pledgesMargin
-    );
+    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, pledgerFor, _pledgedAmount);
 
     vm.prank(pledgerFor);
 
@@ -325,14 +326,14 @@ contract EBODisputeEscalationUnit is Helpers {
     ) = eboDisputeEscalation.disputes(_proposalId);
 
     // It should update the dispute number of pledgers `for`
-    assertEq(_numberOfPledgesForDispute, parameters.pledgesMargin);
+    assertEq(_numberOfPledgesForDispute, _requiredPledges);
     assertEq(_numberOfPledgesAgainstDispute, 0);
 
     // It should update the pledger pledges number
-    assertEq(eboDisputeEscalation.pledgesForDispute(_proposalId, pledgerFor), parameters.pledgesMargin);
+    assertEq(eboDisputeEscalation.pledgesForDispute(_proposalId, pledgerFor), _requiredPledges);
 
     // It should bond the pledge amount
-    assertEq(eboDisputeEscalation.bonds(pledgerFor), parameters.pledgeBondSize * parameters.pledgesMargin);
+    assertEq(eboDisputeEscalation.bonds(pledgerFor), _pledgedAmount);
 
     // It should set the last pledge timestamp
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
@@ -349,21 +350,17 @@ contract EBODisputeEscalationUnit is Helpers {
       _lastPledgeTimestamp: 0
     });
 
-    uint256 _requiredPledges = _calculateRequiredPledges({
-      _currentPledgesNumber: 0,
-      _pledgesMargin: parameters.pledgesMargin,
-      _maxNumberOfPledges: parameters.maxNumberOfPledges,
-      _pledgesToSurpass: parameters.pledgesMargin
-    });
+    // Two pledges should be required to exceed the opposite side's pledges
+    uint256 _requiredPledges = 2;
 
     // When it is not the first pledge
     eboDisputeEscalation.setDisputePledgesNumberForTest({
       _proposalId: _proposalId,
       _numberOfPledgesForDispute: 0,
-      _numberOfPledgesAgainstDispute: parameters.pledgesMargin
+      _numberOfPledgesAgainstDispute: 1
     });
 
-    uint256 _amount = parameters.pledgeBondSize * _requiredPledges;
+    uint256 _pledgedAmount = parameters.pledgeBondSize * _requiredPledges;
 
     // It should bond the pledge amount
     _mockAndExpect(
@@ -371,7 +368,7 @@ contract EBODisputeEscalationUnit is Helpers {
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, pledgerFor, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision({
-          tokens: _amount,
+          tokens: _pledgedAmount,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
@@ -385,7 +382,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     // It should emit the PledgedForDispute event
     vm.expectEmit();
-    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, pledgerFor, _amount);
+    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, pledgerFor, _pledgedAmount);
 
     vm.prank(pledgerFor);
 
@@ -407,7 +404,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(eboDisputeEscalation.pledgesForDispute(_proposalId, pledgerFor), _requiredPledges);
 
     // It should bond the pledge amount
-    assertEq(eboDisputeEscalation.bonds(pledgerFor), _amount);
+    assertEq(eboDisputeEscalation.bonds(pledgerFor), _pledgedAmount);
   }
 
   function test_PledgeForDisputeWhenTheMaxPledgeNumberIsReached(uint256 _proposalId) external {
@@ -418,14 +415,8 @@ contract EBODisputeEscalationUnit is Helpers {
       _lastPledgeTimestamp: 0
     });
 
-    uint256 _requiredPledges = _calculateRequiredPledges({
-      _currentPledgesNumber: 0,
-      _pledgesMargin: parameters.pledgesMargin,
-      _maxNumberOfPledges: parameters.maxNumberOfPledges,
-      _pledgesToSurpass: parameters.pledgesMargin
-    });
-
-    uint256 _amount = parameters.pledgeBondSize * _requiredPledges;
+    uint256 _totalPledgerBondedAmount = parameters.pledgeBondSize * parameters.maxNumberOfPledges;
+    uint256 _lastPledgeAmount = parameters.pledgeBondSize;
 
     // It should bond the pledge amount
     _mockAndExpect(
@@ -433,7 +424,7 @@ contract EBODisputeEscalationUnit is Helpers {
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, pledgerFor, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision({
-          tokens: _amount,
+          tokens: _totalPledgerBondedAmount,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
@@ -445,11 +436,9 @@ contract EBODisputeEscalationUnit is Helpers {
       )
     );
 
-    eboDisputeEscalation.setDisputePledgesNumberForTest({
-      _proposalId: _proposalId,
-      _numberOfPledgesForDispute: parameters.maxNumberOfPledges - parameters.pledgesMargin * 2,
-      _numberOfPledgesAgainstDispute: parameters.maxNumberOfPledges
-    });
+    eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, parameters.maxNumberOfPledges);
+    // One pledge should be required to reach the max pledge number for the 'for' side
+    eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, pledgerFor, parameters.maxNumberOfPledges - 1);
 
     // It should emit the DisputeEscalated event
     vm.expectEmit();
@@ -457,7 +446,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     // It should emit the PledgedForDispute event
     vm.expectEmit();
-    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, pledgerFor, _amount);
+    emit IEBODisputeEscalation.PledgedForDispute(_proposalId, pledgerFor, _lastPledgeAmount);
 
     vm.prank(pledgerFor);
     eboDisputeEscalation.pledgeForDispute(_proposalId, pledgerFor);
@@ -475,10 +464,10 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(_numberOfPledgesForDispute, parameters.maxNumberOfPledges);
 
     // It should update the pledger pledges number
-    assertEq(eboDisputeEscalation.pledgesForDispute(_proposalId, pledgerFor), _requiredPledges);
+    assertEq(eboDisputeEscalation.pledgesForDispute(_proposalId, pledgerFor), parameters.maxNumberOfPledges);
 
     // It should bond the pledge amount
-    assertEq(eboDisputeEscalation.bonds(pledgerFor), _amount);
+    assertEq(eboDisputeEscalation.bonds(pledgerFor), _totalPledgerBondedAmount);
   }
 
   function test_PledgeAgainstDisputeRevertWhen_TheCallerIsNotAValidOperator(uint256 _proposalId) external {
@@ -576,14 +565,12 @@ contract EBODisputeEscalationUnit is Helpers {
       _lastPledgeTimestamp: 0
     });
 
-    uint256 _amount = parameters.pledgeBondSize * parameters.pledgesMargin;
-
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, pledgerAgainst, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision({
-          tokens: _amount,
+          tokens: parameters.pledgeBondSize,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
@@ -595,9 +582,13 @@ contract EBODisputeEscalationUnit is Helpers {
       )
     );
 
+    // One pledge should be required, since it's the first pledge
+    uint256 _requiredPledges = 1;
+    uint256 _pledgedAmount = parameters.pledgeBondSize;
+
     // It should emit the PledgedAgainstDispute event
     vm.expectEmit();
-    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, pledgerAgainst, _amount);
+    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, pledgerAgainst, _pledgedAmount);
 
     vm.prank(pledgerAgainst);
 
@@ -612,14 +603,14 @@ contract EBODisputeEscalationUnit is Helpers {
     ) = eboDisputeEscalation.disputes(_proposalId);
 
     // It should update the dispute number of pledgers `against`
-    assertEq(_numberOfPledgesAgainstDispute, parameters.pledgesMargin);
+    assertEq(_numberOfPledgesAgainstDispute, _requiredPledges);
     assertEq(_numberOfPledgesForDispute, 0);
 
     // It should update the pledger pledges number
-    assertEq(eboDisputeEscalation.pledgesAgainstDispute(_proposalId, pledgerAgainst), parameters.pledgesMargin);
+    assertEq(eboDisputeEscalation.pledgesAgainstDispute(_proposalId, pledgerAgainst), _requiredPledges);
 
     // It should bond the pledge amount
-    assertEq(eboDisputeEscalation.bonds(pledgerAgainst), _amount);
+    assertEq(eboDisputeEscalation.bonds(pledgerAgainst), _pledgedAmount);
 
     // It should set the last pledge timestamp
     assertEq(_disputeLastPledgeTimestamp, block.timestamp);
@@ -636,21 +627,17 @@ contract EBODisputeEscalationUnit is Helpers {
       _lastPledgeTimestamp: 0
     });
 
-    uint256 _requiredPledges = _calculateRequiredPledges({
-      _currentPledgesNumber: 0,
-      _pledgesMargin: parameters.pledgesMargin,
-      _maxNumberOfPledges: parameters.maxNumberOfPledges,
-      _pledgesToSurpass: parameters.pledgesMargin
-    });
+    // Two pledges should be required to exceed the opposite side's pledges
+    uint256 _requiredPledges = 2;
 
     // When it is not the first pledge
     eboDisputeEscalation.setDisputePledgesNumberForTest({
       _proposalId: _proposalId,
-      _numberOfPledgesForDispute: parameters.pledgesMargin,
+      _numberOfPledgesForDispute: 1,
       _numberOfPledgesAgainstDispute: 0
     });
 
-    uint256 _amount = parameters.pledgeBondSize * _requiredPledges;
+    uint256 _pledgedAmount = parameters.pledgeBondSize * _requiredPledges;
 
     // It should bond the pledge amount
     _mockAndExpect(
@@ -658,7 +645,7 @@ contract EBODisputeEscalationUnit is Helpers {
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, pledgerAgainst, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision({
-          tokens: _amount,
+          tokens: _pledgedAmount,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
@@ -672,7 +659,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     // It should emit the PledgedAgainstDispute event
     vm.expectEmit();
-    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, pledgerAgainst, _amount);
+    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, pledgerAgainst, _pledgedAmount);
 
     vm.prank(pledgerAgainst);
 
@@ -695,7 +682,7 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(eboDisputeEscalation.pledgesAgainstDispute(_proposalId, pledgerAgainst), _requiredPledges);
 
     // It should bond the pledge amount
-    assertEq(eboDisputeEscalation.bonds(pledgerAgainst), _amount);
+    assertEq(eboDisputeEscalation.bonds(pledgerAgainst), _pledgedAmount);
   }
 
   function test_PledgeAgainstDisputeWhenTheMaxPledgeNumberIsReached(uint256 _proposalId) external {
@@ -706,14 +693,8 @@ contract EBODisputeEscalationUnit is Helpers {
       _lastPledgeTimestamp: 0
     });
 
-    uint256 _requiredPledges = _calculateRequiredPledges({
-      _currentPledgesNumber: 0,
-      _pledgesMargin: parameters.pledgesMargin,
-      _maxNumberOfPledges: parameters.maxNumberOfPledges,
-      _pledgesToSurpass: parameters.pledgesMargin
-    });
-
-    uint256 _amount = parameters.pledgeBondSize * _requiredPledges;
+    uint256 _totalPledgerBondedAmount = parameters.pledgeBondSize * parameters.maxNumberOfPledges;
+    uint256 _lastPledgeAmount = parameters.pledgeBondSize;
 
     // It should bond the pledge amount
     _mockAndExpect(
@@ -721,7 +702,7 @@ contract EBODisputeEscalationUnit is Helpers {
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, pledgerAgainst, address(eboDisputeEscalation)),
       abi.encode(
         IHorizonStaking.Provision({
-          tokens: _amount,
+          tokens: _totalPledgerBondedAmount,
           tokensThawing: 0,
           sharesThawing: 0,
           maxVerifierCut: eboDisputeEscalation.MAX_MAX_VERIFIER_CUT(),
@@ -733,11 +714,9 @@ contract EBODisputeEscalationUnit is Helpers {
       )
     );
 
-    eboDisputeEscalation.setDisputePledgesNumberForTest({
-      _proposalId: _proposalId,
-      _numberOfPledgesForDispute: parameters.maxNumberOfPledges,
-      _numberOfPledgesAgainstDispute: parameters.maxNumberOfPledges - parameters.pledgesMargin * 2
-    });
+    eboDisputeEscalation.setPledgesForDisputeForTest(_proposalId, pledgerFor, parameters.maxNumberOfPledges);
+    // One pledge should be required to reach the max pledge number for the 'against' side
+    eboDisputeEscalation.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, parameters.maxNumberOfPledges - 1);
 
     // It should emit the DisputeEscalated event
     vm.expectEmit();
@@ -745,7 +724,7 @@ contract EBODisputeEscalationUnit is Helpers {
 
     // It should emit the PledgedAgainstDispute event
     vm.expectEmit();
-    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, pledgerAgainst, _amount);
+    emit IEBODisputeEscalation.PledgedAgainstDispute(_proposalId, pledgerAgainst, _lastPledgeAmount);
 
     vm.prank(pledgerAgainst);
 
@@ -766,10 +745,10 @@ contract EBODisputeEscalationUnit is Helpers {
     assertEq(_numberOfPledgesAgainstDispute, parameters.maxNumberOfPledges);
 
     // It should update the pledger pledges number
-    assertEq(eboDisputeEscalation.pledgesAgainstDispute(_proposalId, pledgerAgainst), _requiredPledges);
+    assertEq(eboDisputeEscalation.pledgesAgainstDispute(_proposalId, pledgerAgainst), parameters.maxNumberOfPledges);
 
     // It should bond the pledge amount
-    assertEq(eboDisputeEscalation.bonds(pledgerAgainst), _amount);
+    assertEq(eboDisputeEscalation.bonds(pledgerAgainst), _totalPledgerBondedAmount);
   }
 
   function test_SettleDisputeRevertWhen_TheProposalIsNotDisputed(uint256 _proposalId) external {
@@ -1111,26 +1090,6 @@ contract EBODisputeEscalationUnit is Helpers {
 
     // It should set the proposal status to NoResolution
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
-  }
-
-  /**
-   * @notice Calculate the required pledges
-   * @param _currentPledgesNumber The current number of pledges
-   * @param _pledgesMargin The pledge call margin
-   * @param _pledgesToSurpass The number of pledges to surpass by pledge margin
-   * @param _maxNumberOfPledges The max number of escalations
-   * @return _requiredPledges The required pledges
-   */
-  function _calculateRequiredPledges(
-    uint256 _currentPledgesNumber,
-    uint256 _pledgesMargin,
-    uint256 _pledgesToSurpass,
-    uint256 _maxNumberOfPledges
-  ) internal pure returns (uint256 _requiredPledges) {
-    _requiredPledges = _pledgesToSurpass - _currentPledgesNumber + _pledgesMargin;
-    _requiredPledges = _currentPledgesNumber + _requiredPledges > _maxNumberOfPledges
-      ? _maxNumberOfPledges - _currentPledgesNumber
-      : _requiredPledges;
   }
 }
 

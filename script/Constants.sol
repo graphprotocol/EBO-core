@@ -28,6 +28,5 @@ uint256 constant PROPOSAL_BOND_SIZE = 15e3 ether;
 uint256 constant PLEDGE_BOND_SIZE = 15e3 ether;
 uint256 constant PLEDGE_WINDOW = 2 days;
 uint256 constant PLEDGE_REFRESH_WINDOW = 1 days;
-uint256 constant PLEDGES_MARGIN = 1;
 uint256 constant MAX_NUMBER_OF_PLEDGES = 4;
 uint256 constant DISPUTE_WINDOW = 12 hours;

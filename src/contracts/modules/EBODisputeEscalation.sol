@@ -148,12 +148,9 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       revert EBODisputeEscalation_Pledge_CannotPledgeIfWinning();
     }
 
-    uint256 _pledgesRequired = _parameters.pledgesMargin + _oppositePledges - _sidePledges;
-    _pledgesRequired = (_sidePledges + _pledgesRequired > _parameters.maxNumberOfPledges)
-      ? (_parameters.maxNumberOfPledges - _sidePledges)
-      : _pledgesRequired;
-
+    uint256 _pledgesRequired = (_oppositePledges > 0 && _sidePledges + 2 <= _parameters.maxNumberOfPledges) ? 2 : 1;
     _pledgedAmount = _parameters.pledgeBondSize * _pledgesRequired;
+
     _bond({_bonder: _pledger, _amount: _pledgedAmount});
 
     if (_forDispute) {

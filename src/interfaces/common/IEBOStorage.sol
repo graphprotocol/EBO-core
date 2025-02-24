@@ -68,7 +68,6 @@ interface IEBOStorage {
    * @param disputeWindow The dispute window
    * @param pledgeWindow The pledge window
    * @param pledgeRefreshWindow The pledge refresh window
-   * @param pledgesMargin The pledges margin
    * @param maxNumberOfPledges The max number of pledges for disputes
    */
   struct Parameters {
@@ -78,7 +77,6 @@ interface IEBOStorage {
     uint256 disputeWindow;
     uint256 pledgeWindow;
     uint256 pledgeRefreshWindow;
-    uint256 pledgesMargin;
     uint256 maxNumberOfPledges;
   }
 
@@ -212,7 +210,6 @@ interface IEBOStorage {
    * @return _disputeWindow The dispute window
    * @return _pledgeWindow The pledge window
    * @return _pledgeRefreshWindow The pledge refresh window
-   * @return _pledgesMargin The pledges margin
    * @return _maxNumberOfPledges The max number of pledges
    */
   function parametersSnapshots(uint256 _parametersSnapshotId)
@@ -225,7 +222,6 @@ interface IEBOStorage {
       uint256 _disputeWindow,
       uint256 _pledgeWindow,
       uint256 _pledgeRefreshWindow,
-      uint256 _pledgesMargin,
       uint256 _maxNumberOfPledges
     );
 
