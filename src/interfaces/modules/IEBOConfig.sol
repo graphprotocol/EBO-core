@@ -10,7 +10,7 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
 /**
  * @title IEBOConfig
- * @notice Makes a contract to config EBO
+ * @notice Interface for the EBOConfig module
  */
 interface IEBOConfig is IAccessManager {
   /*///////////////////////////////////////////////////////////////
@@ -36,20 +36,20 @@ interface IEBOConfig is IAccessManager {
   event CouncilSet(address indexed _council);
 
   /**
-   * @notice Emitted when the GRT is set
-   * @param _grt The address of the GRT
+   * @notice Emitted when the GRT token contract is set
+   * @param _grt The address of the GRT token contract
    */
   event GRTSet(IERC20 indexed _grt);
 
   /**
-   * @notice Emitted when the HorizonStaking is set
-   * @param _horizonStaking The address of the HorizonStaking
+   * @notice Emitted when the HorizonStaking contract is set
+   * @param _horizonStaking The address of the HorizonStaking contract
    */
   event HorizonStakingSet(IHorizonStaking indexed _horizonStaking);
 
   /**
-   * @notice Emitted when the EpochManager is set
-   * @param _epochManager The address of the EpochManager
+   * @notice Emitted when the EpochManager contract is set
+   * @param _epochManager The address of the EpochManager contract
    */
   event EpochManagerSet(IEpochManager indexed _epochManager);
 
@@ -61,13 +61,13 @@ interface IEBOConfig is IAccessManager {
   event StartEpochSet(uint256 _startEpoch);
 
   /**
-   * @notice Emitted when the chain ID is added
+   * @notice Emitted when a chain ID is added
    * @param _chainId The chain ID
    */
   event ChainIdAdded(string indexed _chainId);
 
   /**
-   * @notice Emitted when the chain IDs are removed
+   * @notice Emitted when a chain ID is removed
    * @param _chainId The chain ID
    */
   event ChainIdRemoved(string indexed _chainId);
@@ -75,7 +75,7 @@ interface IEBOConfig is IAccessManager {
   /**
    * @notice Emitted when the parameters for proposals and disputes are set
    * @param _parameters The parameters for proposals and disputes
-   * @param _parametersSnapshotId The snapshotId of the parameters
+   * @param _parametersSnapshotId The snapshot ID of the parameters
    * @param _arbitratorResolutionWindow The arbitrator resolution window
    */
   event ParametersSet(
@@ -102,17 +102,17 @@ interface IEBOConfig is IAccessManager {
   error EBOConfig_SetCouncil_AddressAlreadySet();
 
   /**
-   * @notice Thrown when setting the GRT with an address that is already set
+   * @notice Thrown when setting the GRT token contract with an address that is already set
    */
   error EBOConfig_SetGRT_AddressAlreadySet();
 
   /**
-   * @notice Thrown when setting the HorizonStaking with an address that is already set
+   * @notice Thrown when setting the HorizonStaking contract with an address that is already set
    */
   error EBOConfig_SetHorizonStaking_AddressAlreadySet();
 
   /**
-   * @notice Thrown when setting the EpochManager with an address that is already set
+   * @notice Thrown when setting the EpochManager contract with an address that is already set
    */
   error EBOConfig_SetEpochManager_AddressAlreadySet();
 
@@ -137,7 +137,7 @@ interface IEBOConfig is IAccessManager {
   error EBOConfig_CheckParameters_PledgeRefreshWindowExceedsPledgeWindow();
 
   /**
-   * @notice Thrown when checking parameters and the min thawing period is too short
+   * @notice Thrown when checking parameters and the minimum thawing period is too short
    */
   error EBOConfig_CheckParameters_MinThawingPeriodTooShort();
 
@@ -163,20 +163,20 @@ interface IEBOConfig is IAccessManager {
   function confirmCouncil() external;
 
   /**
-   * @notice Sets the GRT
-   * @param _grt The address of the GRT
+   * @notice Sets the GRT token contract
+   * @param _grt The address of the GRT token contract
    */
   function setGRT(IERC20 _grt) external;
 
   /**
-   * @notice Sets the HorizonStaking
-   * @param _horizonStaking The address of the HorizonStaking
+   * @notice Sets the HorizonStaking contract
+   * @param _horizonStaking The address of the HorizonStaking contract
    */
   function setHorizonStaking(IHorizonStaking _horizonStaking) external;
 
   /**
-   * @notice Sets the EpochManager
-   * @param _epochManager The address of the EpochManager
+   * @notice Sets the EpochManager contract
+   * @param _epochManager The address of the EpochManager contract
    */
   function setEpochManager(IEpochManager _epochManager) external;
 

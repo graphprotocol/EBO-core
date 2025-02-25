@@ -7,7 +7,7 @@ import {AccessManager} from 'contracts/common/AccessManager.sol';
 import {DisputeManager} from 'contracts/common/DisputeManager.sol';
 
 /**
- * @title EBOCore abstract contract module
+ * @title EBOCore module abstract contract
  * @notice Contains the core logic for EBO
  */
 abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
@@ -63,8 +63,8 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
       disputer: _serviceProvider,
       createdAt: block.timestamp,
       lastPledgeTimestamp: 0,
-      numberOfPledgesForDispute: 0,
-      numberOfPledgesAgainstDispute: 0,
+      totalPledgesForDispute: 0,
+      totalPledgesAgainstDispute: 0,
       rewardPerWinningPledge: 0
     });
 
@@ -76,13 +76,13 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   }
 
   /// @inheritdoc IEBOCore
-  function resolve(uint256 _proposalId, ProposalStatus _status) external onlyArbitrator {
+  function resolve(uint256 _proposalId, ProposalStatus _resolutionStatus) external onlyArbitrator {
     Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Escalated) revert EBOCore_Resolve_ProposalNotEscalated();
 
     if (
-      _status != ProposalStatus.DisputerWon && _status != ProposalStatus.DisputerLost
-        && _status != ProposalStatus.NoResolution
+      _resolutionStatus != ProposalStatus.DisputerWon && _resolutionStatus != ProposalStatus.DisputerLost
+        && _resolutionStatus != ProposalStatus.NoResolution
     ) revert EBOCore_Resolve_InvalidStatus();
 
     Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
@@ -91,15 +91,15 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
     _resolveDispute(
       ResolveDisputeParams({
         proposalId: _proposalId,
-        createdAt: _proposal.createdAt,
+        proposalCreatedAt: _proposal.createdAt,
         minThawingPeriod: _parameters.minThawingPeriod,
         proposalBondSize: _parameters.proposalBondSize,
         pledgeBondSize: _parameters.pledgeBondSize,
         proposer: _proposal.proposer,
         disputer: _dispute.disputer,
-        pledgesForDispute: _dispute.numberOfPledgesForDispute,
-        pledgesAgainstDispute: _dispute.numberOfPledgesAgainstDispute,
-        disputeStatus: _status
+        totalPledgesForDispute: _dispute.totalPledgesForDispute,
+        totalPledgesAgainstDispute: _dispute.totalPledgesAgainstDispute,
+        resolutionStatus: _resolutionStatus
       })
     );
   }

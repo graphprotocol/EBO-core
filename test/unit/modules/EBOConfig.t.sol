@@ -9,17 +9,21 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
 import {Helpers} from 'test/utils/Helpers.t.sol';
 
+/**
+ * @title EBOConfig unit tests
+ */
 contract EBOConfigUnit is Helpers {
-  /// Contracts
+  // Contracts
   EBOConfigForTest public eboConfig;
 
-  /// Variables
+  // Variables
   mapping(bytes32 _encodedChainId => bool _allowed) internal _chainIdsAllowedForTest;
 
   function setUp() public override {
     super.setUp();
     eboConfig = new EBOConfigForTest();
 
+    // Set up the contract storage
     eboConfig.setArbitratorForTest(arbitrator);
     eboConfig.setCouncilForTest(council);
     eboConfig.setPendingCouncilForTest(pendingCouncil);

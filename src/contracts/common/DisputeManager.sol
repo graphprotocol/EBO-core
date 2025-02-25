@@ -9,27 +9,25 @@ import {BondManager} from 'contracts/common/BondManager.sol';
 
 /**
  * @title DisputeManager abstract contract
- * @notice Contains the reusable logic for the disputing functionality
+ * @notice Contains the reusable logic for the dispute functionality
  */
 abstract contract DisputeManager is BondManager, IDisputeManager {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /**
    * @notice Resolves a dispute
-   * @param  _resolveParams The parameters for
-   * @dev The possible statuses of a dispute are: NoResolution, DisputerWon, and DisputerLost.
-   * This function can also be called by the arbitrator from a external function to resolve the dispute.
-   * When invoked by the arbitrator, the function should be called with the final status of the dispute.
+   * @param _resolveParams The parameters for the resolution
+   * @dev The possible statuses of a resolution are: NoResolution, DisputerWon, and DisputerLost.
    */
   function _resolveDispute(ResolveDisputeParams memory _resolveParams) internal {
     // If the dispute is resolved after the thawing period, set the status to NoResolution
-    if (block.timestamp > _resolveParams.createdAt + _resolveParams.minThawingPeriod) {
-      _resolveParams.disputeStatus = ProposalStatus.NoResolution;
+    if (block.timestamp > _resolveParams.proposalCreatedAt + _resolveParams.minThawingPeriod) {
+      _resolveParams.resolutionStatus = ProposalStatus.NoResolution;
     }
 
     uint256 _rewardPerWinningPledge;
 
-    if (_resolveParams.disputeStatus == ProposalStatus.NoResolution) {
+    if (_resolveParams.resolutionStatus == ProposalStatus.NoResolution) {
       // Unbond the pledgers of both sides
       _unbondPledges({
         _pledgeBondSize: _resolveParams.pledgeBondSize,
@@ -45,13 +43,13 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       address _payer;
       address _receiver;
 
-      if (_resolveParams.disputeStatus == ProposalStatus.DisputerWon) {
+      if (_resolveParams.resolutionStatus == ProposalStatus.DisputerWon) {
         _payer = _resolveParams.proposer;
         _receiver = _resolveParams.disputer;
-        _rewardPerWinningPledge =
-          _resolveParams.pledgeBondSize * _resolveParams.pledgesAgainstDispute / _resolveParams.pledgesForDispute;
+        _rewardPerWinningPledge = _resolveParams.pledgeBondSize * _resolveParams.totalPledgesAgainstDispute
+          / _resolveParams.totalPledgesForDispute;
 
-        // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
+        // Slash and unbond the pledgers of the losing side
         _slashPledges({
           _pledgeBondSize: _resolveParams.pledgeBondSize,
           _pledgersToSlash: _disputePledgersAgainst[_resolveParams.proposalId],
@@ -67,10 +65,10 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       } else {
         _payer = _resolveParams.disputer;
         _receiver = _resolveParams.proposer;
-        _rewardPerWinningPledge =
-          _resolveParams.pledgeBondSize * _resolveParams.pledgesForDispute / _resolveParams.pledgesAgainstDispute;
+        _rewardPerWinningPledge = _resolveParams.pledgeBondSize * _resolveParams.totalPledgesForDispute
+          / _resolveParams.totalPledgesAgainstDispute;
 
-        // Slash the pledgers of the losing side, after each slash the slashed pledgers are unbonded
+        // Slash and unbond the pledgers of the losing side
         _slashPledges({
           _pledgeBondSize: _resolveParams.pledgeBondSize,
           _pledgersToSlash: _disputePledgersFor[_resolveParams.proposalId],
@@ -98,19 +96,19 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
     _unbond({_bonder: _resolveParams.disputer, _amount: _resolveParams.proposalBondSize});
     _unbond({_bonder: _resolveParams.proposer, _amount: _resolveParams.proposalBondSize});
 
-    // Update the dispute status
-    proposals[_resolveParams.proposalId].status = _resolveParams.disputeStatus;
-    // Update the dispute reward per winning pledge
+    // Update the proposal status
+    proposals[_resolveParams.proposalId].status = _resolveParams.resolutionStatus;
+    // Update the escalation reward per winning pledge
     disputes[_resolveParams.proposalId].rewardPerWinningPledge = _rewardPerWinningPledge;
 
-    emit DisputeResolved(_resolveParams.proposalId, _resolveParams.disputeStatus);
+    emit DisputeResolved(_resolveParams.proposalId, _resolveParams.resolutionStatus);
   }
 
   /**
    * @notice Returns true if the dispute window has passed for a proposal
-   * @param _proposalCreatedAt The creation time of the proposal
+   * @param _proposalCreatedAt The creation timestamp of the proposal
    * @param _disputeWindow The dispute window
-   * @return _passed true if the dispute window has passed
+   * @return _passed True if the dispute window has passed
    */
   function _disputeWindowHasPassed(
     uint256 _proposalCreatedAt,
@@ -121,11 +119,11 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
   /**
    * @notice Returns true if the pledge window has passed for a dispute
-   * @param _disputeCreatedAt The creation time of the dispute
+   * @param _disputeCreatedAt The creation timestamp of the dispute
    * @param _lastPledgeTimestamp The timestamp of the last pledge
    * @param _pledgeWindow The pledge window
    * @param _pledgeRefreshWindow The pledge refresh window
-   * @return _passed true if the pledge window has passed
+   * @return _passed True if the pledge window has passed
    */
   function _pledgeWindowHasPassed(
     uint256 _disputeCreatedAt,
@@ -139,28 +137,8 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
   }
 
   /**
-   * @notice Releases the pledges of the winning side
-   * @param _pledgeBondSize The bond size of the pledges
-   * @param _pledgersToUnbond The pledgers to unbond
-   * @param _pledgesToUnbond The pledges to unbond
-   */
-  function _unbondPledges(
-    uint256 _pledgeBondSize,
-    EnumerableSet.AddressSet storage _pledgersToUnbond,
-    mapping(address _pledger => uint256 _pledges) storage _pledgesToUnbond
-  ) private {
-    address _pledgerToUnbond;
-    uint256 _pledgersToUnbondLength = _pledgersToUnbond.length();
-
-    for (uint256 _i; _i < _pledgersToUnbondLength; ++_i) {
-      _pledgerToUnbond = _pledgersToUnbond.at(_i);
-      _unbond({_bonder: _pledgerToUnbond, _amount: _pledgeBondSize * _pledgesToUnbond[_pledgerToUnbond]});
-    }
-  }
-
-  /**
-   * @notice Slash and unbond the pledgers of the losing dispute side
-   * @param _pledgeBondSize The bond size of the pledges
+   * @notice Slashes and unbonds the losing pledgers
+   * @param _pledgeBondSize The bond size per pledge
    * @param _pledgersToSlash The pledgers to slash
    * @param _pledgesToSlash The pledges to slash
    */
@@ -177,7 +155,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       _pledgerToSlash = _pledgersToSlash.at(_i);
       _slashAmount = _pledgeBondSize * _pledgesToSlash[_pledgerToSlash];
 
-      // Slash the bonder and get the GRT slashed amount in the EBO contract
+      // Slash the pledger and receive the GRT slashed amount in the EBO contract
       horizonStaking.slash({
         _serviceProvider: _pledgerToSlash,
         _tokens: _slashAmount,
@@ -186,6 +164,26 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
       });
 
       _unbond({_bonder: _pledgerToSlash, _amount: _slashAmount});
+    }
+  }
+
+  /**
+   * @notice Releases the bonds of the winning pledgers
+   * @param _pledgeBondSize The bond size per pledge
+   * @param _pledgersToUnbond The pledgers to unbond
+   * @param _pledgesToUnbond The pledges to unbond
+   */
+  function _unbondPledges(
+    uint256 _pledgeBondSize,
+    EnumerableSet.AddressSet storage _pledgersToUnbond,
+    mapping(address _pledger => uint256 _pledges) storage _pledgesToUnbond
+  ) private {
+    address _pledgerToUnbond;
+    uint256 _pledgersToUnbondLength = _pledgersToUnbond.length();
+
+    for (uint256 _i; _i < _pledgersToUnbondLength; ++_i) {
+      _pledgerToUnbond = _pledgersToUnbond.at(_i);
+      _unbond({_bonder: _pledgerToUnbond, _amount: _pledgeBondSize * _pledgesToUnbond[_pledgerToUnbond]});
     }
   }
 }

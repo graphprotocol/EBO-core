@@ -14,8 +14,7 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets all storage variables
-   *
-   * @param _horizonStaking The HorizonStaking address
+   * @param _horizonStaking The HorizonStaking contract address
    * @param _arbitrator The arbitrator address
    * @param _council The council address
    * @param _pendingCouncil The pending council address
@@ -33,18 +32,16 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the GRT address
-   *
-   * @param _grt The GRT address
+   * @notice Sets the GRT token contract address
+   * @param _grt The GRT token contract address
    */
   function setGRTForTest(IERC20 _grt) external {
     grt = _grt;
   }
 
   /**
-   * @notice Sets the HorizonStaking address
-   *
-   * @param _horizonStaking The HorizonStaking address
+   * @notice Sets the HorizonStaking contract address
+   * @param _horizonStaking The HorizonStaking contract address
    */
   function setHorizonStakingForTest(IHorizonStaking _horizonStaking) external {
     horizonStaking = _horizonStaking;
@@ -52,7 +49,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the arbitrator address
-   *
    * @param _arbitrator The arbitrator address
    */
   function setArbitratorForTest(address _arbitrator) external {
@@ -61,7 +57,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the council address
-   *
    * @param _council The council address
    */
   function setCouncilForTest(address _council) external {
@@ -70,7 +65,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the pending council address
-   *
    * @param _pendingCouncil The pending council address
    */
   function setPendingCouncilForTest(address _pendingCouncil) external {
@@ -78,9 +72,8 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the snapshot parameters
-   *
-   * @param _snapshotId The snapshotId
+   * @notice Sets the parameters for a given snapshot ID
+   * @param _snapshotId The snapshot ID
    * @param _parameters The parameters
    */
   function setParametersForTest(uint256 _snapshotId, IEBOStorage.Parameters memory _parameters) external {
@@ -89,19 +82,17 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the parametersSnapshotId
-   *
-   * @param _parametersSnapshotId The parametersSnapshotId
+   * @notice Sets the parameters snapshot ID
+   * @param _parametersSnapshotId The parameters snapshot ID
    */
   function setParametersSnapshotIdForTest(uint256 _parametersSnapshotId) external {
     parametersSnapshotId = _parametersSnapshotId;
   }
 
   /**
-   * @notice Sets the bonder total bonded amount
-   *
+   * @notice Sets the bonder's total bonded amount
    * @param _bonder The bonder address
-   * @param _bondSize The bonder bonded amount
+   * @param _bondSize The bonder's bonded amount
    */
   function setBondsForTest(address _bonder, uint256 _bondSize) external {
     bonds[_bonder] = _bondSize;
@@ -109,7 +100,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the proposal
-   *
    * @param _proposalId The proposal ID
    * @param _proposal The proposal
    */
@@ -121,40 +111,43 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the pledges for dispute
-   *
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _pledges The pledges
+   * @param _pledgesForDispute The number of pledges in favor of the dispute
    */
-  function setPledgesForDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
+  function setPledgesForDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledgesForDispute) external {
     _disputePledgersFor[_proposalId].add(_pledger);
-    bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledges;
-    pledgesForDispute[_proposalId][_pledger] = _pledges;
-    disputes[_proposalId].numberOfPledgesForDispute += _pledges;
+    bonds[_pledger] +=
+      parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledgesForDispute;
+    pledgesForDispute[_proposalId][_pledger] = _pledgesForDispute;
+    disputes[_proposalId].totalPledgesForDispute += _pledgesForDispute;
     disputes[_proposalId].lastPledgeTimestamp = block.timestamp;
   }
 
   /**
    * @notice Sets the pledges against dispute
-   *
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
-   * @param _pledges The pledges
+   * @param _pledgesAgainstDispute The number of pledges against the dispute
    */
-  function setPledgesAgainstDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledges) external {
+  function setPledgesAgainstDisputeForTest(
+    uint256 _proposalId,
+    address _pledger,
+    uint256 _pledgesAgainstDispute
+  ) external {
     _disputePledgersAgainst[_proposalId].add(_pledger);
-    bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledges;
-    pledgesAgainstDispute[_proposalId][_pledger] = _pledges;
-    disputes[_proposalId].numberOfPledgesAgainstDispute += _pledges;
+    bonds[_pledger] +=
+      parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledgesAgainstDispute;
+    pledgesAgainstDispute[_proposalId][_pledger] = _pledgesAgainstDispute;
+    disputes[_proposalId].totalPledgesAgainstDispute += _pledgesAgainstDispute;
     disputes[_proposalId].lastPledgeTimestamp = block.timestamp;
   }
 
   /**
    * @notice Sets the dispute
-   *
    * @param _proposalId The proposal ID
    * @param _disputer The disputer
-   * @param _createdAt The created at
+   * @param _createdAt The creation timestamp
    * @param _lastPledgeTimestamp The last pledge timestamp
    */
   function setDisputeForTest(
@@ -167,8 +160,8 @@ contract StorageHelper is EBOStorage {
       disputer: _disputer,
       createdAt: _createdAt,
       lastPledgeTimestamp: _lastPledgeTimestamp,
-      numberOfPledgesForDispute: 0,
-      numberOfPledgesAgainstDispute: 0,
+      totalPledgesForDispute: 0,
+      totalPledgesAgainstDispute: 0,
       rewardPerWinningPledge: 0
     });
 
@@ -178,24 +171,22 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Sets the dispute pledges number
-   *
+   * @notice Sets the dispute total pledges
    * @param _proposalId The proposal ID
-   * @param _numberOfPledgesForDispute The amount of pledges for dispute
-   * @param _numberOfPledgesAgainstDispute The amount of pledges against dispute
+   * @param _totalPledgesForDispute The total number of pledges in favor of the dispute
+   * @param _totalPledgesAgainstDispute The total number of pledges against the dispute
    */
-  function setDisputePledgesNumberForTest(
+  function setDisputeTotalPledgesForTest(
     uint256 _proposalId,
-    uint256 _numberOfPledgesForDispute,
-    uint256 _numberOfPledgesAgainstDispute
+    uint256 _totalPledgesForDispute,
+    uint256 _totalPledgesAgainstDispute
   ) external {
-    disputes[_proposalId].numberOfPledgesForDispute = _numberOfPledgesForDispute;
-    disputes[_proposalId].numberOfPledgesAgainstDispute = _numberOfPledgesAgainstDispute;
+    disputes[_proposalId].totalPledgesForDispute = _totalPledgesForDispute;
+    disputes[_proposalId].totalPledgesAgainstDispute = _totalPledgesAgainstDispute;
   }
 
   /**
    * @notice Sets the dispute reward per winning pledge
-   *
    * @param _proposalId The proposal ID
    * @param _rewardPerWinningPledge The reward per winning pledge
    */
@@ -205,7 +196,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the pledger claimed
-   *
    * @param _proposalId The proposal ID
    * @param _pledger The pledger
    */
@@ -215,7 +205,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the active proposal
-   *
    * @param _epoch The epoch
    * @param _chainId The chain ID
    * @param _proposalId The proposal ID
@@ -226,7 +215,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the proposal ID
-   *
    * @param _proposalId The proposal ID
    */
   function setProposalIdForTest(uint256 _proposalId) external {
@@ -235,18 +223,16 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the proposal status
-   *
    * @param _proposalId The proposal ID
-   * @param _status The status
+   * @param _proposalStatus The proposal status
    */
-  function setProposalStatusForTest(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external {
-    proposals[_proposalId].status = _status;
+  function setProposalStatusForTest(uint256 _proposalId, IEBOStorage.ProposalStatus _proposalStatus) external {
+    proposals[_proposalId].status = _proposalStatus;
   }
 
   /**
-   * @notice Sets the epoch manager
-   *
-   * @param _epochManager The epoch manager
+   * @notice Sets the EpochManager contract address
+   * @param _epochManager The EpochManager contract address
    */
   function setEpochManagerForTest(IEpochManager _epochManager) external {
     epochManager = _epochManager;
@@ -254,7 +240,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the chain IDs allowed
-   *
    * @param _chainId The chain ID
    */
   function setChainIdsAllowedForTest(string calldata _chainId) external {
@@ -263,7 +248,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the chain IDs allowed
-   *
    * @param _chainIds The chain IDs
    */
   function setChainIdsAllowedForTest(string[] calldata _chainIds) external {
@@ -274,7 +258,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Sets the start epoch
-   *
    * @param _startEpoch The start epoch
    */
   function setStartEpochForTest(uint256 _startEpoch) external {
@@ -282,10 +265,9 @@ contract StorageHelper is EBOStorage {
   }
 
   /**
-   * @notice Gets the dispute pledgers for
-   *
+   * @notice Gets the dispute pledgers for length
    * @param _proposalId The proposal ID
-   * @return _length The dispute pledgers length
+   * @return _length The dispute pledgers for length
    */
   function getDisputePledgersForLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
     _length = _disputePledgersFor[_proposalId].length();
@@ -293,7 +275,6 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Gets the dispute pledgers against length
-   *
    * @param _proposalId The proposal ID
    * @return _length The dispute pledgers against length
    */
@@ -303,23 +284,25 @@ contract StorageHelper is EBOStorage {
 
   /**
    * @notice Gets the pledgers for dispute
-   *
+   * @dev Although the pledgers are exposed in EBODisputeEscalation, the other modules and common contracts don't have access to it
    * @param _proposalId The proposal ID
-   * @return _pledgers The pledgers
-   * @dev Although the pledges are exposed in EBODisputeEscalation the common contracts don't have access to it
+   * @return _pledgersForDispute The pledgers in favor of the dispute
    */
-  function pledgersForDisputeForTest(uint256 _proposalId) external view returns (address[] memory _pledgers) {
-    _pledgers = _disputePledgersFor[_proposalId].values();
+  function pledgersForDisputeForTest(uint256 _proposalId) external view returns (address[] memory _pledgersForDispute) {
+    _pledgersForDispute = _disputePledgersFor[_proposalId].values();
   }
 
   /**
    * @notice Gets the pledgers against dispute
-   *
+   * @dev Although the pledgers are exposed in EBODisputeEscalation, the other modules and common contracts don't have access to it
    * @param _proposalId The proposal ID
-   * @return _pledgers The pledgers
-   * @dev Although the pledges are exposed in EBODisputeEscalation the common contracts don't have access to it
+   * @return _pledgersAgainstDispute The pledgers against the dispute
    */
-  function pledgersAgainstDisputeForTest(uint256 _proposalId) external view returns (address[] memory _pledgers) {
-    _pledgers = _disputePledgersAgainst[_proposalId].values();
+  function pledgersAgainstDisputeForTest(uint256 _proposalId)
+    external
+    view
+    returns (address[] memory _pledgersAgainstDispute)
+  {
+    _pledgersAgainstDispute = _disputePledgersAgainst[_proposalId].values();
   }
 }

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {IAccessManager} from '../common/IAccessManager.sol';
-import {IDisputeManager} from '../common/IDisputeManager.sol';
-import {IEBOStorage} from '../common/IEBOStorage.sol';
+import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
+import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
+import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 
 /**
  * @title IEBOCore
@@ -19,7 +19,7 @@ interface IEBOCore is IDisputeManager, IAccessManager {
    * @param _proposalId The ID of the proposal
    * @param _epoch The epoch of the proposal
    * @param _chainId The chain ID of the proposal
-   * @param _blockNumber The block number of the proposed chain ID
+   * @param _blockNumber The block number of the proposal
    * @param _serviceProvider The address of the service provider
    */
   event ProposalCreated(
@@ -59,7 +59,7 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   );
 
   /*///////////////////////////////////////////////////////////////
-                              EVENTS
+                              ERRORS
   //////////////////////////////////////////////////////////////*/
 
   /**
@@ -103,23 +103,24 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   error EBOCore_Finalize_ProposalNotActive();
 
   /**
-   * @notice Thrown when the proposal is not escalated
+   * @notice Thrown when resolving and the proposal is not escalated
    */
   error EBOCore_Resolve_ProposalNotEscalated();
 
   /**
-   * @notice Thrown when calling resolve with an invalid status
+   * @notice Thrown when resolving with an invalid status
    */
   error EBOCore_Resolve_InvalidStatus();
 
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
   //////////////////////////////////////////////////////////////*/
+
   /**
    * @notice Creates a new proposal
    * @param _epoch The epoch of the proposal
    * @param _chainId The chain ID of the proposal
-   * @param _blockNumber The block number of the proposed chain ID
+   * @param _blockNumber The block number of the proposal
    * @param _serviceProvider The address of the service provider
    */
   function propose(uint256 _epoch, string calldata _chainId, uint256 _blockNumber, address _serviceProvider) external;
@@ -134,10 +135,11 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   /**
    * @notice Resolves a dispute
    * @dev Only the arbitrator can resolve a dispute
+   * @dev This function penalizes losing bonders
    * @param _proposalId The ID of the proposal
-   * @param _status The status of the dispute
+   * @param _resolutionStatus The status of the resolution
    */
-  function resolve(uint256 _proposalId, IEBOStorage.ProposalStatus _status) external;
+  function resolve(uint256 _proposalId, IEBOStorage.ProposalStatus _resolutionStatus) external;
 
   /**
    * @notice Finalizes a proposal

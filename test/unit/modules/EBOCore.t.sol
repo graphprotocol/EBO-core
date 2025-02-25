@@ -15,12 +15,13 @@ import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 import {Helpers} from 'test/utils/Helpers.t.sol';
 
 /**
- * @title EBOCore Unit tests
+ * @title EBOCore unit tests
  */
 contract EBOCoreUnit is Helpers {
-  /// Contracts
+  // Contracts
   EBOCoreForTest public eboCore;
 
+  // Variables
   IEBOStorage.Parameters public parameters;
 
   function setUp() public override {
@@ -28,6 +29,7 @@ contract EBOCoreUnit is Helpers {
 
     eboCore = new EBOCoreForTest();
 
+    // Set up the contract storage
     eboCore.setArbitratorForTest(arbitrator);
     eboCore.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
     eboCore.setEpochManagerForTest(IEpochManager(epochManager));
@@ -169,17 +171,16 @@ contract EBOCoreUnit is Helpers {
     eboCore.propose(_params.epoch, _params.chainId, _params.blockNumber, caller);
 
     (
-      uint256 _proposalEpoch,
-      string memory _proposalChainId,
-      uint256 _proposalBlockNumber,
-      address _proposalProposer,
+      uint256 _epoch,
+      string memory _chainId,
+      uint256 _blockNumber,
+      address _proposer,
       uint256 _proposalCreatedAt,
       uint256 _parametersSnapshotId,
-      IEBOStorage.ProposalStatus _status
+      IEBOStorage.ProposalStatus _proposalStatus
     ) = eboCore.proposals(_newProposalId);
 
-    (uint256 _proposalProposalBond,, uint256 _proposalMinThawingPeriod,,,,) =
-      eboCore.parametersSnapshots(_parametersSnapshotId);
+    (uint256 _proposalBondSize,, uint256 _minThawingPeriod,,,,) = eboCore.parametersSnapshots(_parametersSnapshotId);
 
     // It should increase the proposal id
     assertEq(eboCore.proposalId(), _newProposalId);
@@ -188,15 +189,15 @@ contract EBOCoreUnit is Helpers {
     assertEq(eboCore.activeProposal(_params.epoch, _params.chainId), _newProposalId);
 
     // It should create and store the proposal with the last proposal id and the last parameters snapshot id
-    assertEq(_proposalEpoch, _params.epoch);
-    assertEq(_proposalChainId, _params.chainId);
-    assertEq(_proposalBlockNumber, _params.blockNumber);
-    assertEq(_proposalProposer, caller);
+    assertEq(_epoch, _params.epoch);
+    assertEq(_chainId, _params.chainId);
+    assertEq(_blockNumber, _params.blockNumber);
+    assertEq(_proposer, caller);
     assertEq(_proposalCreatedAt, block.timestamp);
-    assertEq(_proposalProposalBond, _params.proposalBondSize);
-    assertEq(_proposalMinThawingPeriod, _params.minThawingPeriod);
+    assertEq(_proposalBondSize, _params.proposalBondSize);
+    assertEq(_minThawingPeriod, _params.minThawingPeriod);
     assertEq(_parametersSnapshotId, eboCore.parametersSnapshotId());
-    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Active));
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Active));
   }
 
   function test_DisputeRevertWhen_TheCallerIsNotAValidOperator() external {
@@ -324,19 +325,19 @@ contract EBOCoreUnit is Helpers {
 
     // It should create and store the dispute
     (
-      address _disputeDisputer,
+      address _disputer,
       uint256 _disputeCreatedAt,
-      uint256 _disputeLastPledgeTimestamp,
-      uint256 _disputeNumberOfPledgesForDispute,
-      uint256 _disputeNumberOfPledgesAgainstDispute,
-      uint256 _disputeRewardPerWinningPledge
+      uint256 _lastPledgeTimestamp,
+      uint256 _totalPledgesForDispute,
+      uint256 _totalPledgesAgainstDispute,
+      uint256 _rewardPerWinningPledge
     ) = eboCore.disputes(_proposalId);
-    assertEq(_disputeDisputer, disputer);
+    assertEq(_disputer, disputer);
     assertEq(_disputeCreatedAt, block.timestamp);
-    assertEq(_disputeLastPledgeTimestamp, 0);
-    assertEq(_disputeNumberOfPledgesForDispute, 0);
-    assertEq(_disputeNumberOfPledgesAgainstDispute, 0);
-    assertEq(_disputeRewardPerWinningPledge, 0);
+    assertEq(_lastPledgeTimestamp, 0);
+    assertEq(_totalPledgesForDispute, 0);
+    assertEq(_totalPledgesAgainstDispute, 0);
+    assertEq(_rewardPerWinningPledge, 0);
   }
 
   function test_ResolveRevertWhen_TheCallerIsNotTheArbitrator(uint256 _proposalId) external {
@@ -792,7 +793,7 @@ contract EBOCoreUnit is Helpers {
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
 
-    //It should set the proposal status to Finalized
+    // It should set the proposal status to Finalized
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
 
     // It should unbond the proposer bond

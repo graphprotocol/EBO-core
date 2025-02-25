@@ -6,7 +6,7 @@ import {IEBOConfig, IERC20, IEpochManager, IHorizonStaking} from 'interfaces/mod
 import {AccessManager} from 'contracts/common/AccessManager.sol';
 
 /**
- * @title EBOConfig abstract contract module
+ * @title EBOConfig module abstract contract
  * @notice Contains the configuration logic for EBO
  */
 abstract contract EBOConfig is AccessManager, IEBOConfig {
@@ -96,8 +96,8 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /**
-   * @notice Sets the GRT
-   * @param _grt The address of the GRT
+   * @notice Sets the GRT token contract
+   * @param _grt The address of the GRT token contract
    */
   function _setGRT(IERC20 _grt) internal {
     if (_grt == grt) {
@@ -109,8 +109,8 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /**
-   * @notice Sets the HorizonStaking
-   * @param _horizonStaking The address of the HorizonStaking
+   * @notice Sets the HorizonStaking contract
+   * @param _horizonStaking The address of the HorizonStaking contract
    */
   function _setHorizonStaking(IHorizonStaking _horizonStaking) internal {
     if (_horizonStaking == horizonStaking) {
@@ -122,8 +122,8 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /**
-   * @notice Sets the EpochManager
-   * @param _epochManager The address of the EpochManager
+   * @notice Sets the EpochManager contract
+   * @param _epochManager The address of the EpochManager contract
    */
   function _setEpochManager(IEpochManager _epochManager) internal {
     if (_epochManager == epochManager) {
@@ -145,7 +145,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
   }
 
   /**
-   * @notice Add an array of chain IDs
+   * @notice Adds an array of chain IDs
    * @param _chainIds The chain IDs
    */
   function _addChainIds(string[] calldata _chainIds) internal {
@@ -190,7 +190,7 @@ abstract contract EBOConfig is AccessManager, IEBOConfig {
 
   /**
    * @notice Checks if the parameters are valid and compliant with the EBO protocol
-   * @param _parameters The parameters to check
+   * @param _parameters The parameters for proposals and disputes
    * @param _arbitratorResolutionWindow The arbitrator resolution window
    */
   function _checkParameters(Parameters calldata _parameters, uint256 _arbitratorResolutionWindow) private pure {

@@ -14,38 +14,39 @@ interface IDisputeManager is IBondManager {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Read only parameters for resolving a dispute
-   * @param proposalId The proposal ID
-   * @param createdAt The creation time of the proposal
+   * @notice Read-only parameters for resolving a dispute
+   * @param proposalId The ID of the proposal
+   * @param proposalCreatedAt The creation timestamp of the proposal
    * @param minThawingPeriod The minimum thawing period
-   * @param proposalBondSize The bond size of the proposal
-   * @param pledgeBondSize The bond size of the pledge
-   * @param pledgesForDispute The number of pledges for the dispute
-   * @param pledgesAgainstDispute The number of pledges against the dispute
+   * @param proposalBondSize The bond size per proposal or dispute
+   * @param pledgeBondSize The bond size per pledge
+   * @param totalPledgesForDispute The total number of pledges made in favor of the dispute
+   * @param totalPledgesAgainstDispute The total number of pledges made against the dispute
    * @param proposer The proposer of the proposal
    * @param disputer The disputer of the proposal
-   * @param disputeStatus The status of the dispute to be set
+   * @param resolutionStatus The status of the resolution
    */
   struct ResolveDisputeParams {
     uint256 proposalId;
-    uint256 createdAt;
+    uint256 proposalCreatedAt;
     uint256 minThawingPeriod;
     uint256 proposalBondSize;
     uint256 pledgeBondSize;
-    uint256 pledgesForDispute;
-    uint256 pledgesAgainstDispute;
+    uint256 totalPledgesForDispute;
+    uint256 totalPledgesAgainstDispute;
     address proposer;
     address disputer;
-    IEBOStorage.ProposalStatus disputeStatus;
+    IEBOStorage.ProposalStatus resolutionStatus;
   }
 
   /*///////////////////////////////////////////////////////////////
                               EVENTS
   //////////////////////////////////////////////////////////////*/
+
   /**
    * @notice Emitted when a dispute is resolved
-   * @param _proposalId The proposal ID
-   * @param _status The proposal status
+   * @param _proposalId The ID of the proposal
+   * @param _resolutionStatus The status of the resolution
    */
-  event DisputeResolved(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _status);
+  event DisputeResolved(uint256 indexed _proposalId, IEBOStorage.ProposalStatus _resolutionStatus);
 }

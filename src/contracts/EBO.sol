@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {UUPSUpgradeable} from '@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol';
 
 import {IEBO} from 'interfaces/IEBO.sol';
+import {ISemver} from 'interfaces/universal/ISemver.sol';
 
 import {EBOConfig} from 'contracts/modules/EBOConfig.sol';
 import {EBOCore} from 'contracts/modules/EBOCore.sol';
@@ -14,23 +15,28 @@ import {EBODisputeEscalation} from 'contracts/modules/EBODisputeEscalation.sol';
  * @notice Contains all the EBO logic
  */
 contract EBO is EBOCore, EBODisputeEscalation, EBOConfig, UUPSUpgradeable, IEBO {
+  /**
+   * @notice Constructor
+   * @dev Prevents this contract from being initialized or reinitialized to any version, locking the implementation
+   */
   constructor() {
     _disableInitializers();
   }
 
-  function initialize(EBOInitializationParams calldata _init) external initializer {
-    _setArbitrator(_init.arbitrator);
-    _setCouncil(_init.council);
-    _setGRT(_init.grt);
-    _setHorizonStaking(_init.horizonStaking);
-    _setEpochManager(_init.epochManager);
-    _setStartEpoch(_init.startEpoch);
-    _addChainIds(_init.chainIds);
-    _setParameters(_init.parameters, _init.arbitratorResolutionWindow);
+  /// @inheritdoc IEBO
+  function initialize(EBOInitializationParams calldata _initParams) external initializer {
+    _setArbitrator(_initParams.arbitrator);
+    _setCouncil(_initParams.council);
+    _setGRT(_initParams.grt);
+    _setHorizonStaking(_initParams.horizonStaking);
+    _setEpochManager(_initParams.epochManager);
+    _setStartEpoch(_initParams.startEpoch);
+    _addChainIds(_initParams.chainIds);
+    _setParameters(_initParams.parameters, _initParams.arbitratorResolutionWindow);
   }
 
   /**
-   * @notice Semantic version.
+   * @inheritdoc ISemver
    * @custom:semver 1.0.0
    */
   function version() external pure returns (string memory) {

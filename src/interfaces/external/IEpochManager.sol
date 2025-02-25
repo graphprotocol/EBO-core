@@ -10,5 +10,5 @@ interface IEpochManager {
    * @notice Returns the current epoch
    * @return _currentEpoch The current epoch
    */
-  function currentEpoch() external view returns (uint256);
+  function currentEpoch() external view returns (uint256 _currentEpoch);
 }

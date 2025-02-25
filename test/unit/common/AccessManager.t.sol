@@ -7,10 +7,10 @@ import {Helpers} from 'test/utils/Helpers.t.sol';
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
 /**
- * @title AccessManager Unit tests
+ * @title AccessManager unit tests
  */
 contract AccessManagerUnit is Helpers {
-  /// Contracts
+  // Contracts
   AccessManagerForTest public accessManager;
 
   function setUp() public override {

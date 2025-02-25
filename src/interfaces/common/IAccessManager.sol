@@ -23,12 +23,12 @@ interface IAccessManager is IEBOStorage {
   error AccessManager_OnlyArbitrator_NotArbitrator();
 
   /**
-   * @notice Thrown when the caller is not The Graph's Council
+   * @notice Thrown when the caller is not the council
    */
   error AccessManager_OnlyCouncil_NotCouncil();
 
   /**
-   * @notice Thrown when the caller is not the pending The Graph's Council
+   * @notice Thrown when the caller is not the pending council
    */
   error AccessManager_OnlyPendingCouncil_NotPendingCouncil();
 }

@@ -11,8 +11,9 @@ interface IBondManager is IEBOStorage {
   /*///////////////////////////////////////////////////////////////
                               ERRORS
   //////////////////////////////////////////////////////////////*/
+
   /**
-   * @notice Thrown when bonding and the max verifier cut is invalid
+   * @notice Thrown when bonding and the bonder has an invalid maximum verifier cut
    */
   error BondManager_Bond_InvalidMaxVerifierCut();
 
@@ -27,7 +28,7 @@ interface IBondManager is IEBOStorage {
   error BondManager_Bond_InsufficientNonThawingTokens();
 
   /**
-   * @notice Thrown when bonding and the bonder has insufficient bonded tokens
+   * @notice Thrown when bonding and the bonder's bonded tokens exceed his non-thawing tokens
    */
   error BondManager_Bond_BondedTokensExceedNonThawingTokens();
 

@@ -11,9 +11,9 @@ import {EBOStorage, IHorizonStaking} from 'contracts/common/EBOStorage.sol';
  */
 abstract contract BondManager is EBOStorage, IBondManager {
   /**
-   * @notice Bonds the tokens of the bonder calling the Horizon Staking contract
+   * @notice Bonds the tokens of the bonder getting his provision from the HorizonStaking contract
    * @param _bonder The address of the bonder
-   * @param _amount The amount of tokens to bond
+   * @param _amount The amount of GRT tokens to bond
    */
   function _bond(address _bonder, uint256 _amount) internal {
     IHorizonStaking.Provision memory _provisionData = horizonStaking.getProvision(_bonder, address(this));
@@ -36,7 +36,7 @@ abstract contract BondManager is EBOStorage, IBondManager {
   /**
    * @notice Unbonds the tokens of the bonder
    * @param _bonder The address of the bonder
-   * @param _amount The amount of tokens to unbond
+   * @param _amount The amount of GRT tokens to unbond
    */
   function _unbond(address _bonder, uint256 _amount) internal {
     if (_amount > bonds[_bonder]) revert BondManager_Unbond_InsufficientBondedTokens();

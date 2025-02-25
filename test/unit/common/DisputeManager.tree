@@ -2,15 +2,15 @@ DisputeManagerUnit::ResolveDispute
 ├── When the thawing period has passed
 │   ├── It should unbond the disputer, proposer and pledgers
 │   └── It should emit the DisputeResolved event
-├── When the ProposalStatus is NoResolution
+├── When the resolution status is NoResolution
 │   ├── It should unbond the disputer, proposer and pledgers
 │   └── It should emit the DisputeResolved event
-├── When the ProposalStatus is DisputerWon
+├── When the resolution status is DisputerWon
 │   ├── It should pay the disputer and slash the proposer 
 │   ├── It should slash the pledgers `against` the dispute
 │   ├── It should unbond the disputer, proposer and pledgers
 │   └── It should emit the DisputeResolved event
-└── When the ProposalStatus is DisputerLost
+└── When the resolution status is DisputerLost
     ├── It should pay the proposer and slash the disputer 
     ├── It should slash the pledgers `for` the dispute
     ├── It should unbond the disputer, proposer and pledgers

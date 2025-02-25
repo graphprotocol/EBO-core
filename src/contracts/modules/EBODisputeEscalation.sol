@@ -12,7 +12,7 @@ import {DisputeManager} from 'contracts/common/DisputeManager.sol';
 import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.sol';
 
 /**
- * @title EBODisputeEscalation abstract contract module
+ * @title EBODisputeEscalation module abstract contract
  * @notice Contains the logic for the dispute escalation functionality
  */
 abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscalation {
@@ -21,15 +21,15 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
   /// @inheritdoc IEBODisputeEscalation
   function claimEscalationReward(uint256 _proposalId, address _pledger) external {
-    ProposalStatus _status = proposals[_proposalId].status;
+    ProposalStatus _proposalStatus = proposals[_proposalId].status;
 
-    if (_status != ProposalStatus.DisputerLost && _status != ProposalStatus.DisputerWon) {
+    if (_proposalStatus != ProposalStatus.DisputerLost && _proposalStatus != ProposalStatus.DisputerWon) {
       revert EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
     }
 
     if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
 
-    uint256 _rewardAmount = _status == ProposalStatus.DisputerWon
+    uint256 _rewardAmount = _proposalStatus == ProposalStatus.DisputerWon
       ? pledgesForDispute[_proposalId][_pledger] * disputes[_proposalId].rewardPerWinningPledge
       : pledgesAgainstDispute[_proposalId][_pledger] * disputes[_proposalId].rewardPerWinningPledge;
 
@@ -47,14 +47,14 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
 
   /// @inheritdoc IEBODisputeEscalation
   function pledgeForDispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
-    uint256 _pledgedAmount = _pledge({_pledger: _serviceProvider, _proposalId: _proposalId, _forDispute: true});
-    emit PledgedForDispute(_proposalId, _serviceProvider, _pledgedAmount);
+    uint256 _pledgeAmount = _pledge({_pledger: _serviceProvider, _proposalId: _proposalId, _forDispute: true});
+    emit PledgedForDispute(_proposalId, _serviceProvider, _pledgeAmount);
   }
 
   /// @inheritdoc IEBODisputeEscalation
   function pledgeAgainstDispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
-    uint256 _pledgedAmount = _pledge({_pledger: _serviceProvider, _proposalId: _proposalId, _forDispute: false});
-    emit PledgedAgainstDispute(_proposalId, _serviceProvider, _pledgedAmount);
+    uint256 _pledgeAmount = _pledge({_pledger: _serviceProvider, _proposalId: _proposalId, _forDispute: false});
+    emit PledgedAgainstDispute(_proposalId, _serviceProvider, _pledgeAmount);
   }
 
   /// @inheritdoc IEBODisputeEscalation
@@ -62,9 +62,9 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     Proposal storage _proposal = proposals[_proposalId];
     Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
     Dispute storage _dispute = disputes[_proposalId];
-    uint256 _pledgesForDispute = _dispute.numberOfPledgesForDispute;
-    uint256 _pledgesAgainstDispute = _dispute.numberOfPledgesAgainstDispute;
-    ProposalStatus _status;
+    uint256 _totalPledgesForDispute = _dispute.totalPledgesForDispute;
+    uint256 _totalPledgesAgainstDispute = _dispute.totalPledgesAgainstDispute;
+    ProposalStatus _resolutionStatus;
 
     if (_proposal.status != ProposalStatus.Disputed) {
       revert EBODisputeEscalation_SettleDispute_ProposalNotDisputed();
@@ -81,36 +81,37 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       revert EBODisputeEscalation_SettleDispute_EscalationNotOver();
     }
 
-    if (_pledgesForDispute == 0 && _pledgesAgainstDispute == 0) {
-      _status = ProposalStatus.NoResolution;
+    if (_totalPledgesForDispute == 0 && _totalPledgesAgainstDispute == 0) {
+      _resolutionStatus = ProposalStatus.NoResolution;
     } else {
-      _status = _pledgesForDispute > _pledgesAgainstDispute ? ProposalStatus.DisputerWon : ProposalStatus.DisputerLost;
+      _resolutionStatus =
+        _totalPledgesForDispute > _totalPledgesAgainstDispute ? ProposalStatus.DisputerWon : ProposalStatus.DisputerLost;
     }
 
     _resolveDispute(
       ResolveDisputeParams({
         proposalId: _proposalId,
-        createdAt: _proposal.createdAt,
+        proposalCreatedAt: _proposal.createdAt,
         minThawingPeriod: _parameters.minThawingPeriod,
         proposalBondSize: _parameters.proposalBondSize,
         pledgeBondSize: _parameters.pledgeBondSize,
         proposer: _proposal.proposer,
         disputer: _dispute.disputer,
-        pledgesForDispute: _pledgesForDispute,
-        pledgesAgainstDispute: _pledgesAgainstDispute,
-        disputeStatus: _status
+        totalPledgesForDispute: _totalPledgesForDispute,
+        totalPledgesAgainstDispute: _totalPledgesAgainstDispute,
+        resolutionStatus: _resolutionStatus
       })
     );
   }
 
   /// @inheritdoc IEBODisputeEscalation
-  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
-    _pledgers = _disputePledgersFor[_proposalId].values();
+  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgersForDispute) {
+    _pledgersForDispute = _disputePledgersFor[_proposalId].values();
   }
 
   /// @inheritdoc IEBODisputeEscalation
-  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgers) {
-    _pledgers = _disputePledgersAgainst[_proposalId].values();
+  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgersAgainstDispute) {
+    _pledgersAgainstDispute = _disputePledgersAgainst[_proposalId].values();
   }
 
   /**
@@ -118,9 +119,9 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
    * @param _pledger The address of the pledger
    * @param  _proposalId The ID of the proposal
    * @param _forDispute True if the pledge is `for` the dispute, false if it is `against` the dispute
-   * @return _pledgedAmount The amount of GRT tokens pledged
+   * @return _pledgeAmount The amount of GRT tokens pledged
    */
-  function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) private returns (uint256 _pledgedAmount) {
+  function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) private returns (uint256 _pledgeAmount) {
     Proposal storage _proposal = proposals[_proposalId];
     if (_proposal.status != ProposalStatus.Disputed) revert EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
@@ -141,25 +142,25 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     _dispute.lastPledgeTimestamp = block.timestamp;
 
     (uint256 _sidePledges, uint256 _oppositePledges) = _forDispute
-      ? (_dispute.numberOfPledgesForDispute, _dispute.numberOfPledgesAgainstDispute)
-      : (_dispute.numberOfPledgesAgainstDispute, _dispute.numberOfPledgesForDispute);
+      ? (_dispute.totalPledgesForDispute, _dispute.totalPledgesAgainstDispute)
+      : (_dispute.totalPledgesAgainstDispute, _dispute.totalPledgesForDispute);
 
     if (_sidePledges > _oppositePledges) {
       revert EBODisputeEscalation_Pledge_CannotPledgeIfWinning();
     }
 
     uint256 _pledgesRequired = (_oppositePledges > 0 && _sidePledges + 2 <= _parameters.maxNumberOfPledges) ? 2 : 1;
-    _pledgedAmount = _parameters.pledgeBondSize * _pledgesRequired;
+    _pledgeAmount = _parameters.pledgeBondSize * _pledgesRequired;
 
-    _bond({_bonder: _pledger, _amount: _pledgedAmount});
+    _bond({_bonder: _pledger, _amount: _pledgeAmount});
 
     if (_forDispute) {
       _disputePledgersFor[_proposalId].add(_pledger);
-      _dispute.numberOfPledgesForDispute += _pledgesRequired;
+      _dispute.totalPledgesForDispute += _pledgesRequired;
       pledgesForDispute[_proposalId][_pledger] += _pledgesRequired;
     } else {
       _disputePledgersAgainst[_proposalId].add(_pledger);
-      _dispute.numberOfPledgesAgainstDispute += _pledgesRequired;
+      _dispute.totalPledgesAgainstDispute += _pledgesRequired;
       pledgesAgainstDispute[_proposalId][_pledger] += _pledgesRequired;
     }
 

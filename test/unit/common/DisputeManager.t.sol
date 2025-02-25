@@ -9,14 +9,11 @@ import {Helpers} from 'test/utils/Helpers.t.sol';
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
 /**
- * @title DisputeManager Unit tests
+ * @title DisputeManager unit tests
  */
 contract DisputeManagerUnit is Helpers {
-  /// Contracts
+  // Contracts
   DisputeManagerForTest public disputeManager;
-
-  /// Variables
-  IEBOStorage.ProposalStatus internal _status;
 
   function setUp() public override {
     pledgerFor = makeAddr('pledgerFor');
@@ -26,6 +23,7 @@ contract DisputeManagerUnit is Helpers {
 
     disputeManager = new DisputeManagerForTest();
 
+    // Set up the contract storage
     disputeManager.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
   }
 
@@ -35,14 +33,14 @@ contract DisputeManagerUnit is Helpers {
     uint256 _pledgesAgainstDispute,
     uint256 _pledgeBondSize,
     uint256 _proposalBondSize,
-    uint256 _createdAt,
+    uint256 _proposalCreatedAt,
     uint256 _minThawingPeriod
   ) external {
     _pledgeBondSize = bound(_pledgeBondSize, 1, type(uint128).max);
     _proposalBondSize = bound(_proposalBondSize, 1, type(uint128).max);
     _pledgesForDispute = bound(_pledgesForDispute, 1, 2);
     _pledgesAgainstDispute = bound(_pledgesAgainstDispute, 1, 2);
-    _createdAt = bound(_createdAt, 1, type(uint32).max);
+    _proposalCreatedAt = bound(_proposalCreatedAt, 1, type(uint32).max);
     _minThawingPeriod = bound(_minThawingPeriod, 1, type(uint32).max);
 
     IEBOStorage.Parameters memory _parameters = IEBOStorage.Parameters({
@@ -65,7 +63,7 @@ contract DisputeManagerUnit is Helpers {
         chainId: '',
         blockNumber: 0,
         proposer: proposer,
-        createdAt: _createdAt,
+        createdAt: _proposalCreatedAt,
         parametersSnapshotId: 0,
         status: IEBOStorage.ProposalStatus.Disputed
       })
@@ -76,7 +74,7 @@ contract DisputeManagerUnit is Helpers {
     disputeManager.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
-      _createdAt: 0,
+      _createdAt: _proposalCreatedAt,
       _lastPledgeTimestamp: 0
     });
 
@@ -85,11 +83,11 @@ contract DisputeManagerUnit is Helpers {
     emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     // When the thawing period has passed
-    vm.warp(block.timestamp + _createdAt + _minThawingPeriod + 1);
+    vm.warp(_proposalCreatedAt + _minThawingPeriod + 1);
 
     disputeManager.disputeResolved(
       _proposalId,
-      _createdAt,
+      _proposalCreatedAt,
       _parameters.minThawingPeriod,
       _parameters.proposalBondSize,
       _parameters.pledgeBondSize,
@@ -108,7 +106,7 @@ contract DisputeManagerUnit is Helpers {
     });
   }
 
-  function test_ResolveDisputeWhenTheProposalStatusIsNoResolution(
+  function test_ResolveDisputeWhenTheResolutionStatusIsNoResolution(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
@@ -159,7 +157,7 @@ contract DisputeManagerUnit is Helpers {
     vm.expectEmit();
     emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
-    // When the proposal status is NoResolution
+    // When the resolution status is NoResolution
     disputeManager.disputeResolved(
       _proposalId,
       block.timestamp,
@@ -181,7 +179,7 @@ contract DisputeManagerUnit is Helpers {
     });
   }
 
-  function test_ResolveDisputeWhenTheProposalStatusIsDisputerWon(
+  function test_ResolveDisputeWhenTheResolutionStatusIsDisputerWon(
     uint256 _proposalId,
     uint256 _pledgeBondSize,
     uint256 _proposalBondSize,
@@ -250,7 +248,7 @@ contract DisputeManagerUnit is Helpers {
     vm.expectEmit();
     emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
-    // When the proposal status is DisputerWon
+    // When the resolution status is DisputerWon
     disputeManager.disputeResolved(
       _proposalId,
       block.timestamp,
@@ -268,7 +266,7 @@ contract DisputeManagerUnit is Helpers {
     _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _rewardPerWinningPledge);
   }
 
-  function test_ResolveDisputeWhenTheProposalStatusIsDisputerLost(
+  function test_ResolveDisputeWhenTheResolutionStatusIsDisputerLost(
     uint256 _proposalId,
     uint256 _pledgeBondSize,
     uint256 _proposalBondSize,
@@ -336,6 +334,7 @@ contract DisputeManagerUnit is Helpers {
     vm.expectEmit();
     emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
+    // When the resolution status is DisputerLost
     disputeManager.disputeResolved(
       _proposalId,
       block.timestamp,
@@ -408,8 +407,8 @@ contract DisputeManagerUnit is Helpers {
       disputer: address(0),
       createdAt: _disputeCreatedAt,
       lastPledgeTimestamp: 0,
-      numberOfPledgesForDispute: 0,
-      numberOfPledgesAgainstDispute: 0,
+      totalPledgesForDispute: 0,
+      totalPledgesAgainstDispute: 0,
       rewardPerWinningPledge: 0
     });
 
@@ -464,27 +463,27 @@ contract DisputeManagerUnit is Helpers {
 contract DisputeManagerForTest is DisputeManager, StorageHelper {
   function disputeResolved(
     uint256 _proposalId,
-    uint256 _createdAt,
+    uint256 _proposalCreatedAt,
     uint256 _minThawingPeriod,
     uint256 _proposalBondSize,
     uint256 _pledgeBondSize,
     address _proposer,
     address _disputer,
-    uint256 _pledgesForDispute,
-    uint256 _pledgesAgainstDispute,
-    IEBOStorage.ProposalStatus _disputeStatus
+    uint256 _totalPledgesForDispute,
+    uint256 _totalPledgesAgainstDispute,
+    IEBOStorage.ProposalStatus _resolutionStatus
   ) external {
     _resolveDispute(
       ResolveDisputeParams({
-        createdAt: _createdAt,
+        proposalCreatedAt: _proposalCreatedAt,
         minThawingPeriod: _minThawingPeriod,
         proposalBondSize: _proposalBondSize,
         pledgeBondSize: _pledgeBondSize,
         proposer: _proposer,
         disputer: _disputer,
-        pledgesForDispute: _pledgesForDispute,
-        pledgesAgainstDispute: _pledgesAgainstDispute,
-        disputeStatus: _disputeStatus,
+        totalPledgesForDispute: _totalPledgesForDispute,
+        totalPledgesAgainstDispute: _totalPledgesAgainstDispute,
+        resolutionStatus: _resolutionStatus,
         proposalId: _proposalId
       })
     );

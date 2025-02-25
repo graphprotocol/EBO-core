@@ -55,10 +55,11 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(uint256 _parametersSnapshotId => Parameters _parameters) public parametersSnapshots;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledges)) public pledgesForDispute;
+  mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledgesForDispute)) public pledgesForDispute;
 
   /// @inheritdoc IEBOStorage
-  mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledges)) public pledgesAgainstDispute;
+  mapping(uint256 _proposalId => mapping(address _pledger => uint256 _pledgesAgainstDispute)) public
+    pledgesAgainstDispute;
 
   /// @inheritdoc IEBOStorage
   mapping(uint256 _proposalId => Dispute _dispute) public disputes;
@@ -70,12 +71,12 @@ abstract contract EBOStorage is IEBOStorage {
   mapping(string _chainId => bool _allowed) public chainIdsAllowed;
 
   /**
-   * @notice Storing the pledgers that have pledged for a dispute
+   * @notice Stores the pledgers that have pledged in favor of a given dispute
    */
   mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgersForDispute) internal _disputePledgersFor;
 
   /**
-   * @notice Storing the pledgers that have pledged against a dispute
+   * @notice Stores the pledgers that have pledged against a given dispute
    */
   mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgersAgainstDispute) internal _disputePledgersAgainst;
 }

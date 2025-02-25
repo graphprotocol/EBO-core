@@ -20,11 +20,11 @@ interface IEBOStorage {
    * @param None No proposal
    * @param Active Proposal active
    * @param Disputed Proposal disputed
-   * @param Escalated The dispute is escalated
-   * @param DisputerWon The Disputer won
-   * @param DisputerLost The Disputer Lost
-   * @param NoResolution No resolution, no bonder is penalized
-   * @param Finalized Finalized, the update is finalized and valid
+   * @param Escalated Dispute escalated
+   * @param DisputerWon The disputer won the dispute (proposer and his pledgers are penalized)
+   * @param DisputerLost The disputer lost the dispute (disputer and his pledgers are penalized)
+   * @param NoResolution No dispute resolution (no bonder is penalized)
+   * @param Finalized Proposal finalized (the epoch block is valid)
    */
   enum ProposalStatus {
     None,
@@ -36,6 +36,7 @@ interface IEBOStorage {
     NoResolution,
     Finalized
   }
+
   /*///////////////////////////////////////////////////////////////
                               STRUCTS
   //////////////////////////////////////////////////////////////*/
@@ -44,10 +45,10 @@ interface IEBOStorage {
    * @notice Contains the data of a proposal
    * @param epoch The epoch of the proposal
    * @param chainId The chain ID of the proposal
-   * @param blockNumber The block number of the proposed chain ID
+   * @param blockNumber The block number of the proposal
    * @param proposer The address of the proposer
-   * @param createdAt The creation time of the proposal
-   * @param parametersSnapshotId The snapshotId of the proposal and dispute parameters
+   * @param createdAt The creation timestamp of the proposal
+   * @param parametersSnapshotId The snapshot ID of the proposal and dispute parameters
    * @param status The status of the proposal
    */
   struct Proposal {
@@ -62,13 +63,13 @@ interface IEBOStorage {
 
   /**
    * @notice Contains the parameters for proposals and disputes
-   * @param proposalBondSize The proposal bond size
-   * @param pledgeBondSize The bond size of the pledges
+   * @param proposalBondSize The bond size per proposal or dispute
+   * @param pledgeBondSize The bond size per pledge
    * @param minThawingPeriod The minimum thawing period
    * @param disputeWindow The dispute window
    * @param pledgeWindow The pledge window
    * @param pledgeRefreshWindow The pledge refresh window
-   * @param maxNumberOfPledges The max number of pledges for disputes
+   * @param maxNumberOfPledges The maximum number of pledges for each side of disputes
    */
   struct Parameters {
     uint256 proposalBondSize;
@@ -85,16 +86,16 @@ interface IEBOStorage {
    * @param disputer The address of the disputer
    * @param createdAt The creation timestamp of the dispute
    * @param lastPledgeTimestamp  The timestamp of the last pledge
-   * @param numberOfPledgesForDispute The number of pledges in favor of the dispute
-   * @param numberOfPledgesAgainstDispute The number of pledges against the dispute
-   * @param rewardPerWinningPledge The reward per winning pledge
+   * @param totalPledgesForDispute The total number of pledges in favor of the dispute
+   * @param totalPledgesAgainstDispute The total number of pledges against the dispute
+   * @param rewardPerWinningPledge The amount of GRT tokens rewarded per winning pledge
    */
   struct Dispute {
     address disputer;
     uint256 createdAt;
     uint256 lastPledgeTimestamp;
-    uint256 numberOfPledgesForDispute;
-    uint256 numberOfPledgesAgainstDispute;
+    uint256 totalPledgesForDispute;
+    uint256 totalPledgesAgainstDispute;
     uint256 rewardPerWinningPledge;
   }
 
@@ -103,17 +104,18 @@ interface IEBOStorage {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Returns the maximum value that can be set as the maxVerifierCut in a HorizonStaking provision
+   * @notice Returns the maximum value that can be set as the maxVerifierCut in a provision of HorizonStaking
    * @dev It is equivalent to 100% in parts-per-million
-   * @return _maxMaxVerifierCut The maximum value that can be set as the maxVerifierCut in a HorizonStaking provision
+   * @return _maxMaxVerifierCut The maximum value that can be set as the maxVerifierCut in a provision of HorizonStaking
    */
   function MAX_MAX_VERIFIER_CUT() external view returns (uint32 _maxMaxVerifierCut);
 
   /**
-   * @notice Returns the address of the GRT token
-   * @return _grt The address of the GRT token
+   * @notice Returns the address of the GRT token contract
+   * @return _grt The address of the GRT token contract
    */
   function grt() external view returns (IERC20 _grt);
+
   /**
    * @notice Returns the address of the HorizonStaking contract
    * @return _horizonStaking The address of the HorizonStaking contract
@@ -121,8 +123,8 @@ interface IEBOStorage {
   function horizonStaking() external view returns (IHorizonStaking _horizonStaking);
 
   /**
-   * @notice Returns the address of the epoch manager
-   * @return _epochManager The address of the epoch manager
+   * @notice Returns the address of the EpochManager contract
+   * @return _epochManager The address of the EpochManager contract
    */
   function epochManager() external view returns (IEpochManager _epochManager);
 
@@ -145,14 +147,14 @@ interface IEBOStorage {
   function arbitrator() external view returns (address _arbitrator);
 
   /**
-   * @notice Returns the ID of the active proposal
-   * @return _proposalId The ID of the active proposal
+   * @notice Returns the ID of the last proposal
+   * @return _proposalId The ID of the last proposal
    */
   function proposalId() external view returns (uint256 _proposalId);
 
   /**
-   * @notice Returns the snapshotId of the current parameters snapshot
-   * @return _parametersSnapshotId The snapshotId of the current parameters snapshot
+   * @notice Returns the snapshot ID of the current parameters snapshot
+   * @return _parametersSnapshotId The snapshot ID of the current parameters snapshot
    */
   function parametersSnapshotId() external view returns (uint256 _parametersSnapshotId);
 
@@ -182,10 +184,10 @@ interface IEBOStorage {
    * @param _proposalId The ID of the proposal
    * @return _epoch The epoch of the proposal
    * @return _chainId The chain ID of the proposal
-   * @return _blockNumber The block number of the proposed chain ID
+   * @return _blockNumber The block number of the proposal
    * @return _proposer The address of the proposer
-   * @return _createdAt The creation time of the proposal
-   * @return _parametersSnapshotId The snapshotId of the proposal and dispute parameters
+   * @return _createdAt The creation timestamp of the proposal
+   * @return _parametersSnapshotId The snapshot ID of the proposal and dispute parameters
    * @return _status The status of the proposal
    */
   function proposals(uint256 _proposalId)
@@ -202,15 +204,15 @@ interface IEBOStorage {
     );
 
   /**
-   * @notice Returns the parameters of the proposal and dispute for the given parametersSnapshotId
-   * @param _parametersSnapshotId The parametersSnapshotId
-   * @return _proposalBondSize The proposal bond size
-   * @return _pledgeBondSize The bond size of the pledges
+   * @notice Returns the parameters of proposals and disputes for the given parameters snapshot ID
+   * @param _parametersSnapshotId The parameters snapshot ID
+   * @return _proposalBondSize The bond size per proposal or dispute
+   * @return _pledgeBondSize The bond size per pledge
    * @return _minThawingPeriod The minimum thawing period
    * @return _disputeWindow The dispute window
    * @return _pledgeWindow The pledge window
    * @return _pledgeRefreshWindow The pledge refresh window
-   * @return _maxNumberOfPledges The max number of pledges
+   * @return _maxNumberOfPledges The maximum number of pledges for each side of disputes
    */
   function parametersSnapshots(uint256 _parametersSnapshotId)
     external
@@ -226,30 +228,33 @@ interface IEBOStorage {
     );
 
   /**
-   * @notice Returns the amount of pledges of a bonder for a given dispute
+   * @notice Returns the number of pledges a pledger has made in favor of a given dispute
    * @param _proposalId The ID of the proposal
    * @param _pledger The address of the pledger
-   * @return _numPledges The number of pledges made by the pledger for the dispute
+   * @return _pledgesForDispute The number of pledges made by the pledger in favor of the dispute
    */
-  function pledgesForDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _numPledges);
+  function pledgesForDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _pledgesForDispute);
 
   /**
-   * @notice Returns the amount of pledges of a bonder against a given dispute
+   * @notice Returns the number of pledges a pledger has made against a given dispute
    * @param _proposalId The ID of the proposal
    * @param _pledger The address of the pledger
-   * @return _numPledges The number of pledges made by the pledger against the dispute
+   * @return _pledgesAgainstDispute The number of pledges made by the pledger against the dispute
    */
-  function pledgesAgainstDispute(uint256 _proposalId, address _pledger) external view returns (uint256 _numPledges);
+  function pledgesAgainstDispute(
+    uint256 _proposalId,
+    address _pledger
+  ) external view returns (uint256 _pledgesAgainstDispute);
 
   /**
    * @notice Returns the data of the dispute
-   * @param _proposalId The ID of the dispute
+   * @param _proposalId The ID of the proposal
    * @return _disputer The address of the disputer
    * @return _createdAt The creation timestamp of the dispute
    * @return _lastPledgeTimestamp The timestamp of the last pledge
-   * @return _numberOfPledgesForDispute The number of pledges in favor of the dispute
-   * @return _numberOfPledgesAgainstDispute The number of pledges against the dispute
-   * @return _rewardPerWinningPledge The reward per winning pledge
+   * @return _totalPledgesForDispute The total number of pledges in favor of the dispute
+   * @return _totalPledgesAgainstDispute The total number of pledges against the dispute
+   * @return _rewardPerWinningPledge The amount of GRT tokens rewarded per winning pledge
    */
   function disputes(uint256 _proposalId)
     external
@@ -258,8 +263,8 @@ interface IEBOStorage {
       address _disputer,
       uint256 _createdAt,
       uint256 _lastPledgeTimestamp,
-      uint256 _numberOfPledgesForDispute,
-      uint256 _numberOfPledgesAgainstDispute,
+      uint256 _totalPledgesForDispute,
+      uint256 _totalPledgesAgainstDispute,
       uint256 _rewardPerWinningPledge
     );
 

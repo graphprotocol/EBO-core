@@ -18,12 +18,17 @@ import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.so
 import {IEpochManager} from 'interfaces/external/IEpochManager.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
+/**
+ * @title EBO unit tests
+ */
 contract EBOUnit is Helpers {
+  // Contracts
   EBO public ebo;
   EBO public eboProxy;
 
-  IEBOStorage.Parameters parameters;
-  IEBO.EBOInitializationParams initParams;
+  // Variables
+  IEBOStorage.Parameters public parameters;
+  IEBO.EBOInitializationParams public initParams;
 
   function setUp() public override {
     super.setUp();
@@ -96,8 +101,8 @@ contract EBOUnit is Helpers {
     UnsafeUpgrades.deployUUPSProxy(address(ebo), abi.encodeCall(EBO.initialize, (initParams)));
   }
 
-  function test_InitializeRevertWhen_TheGRTIsTheZeroAddress() external {
-    // When the GRT is the zero address
+  function test_InitializeRevertWhen_TheGRTTokenContractIsTheZeroAddress() external {
+    // When the GRT token contract is the zero address
     initParams.grt = IERC20(address(0));
 
     // It should revert
@@ -105,8 +110,8 @@ contract EBOUnit is Helpers {
     UnsafeUpgrades.deployUUPSProxy(address(ebo), abi.encodeCall(EBO.initialize, (initParams)));
   }
 
-  function test_InitializeRevertWhen_TheHorizonStakingIsTheZeroAddress() external {
-    // When the HorizonStaking is the zero address
+  function test_InitializeRevertWhen_TheHorizonStakingContractIsTheZeroAddress() external {
+    // When the HorizonStaking contract is the zero address
     initParams.horizonStaking = IHorizonStaking(address(0));
 
     // It should revert
@@ -114,8 +119,8 @@ contract EBOUnit is Helpers {
     UnsafeUpgrades.deployUUPSProxy(address(ebo), abi.encodeCall(EBO.initialize, (initParams)));
   }
 
-  function test_InitializeRevertWhen_TheEpochManagerIsTheZeroAddress() external {
-    // When the EpochManager is the zero address
+  function test_InitializeRevertWhen_TheEpochManagerContractIsTheZeroAddress() external {
+    // When the EpochManager contract is the zero address
     initParams.epochManager = IEpochManager(address(0));
 
     // It should revert
@@ -373,10 +378,12 @@ contract EBOUnit is Helpers {
   function test_ResolveWhenCalled(uint256 _proposalId, uint8 _status) external {
     // It should delegate to the EBO implementation
     _status = uint8(_bound(_status, 0, 7));
-    IEBOStorage.ProposalStatus _statusEnum = IEBOStorage.ProposalStatus(_status);
-    _mockAndExpect(address(ebo), abi.encodeCall(IEBOCore.resolve, (_proposalId, _statusEnum)), '');
 
-    eboProxy.resolve(_proposalId, _statusEnum);
+    _mockAndExpect(
+      address(ebo), abi.encodeCall(IEBOCore.resolve, (_proposalId, IEBOStorage.ProposalStatus(_status))), ''
+    );
+
+    eboProxy.resolve(_proposalId, IEBOStorage.ProposalStatus(_status));
   }
 
   function test_FinalizeWhenCalled(uint256 _epoch) external {

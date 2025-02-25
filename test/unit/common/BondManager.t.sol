@@ -10,17 +10,17 @@ import {Helpers} from 'test/utils/Helpers.t.sol';
 import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
 
 /**
- * @title BondManager Unit tests
+ * @title BondManager unit tests
  */
 contract BondManagerUnit is Helpers {
-  /// Contracts
+  // Contracts
   BondManagerForTest public bondManager;
 
-  /// EOAs
+  // EOAs
   address public bonder;
 
-  /// Variables
-  IHorizonStaking.Provision internal _provisionData;
+  // Variables
+  IHorizonStaking.Provision public provisionData;
 
   function setUp() public override {
     bondManager = new BondManagerForTest();
@@ -67,7 +67,7 @@ contract BondManagerUnit is Helpers {
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
-      abi.encode(_provisionData)
+      abi.encode(provisionData)
     );
 
     // It should revert
@@ -79,7 +79,7 @@ contract BondManagerUnit is Helpers {
     _minThawingPeriod = uint64(bound(_minThawingPeriod, 1, type(uint64).max));
     _thawingPeriod = uint64(bound(_thawingPeriod, 0, _minThawingPeriod - 1));
 
-    _provisionData = IHorizonStaking.Provision({
+    provisionData = IHorizonStaking.Provision({
       tokens: 0,
       tokensThawing: 0,
       sharesThawing: 0,
@@ -94,7 +94,7 @@ contract BondManagerUnit is Helpers {
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
-      abi.encode(_provisionData)
+      abi.encode(provisionData)
     );
 
     bondManager.setParametersForTest({
@@ -124,7 +124,7 @@ contract BondManagerUnit is Helpers {
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, _tokens - _tokensThawing + 1, type(uint256).max);
 
-    _provisionData = IHorizonStaking.Provision({
+    provisionData = IHorizonStaking.Provision({
       tokens: _tokens,
       tokensThawing: _tokensThawing,
       sharesThawing: 0,
@@ -139,7 +139,7 @@ contract BondManagerUnit is Helpers {
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
-      abi.encode(_provisionData)
+      abi.encode(provisionData)
     );
 
     // It should revert
@@ -158,7 +158,7 @@ contract BondManagerUnit is Helpers {
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
     _bondSize = bound(_bondSize, _tokens - _tokensThawing, type(uint128).max);
 
-    _provisionData = IHorizonStaking.Provision({
+    provisionData = IHorizonStaking.Provision({
       tokens: _tokens,
       tokensThawing: _tokensThawing,
       sharesThawing: 0,
@@ -173,7 +173,7 @@ contract BondManagerUnit is Helpers {
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
-      abi.encode(_provisionData)
+      abi.encode(provisionData)
     );
 
     bondManager.setBondsForTest(bonder, _bondSize);
@@ -188,7 +188,7 @@ contract BondManagerUnit is Helpers {
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);
 
-    _provisionData = IHorizonStaking.Provision({
+    provisionData = IHorizonStaking.Provision({
       tokens: _tokens,
       tokensThawing: _tokensThawing,
       sharesThawing: 0,
@@ -203,7 +203,7 @@ contract BondManagerUnit is Helpers {
     _mockAndExpect(
       horizonStaking,
       abi.encodeWithSelector(IHorizonStaking.getProvision.selector, bonder, address(bondManager)),
-      abi.encode(_provisionData)
+      abi.encode(provisionData)
     );
 
     bondManager.bond(bonder, _amountToBond);

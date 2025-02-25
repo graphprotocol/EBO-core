@@ -6,6 +6,10 @@ pragma solidity 0.8.26;
  * @notice Interface for the HorizonStaking contract
  */
 interface IHorizonStaking {
+  /**
+   * @notice Represents stake assigned to a specific verifier/data service.
+   * Provisioned stake is locked and can be used as economic security by a data service.
+   */
   struct Provision {
     // Service provider tokens in the provision (does not include delegated tokens)
     uint256 tokens;

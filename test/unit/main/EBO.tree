@@ -11,11 +11,11 @@ EBOUnit::Initialize
 │   └── It should revert
 ├── When the council is the zero address
 │   └── It should revert
-├── When the GRT is the zero address
+├── When the GRT token contract is the zero address
 │   └── It should revert
-├── When the HorizonStaking is the zero address
+├── When the HorizonStaking contract is the zero address
 │   └── It should revert
-├── When the EpochManager is the zero address
+├── When the EpochManager contract is the zero address
 │   └── It should revert
 ├── When the chain id is already added
 │   └── It should revert

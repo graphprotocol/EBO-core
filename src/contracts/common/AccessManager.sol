@@ -7,7 +7,7 @@ import {EBOStorage} from 'contracts/common/EBOStorage.sol';
 
 /**
  * @title AccessManager abstract contract
- * @notice Provides reusable logic for operator access control
+ * @notice Provides reusable logic for authorized access control
  */
 abstract contract AccessManager is EBOStorage, IAccessManager {
   /**
@@ -30,7 +30,7 @@ abstract contract AccessManager is EBOStorage, IAccessManager {
   }
 
   /**
-   * @notice Checks that the caller is The Graph's Council
+   * @notice Checks that the caller is the council
    */
   modifier onlyCouncil() {
     if (msg.sender != council) revert AccessManager_OnlyCouncil_NotCouncil();
@@ -38,7 +38,7 @@ abstract contract AccessManager is EBOStorage, IAccessManager {
   }
 
   /**
-   * @notice Checks that the caller is the pending The Graph's Council
+   * @notice Checks that the caller is the pending council
    */
   modifier onlyPendingCouncil() {
     if (msg.sender != pendingCouncil) revert AccessManager_OnlyPendingCouncil_NotPendingCouncil();

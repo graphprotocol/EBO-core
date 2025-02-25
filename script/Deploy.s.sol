@@ -41,13 +41,13 @@ abstract contract Deploy is Script {
   }
 
   /**
-   * @dev This function is used to set the initialization parameters for the EBO.
-   * It is implemented in the child contracts.
+   * @notice Sets the initialization parameters for the EBO.
+   * @dev It is implemented in the child contracts.
    */
   function _setInitParams() internal virtual;
 
   /**
-   * @dev This function is used to deploy the EBO proxy contract and initialize it.
+   * @notice Deploys the EBO proxy contract and initializes it.
    */
   function _deployEBO() internal virtual {
     ebo = new EBO();
@@ -55,11 +55,11 @@ abstract contract Deploy is Script {
   }
 
   /**
-   * @dev This function is used to log the deployment information.
+   * @notice Logs the deployment information.
    */
   function _logDeployInformation() internal virtual {
     console.log('------------------------------- Deployment Information -------------------------------');
-    // log contracts addresses
+    // Log contracts addresses
     console.log('\nContracts addresses:');
     console.log('EBO implementation:', address(ebo));
     console.log('EBO proxy:', address(eboProxy));
@@ -69,7 +69,7 @@ abstract contract Deploy is Script {
     console.log('EpochManager:', address(eboProxy.epochManager()));
     console.log('GRT:', address(eboProxy.grt()));
 
-    // log parameters
+    // Log parameters
     console.log('\nProposal and dispute parameters:');
     (
       uint256 _proposalBondSize,

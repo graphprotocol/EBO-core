@@ -39,9 +39,9 @@ contract IntegrationFinalizeProposal is IntegrationBase {
       string memory _chainId,
       uint256 _blockNumber,
       address _proposer,
-      uint256 _createdAt,
+      uint256 _proposalCreatedAt,
       uint256 _parametersSnapshotId,
-      IEBOStorage.ProposalStatus _status
+      IEBOStorage.ProposalStatus _proposalStatus
     ) = eboProxy.proposals(_lastProposalId);
 
     // Check the proposal data
@@ -49,9 +49,9 @@ contract IntegrationFinalizeProposal is IntegrationBase {
     assertEq(_chainId, ETHEREUM_CHAIN_ID);
     assertEq(_blockNumber, _lastProposalBlockNumber);
     assertEq(_proposer, _proposer);
-    assertEq(_createdAt, _lastProposalCreatedAt);
+    assertEq(_proposalCreatedAt, _lastProposalCreatedAt);
     assertEq(_parametersSnapshotId, 1);
-    assertEq(uint8(_status), uint8(IEBOStorage.ProposalStatus.Finalized));
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
 
     // Check if the proposal is active
     assertEq(eboProxy.activeProposal(_lastProposalEpoch, ETHEREUM_CHAIN_ID), _lastProposalId);

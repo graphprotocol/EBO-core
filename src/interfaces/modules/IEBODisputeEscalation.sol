@@ -14,32 +14,32 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   //////////////////////////////////////////////////////////////*/
 
   /**
-   * @notice Emitted when a dispute is claimed by a pledger
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   * @param _reward The reward
+   * @notice Emitted when an escalation reward is claimed by a pledger
+   * @param _proposalId The ID of the proposal
+   * @param _pledger The address of the pledger
+   * @param _rewardAmount The amount of GRT tokens claimed
    */
-  event EscalationRewardClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _reward);
+  event EscalationRewardClaimed(uint256 indexed _proposalId, address indexed _pledger, uint256 _rewardAmount);
 
   /**
-   * @notice Emitted when a bonder pledges for a dispute
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   * @param _pledgedAmount The amount of GRT tokens pledged
+   * @notice Emitted when a pledger bonds for a dispute
+   * @param _proposalId The ID of the proposal
+   * @param _pledger The address of the pledger
+   * @param _pledgeAmount The amount of GRT tokens pledged
    */
-  event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _pledgedAmount);
+  event PledgedForDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _pledgeAmount);
 
   /**
-   * @notice Emitted when a bonder pledges against a dispute
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
-   * @param _pledgedAmount The amount of GRT tokens pledged
+   * @notice Emitted when a pledger bonds against a dispute
+   * @param _proposalId The ID of the proposal
+   * @param _pledger The address of the pledger
+   * @param _pledgeAmount The amount of GRT tokens pledged
    */
-  event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _pledgedAmount);
+  event PledgedAgainstDispute(uint256 indexed _proposalId, address indexed _pledger, uint256 _pledgeAmount);
 
   /**
    * @notice Emitted when a dispute is escalated
-   * @param _proposalId The proposal ID
+   * @param _proposalId The ID of the proposal
    */
   event DisputeEscalated(uint256 indexed _proposalId);
 
@@ -68,7 +68,7 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   error EBODisputeEscalation_Pledge_ProposalNotDisputed();
 
   /**
-   * @notice Thrown when pledging and the pledging side has more pledges than the opposing side
+   * @notice Thrown when pledging and the pledging side has more pledges than the opposite side
    */
   error EBODisputeEscalation_Pledge_CannotPledgeIfWinning();
 
@@ -90,45 +90,46 @@ interface IEBODisputeEscalation is IDisputeManager, IAccessManager {
   /*///////////////////////////////////////////////////////////////
                               FUNCTIONS
   //////////////////////////////////////////////////////////////*/
+
   /**
-   * @notice Claim the escalation reward
-   * @dev This function penalizes pledgers who have pledged for the losing side
-   * @param _proposalId The proposal ID
-   * @param _pledger The pledger
+   * @notice Claims the escalation reward
+   * @param _proposalId The ID of the proposal
+   * @param _pledger The address of the pledger
    */
   function claimEscalationReward(uint256 _proposalId, address _pledger) external;
 
   /**
-   * @notice Pledge in favor of a dispute
-   * @param _proposalId The proposal ID
-   * @param _serviceProvider The service provider
+   * @notice Pledges in favor of a dispute
+   * @param _proposalId The ID of the proposal
+   * @param _serviceProvider The address of the service provider
    */
   function pledgeForDispute(uint256 _proposalId, address _serviceProvider) external;
 
   /**
-   * @notice Pledge against a dispute
-   * @param _proposalId The proposal ID
-   * @param _serviceProvider The service provider
+   * @notice Pledges against a dispute
+   * @param _proposalId The ID of the proposal
+   * @param _serviceProvider The address of the service provider
    */
   function pledgeAgainstDispute(uint256 _proposalId, address _serviceProvider) external;
 
   /**
-   * @notice Settle the dispute
-   * @param _proposalId The proposal ID
+   * @notice Settles the dispute
+   * @dev This function penalizes losing bonders
+   * @param _proposalId The ID of the proposal
    */
   function settleDispute(uint256 _proposalId) external;
 
   /**
-   * @notice Get the pledgers for a dispute
-   * @param _proposalId The proposal ID
-   * @return _pledgers The pledgers
+   * @notice Returns the pledgers in favor of a given dispute
+   * @param _proposalId The ID of the proposal
+   * @return _pledgersForDispute The addresses of the pledgers in favor of the dispute
    */
-  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgers);
+  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgersForDispute);
 
   /**
-   * @notice Get the pledgers against a dispute
-   * @param _proposalId The proposal ID
-   * @return _pledgers The pledgers
+   * @notice Returns the pledgers against a given dispute
+   * @param _proposalId The ID of the proposal
+   * @return _pledgersAgainstDispute The addresses of the pledgers against the dispute
    */
-  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgers);
+  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgersAgainstDispute);
 }
