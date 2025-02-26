@@ -44,6 +44,29 @@ interface IHorizonStaking {
   function stake(uint256 _tokens) external;
 
   /**
+   * @notice Start thawing tokens to remove them from a provision.
+   * This function can be called by the service provider or by an operator authorized by the provider
+   * for this specific verifier.
+   *
+   * Note that removing tokens from a provision is a two step process:
+   * - First the tokens are thawed using this function.
+   * - Then after the thawing period, the tokens are removed from the provision using {deprovision}
+   *   or {reprovision}.
+   *
+   * @dev Requirements:
+   * - The provision must have enough tokens available to thaw.
+   * - `tokens` cannot be zero.
+   *
+   * Emits {ProvisionThawed} and {ThawRequestCreated} events.
+   *
+   * @param _serviceProvider The service provider address
+   * @param _verifier The verifier address for which the tokens are provisioned
+   * @param _tokens The amount of tokens to thaw
+   * @return The ID of the thaw request
+   */
+  function thaw(address _serviceProvider, address _verifier, uint256 _tokens) external returns (bytes32);
+
+  /**
    * @notice Provision stake to a verifier. The tokens will be locked with a thawing period
    * and will be slashable by the verifier. This is the main mechanism to provision stake to a data
    * service, where the data service is the verifier.

@@ -7,7 +7,7 @@ import {IntegrationBase} from 'test/integration/arbitrum-sepolia/IntegrationBase
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
 import {IEBOCore} from 'src/interfaces/modules/IEBOCore.sol';
 
-contract IntegrationFinalizeProposal is IntegrationBase {
+contract IntegrationFinalize is IntegrationBase {
   function setUp() public override {
     super.setUp();
     _propose(ETHEREUM_CHAIN_ID);
@@ -35,23 +35,23 @@ contract IntegrationFinalizeProposal is IntegrationBase {
     _finalize(_lastProposalId);
 
     (
-      uint256 _epoch,
-      string memory _chainId,
-      uint256 _blockNumber,
-      address _proposer,
-      uint256 _proposalCreatedAt,
-      uint256 _parametersSnapshotId,
-      IEBOStorage.ProposalStatus _proposalStatus
+      uint256 _queriedEpoch,
+      string memory _queriedChainId,
+      uint256 _queriedBlockNumber,
+      address _queriedProposer,
+      uint256 _queriedProposalCreatedAt,
+      uint256 _queriedParametersSnapshotId,
+      IEBOStorage.ProposalStatus _queriedProposalStatus
     ) = eboProxy.proposals(_lastProposalId);
 
     // Check the proposal data
-    assertEq(_epoch, _lastProposalEpoch);
-    assertEq(_chainId, ETHEREUM_CHAIN_ID);
-    assertEq(_blockNumber, _lastProposalBlockNumber);
-    assertEq(_proposer, _proposer);
-    assertEq(_proposalCreatedAt, _lastProposalCreatedAt);
-    assertEq(_parametersSnapshotId, 1);
-    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
+    assertEq(_queriedEpoch, _lastProposalEpoch);
+    assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
+    assertEq(_queriedBlockNumber, _lastProposalBlockNumber);
+    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposalCreatedAt, _lastProposalCreatedAt);
+    assertEq(_queriedParametersSnapshotId, 1);
+    assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
 
     // Check if the proposal is active
     assertEq(eboProxy.activeProposal(_lastProposalEpoch, ETHEREUM_CHAIN_ID), _lastProposalId);
