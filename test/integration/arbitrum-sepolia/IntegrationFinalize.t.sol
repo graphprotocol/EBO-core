@@ -31,6 +31,10 @@ contract IntegrationFinalize is IntegrationBase {
     // Elapse the dispute window
     vm.warp(_lastProposalCreatedAt + initParams.parameters.disputeWindow);
 
+    // Check the ProposalFinalized event emission
+    vm.expectEmit();
+    emit IEBOCore.ProposalFinalized(_lastProposalId, _lastProposalEpoch, ETHEREUM_CHAIN_ID, _lastProposalBlockNumber);
+
     // Finalize the proposal
     _finalize(_lastProposalId);
 
