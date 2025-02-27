@@ -527,9 +527,9 @@ contract EBOUnit is EBOTestHelpers {
     address _newImplementation = address(new EBO());
     eboProxy.upgradeToAndCall(_newImplementation, '');
 
-    bytes32 implSlot = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+    bytes32 _implSlot = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
-    address _queriedImplementation = address(uint160(uint256(vm.load(address(eboProxy), implSlot))));
+    address _queriedImplementation = address(uint160(uint256(vm.load(address(eboProxy), _implSlot))));
 
     // It should upgrade the EBO contract to the implementation address
     assertEq(_queriedImplementation, _newImplementation);
