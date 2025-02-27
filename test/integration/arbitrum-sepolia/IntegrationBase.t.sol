@@ -53,12 +53,15 @@ contract IntegrationBase is Deploy, TestHelpers {
   address[] internal _pledgers;
 
   // Data
-  uint256 internal _lastProposalEpoch;
   uint256 internal _lastProposalId;
+  uint256 internal _lastProposalEpoch;
   uint256 internal _lastProposalBlockNumber;
   uint256 internal _lastProposalCreatedAt;
   uint256 internal _lastPledgeTimestamp;
   uint256 internal _lastDisputeCreatedAt;
+
+  uint256 internal _pledgerStake;
+  uint256 internal _proposerAndDisputerStake;
 
   function setUp() public virtual override {
     vm.createSelectFork(vm.rpcUrl('arbitrum-sepolia'), _ARBITRUM_SEPOLIA_FORK_BLOCK);
@@ -87,6 +90,9 @@ contract IntegrationBase is Deploy, TestHelpers {
     _pledgers.push(_pledgerF);
     _pledgers.push(_pledgerG);
     _pledgers.push(_pledgerH);
+
+    _pledgerStake = initParams.parameters.pledgeBondSize * initParams.parameters.maxNumberOfPledges;
+    _proposerAndDisputerStake = initParams.parameters.proposalBondSize;
 
     // Run deployment script
     run();
@@ -125,9 +131,8 @@ contract IntegrationBase is Deploy, TestHelpers {
   }
 
   function _initalGRTStake() internal {
-    _stakeGRT(_proposer, initParams.parameters.proposalBondSize);
-    _stakeGRT(_disputer, initParams.parameters.proposalBondSize);
-    uint256 _pledgerStake = initParams.parameters.pledgeBondSize * initParams.parameters.maxNumberOfPledges;
+    _stakeGRT(_proposer, _proposerAndDisputerStake);
+    _stakeGRT(_disputer, _proposerAndDisputerStake);
     for (uint256 i = 0; i < _pledgers.length; i++) {
       _stakeGRT(_pledgers[i], _pledgerStake);
     }
@@ -136,17 +141,16 @@ contract IntegrationBase is Deploy, TestHelpers {
   function _createInitialProvisions() internal {
     _provision(
       _proposer,
-      initParams.parameters.proposalBondSize,
+      _proposerAndDisputerStake,
       eboProxy.MAX_MAX_VERIFIER_CUT(),
       uint64(initParams.parameters.minThawingPeriod)
     );
     _provision(
       _disputer,
-      initParams.parameters.proposalBondSize,
+      _proposerAndDisputerStake,
       eboProxy.MAX_MAX_VERIFIER_CUT(),
       uint64(initParams.parameters.minThawingPeriod)
     );
-    uint256 _pledgerStake = initParams.parameters.pledgeBondSize * initParams.parameters.maxNumberOfPledges;
     for (uint256 i = 0; i < _pledgers.length; i++) {
       _provision(
         _pledgers[i], _pledgerStake, eboProxy.MAX_MAX_VERIFIER_CUT(), uint64(initParams.parameters.minThawingPeriod)
@@ -300,11 +304,11 @@ contract SanityChecks is IntegrationBase {
     assertEq(_queriedProposalCreatedAt, block.timestamp);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerWon));
-    assertEq(grt.balanceOf(_disputer), initParams.parameters.proposalBondSize);
+    assertEq(grt.balanceOf(_disputer), _proposerAndDisputerStake);
 
     // Claim escalation reward
     _claimEscalationReward(_lastProposalId, _pledgerA);
-    assertEq(grt.balanceOf(_pledgerA), initParams.parameters.pledgeBondSize * initParams.parameters.maxNumberOfPledges);
+    assertEq(grt.balanceOf(_pledgerA), _pledgerStake);
   }
 
   function test_SettleDisputeSanityCheck() public {
@@ -334,7 +338,7 @@ contract SanityChecks is IntegrationBase {
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerLost));
 
-    assertEq(grt.balanceOf(_proposer), initParams.parameters.proposalBondSize);
+    assertEq(grt.balanceOf(_proposer), _proposerAndDisputerStake);
 
     // Claim escalation reward
     _claimEscalationReward(_lastProposalId, _pledgerB);
