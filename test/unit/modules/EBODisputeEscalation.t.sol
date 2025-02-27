@@ -7,14 +7,14 @@ import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
 import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
 import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
-import {Helpers} from 'test/utils/Helpers.t.sol';
+import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
-import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
+import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
 
 /**
  * @title EBODisputeEscalation unit tests
  */
-contract EBODisputeEscalationUnit is Helpers {
+contract EBODisputeEscalationUnit is EBOTestHelpers {
   // Contracts
   EBODisputeEscalationForTest public eboDisputeEscalation;
 
@@ -1085,4 +1085,4 @@ contract EBODisputeEscalationUnit is Helpers {
   }
 }
 
-contract EBODisputeEscalationForTest is EBODisputeEscalation, StorageHelper {}
+contract EBODisputeEscalationForTest is EBODisputeEscalation, EBOStorageHelper {}

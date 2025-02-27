@@ -9,7 +9,7 @@ import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet
  * @title EBOStorageHelper
  * @notice Helper contract for EBOStorage
  */
-contract StorageHelper is EBOStorage {
+contract EBOStorageHelper is EBOStorage {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /**

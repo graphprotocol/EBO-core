@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {Helpers} from 'test/utils/Helpers.t.sol';
+import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
 import {Initializable} from '@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol';
 import {IERC1967} from '@openzeppelin/contracts/interfaces/IERC1967.sol';
@@ -21,7 +21,7 @@ import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 /**
  * @title EBO unit tests
  */
-contract EBOUnit is Helpers {
+contract EBOUnit is EBOTestHelpers {
   // Contracts
   EBO public ebo;
   EBO public eboProxy;

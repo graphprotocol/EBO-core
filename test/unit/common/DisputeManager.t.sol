@@ -5,13 +5,13 @@ import {DisputeManager, IDisputeManager} from 'contracts/common/DisputeManager.s
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
-import {Helpers} from 'test/utils/Helpers.t.sol';
-import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
+import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
+import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
 /**
  * @title DisputeManager unit tests
  */
-contract DisputeManagerUnit is Helpers {
+contract DisputeManagerUnit is EBOTestHelpers {
   // Contracts
   DisputeManagerForTest public disputeManager;
 
@@ -460,7 +460,7 @@ contract DisputeManagerUnit is Helpers {
   }
 }
 
-contract DisputeManagerForTest is DisputeManager, StorageHelper {
+contract DisputeManagerForTest is DisputeManager, EBOStorageHelper {
   function disputeResolved(
     uint256 _proposalId,
     uint256 _proposalCreatedAt,

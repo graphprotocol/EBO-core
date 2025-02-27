@@ -10,14 +10,14 @@ import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
 import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
 import {IEBOStorage, IEpochManager, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
 
-import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
+import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
 
-import {Helpers} from 'test/utils/Helpers.t.sol';
+import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
 /**
  * @title EBOCore unit tests
  */
-contract EBOCoreUnit is Helpers {
+contract EBOCoreUnit is EBOTestHelpers {
   // Contracts
   EBOCoreForTest public eboCore;
 
@@ -873,4 +873,4 @@ contract EBOCoreUnit is Helpers {
   }
 }
 
-contract EBOCoreForTest is EBOCore, StorageHelper {}
+contract EBOCoreForTest is EBOCore, EBOStorageHelper {}

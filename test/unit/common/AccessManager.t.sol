@@ -3,13 +3,14 @@ pragma solidity 0.8.26;
 
 import {AccessManager, IAccessManager} from 'contracts/common/AccessManager.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
-import {Helpers} from 'test/utils/Helpers.t.sol';
-import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
+
+import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
+import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
 /**
  * @title AccessManager unit tests
  */
-contract AccessManagerUnit is Helpers {
+contract AccessManagerUnit is EBOTestHelpers {
   // Contracts
   AccessManagerForTest public accessManager;
 
@@ -112,7 +113,7 @@ contract AccessManagerUnit is Helpers {
   }
 }
 
-contract AccessManagerForTest is AccessManager, StorageHelper {
+contract AccessManagerForTest is AccessManager, EBOStorageHelper {
   function onlyOperatorForTest(address _serviceProvider)
     external
     view

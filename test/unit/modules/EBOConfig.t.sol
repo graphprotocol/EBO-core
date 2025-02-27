@@ -5,14 +5,14 @@ import {EBOConfig, IEBOConfig, IERC20, IEpochManager, IHorizonStaking} from 'con
 
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
-import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
+import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
 
-import {Helpers} from 'test/utils/Helpers.t.sol';
+import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
 /**
  * @title EBOConfig unit tests
  */
-contract EBOConfigUnit is Helpers {
+contract EBOConfigUnit is EBOTestHelpers {
   // Contracts
   EBOConfigForTest public eboConfig;
 
@@ -559,7 +559,7 @@ contract EBOConfigUnit is Helpers {
   }
 }
 
-contract EBOConfigForTest is EBOConfig, StorageHelper {
+contract EBOConfigForTest is EBOConfig, EBOStorageHelper {
   function exposed_setStartEpoch(uint256 _startEpoch) external {
     _setStartEpoch(_startEpoch);
   }

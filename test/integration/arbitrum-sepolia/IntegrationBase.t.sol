@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {Test} from 'forge-std/Test.sol';
+import {TestHelpers} from 'test/utils/TestHelpers.t.sol';
 
 import {Deploy} from 'script/Deploy.s.sol';
 
@@ -32,7 +32,7 @@ import {
   PROPOSAL_BOND_SIZE
 } from 'script/Constants.sol';
 
-contract IntegrationBase is Deploy, Test {
+contract IntegrationBase is Deploy, TestHelpers {
   string internal constant _NONEXISTENT_CHAIN_ID = '0';
   uint256 internal constant _ARBITRUM_SEPOLIA_FORK_BLOCK = 83_750_000;
 
@@ -57,6 +57,8 @@ contract IntegrationBase is Deploy, Test {
   uint256 internal _lastProposalId;
   uint256 internal _lastProposalBlockNumber;
   uint256 internal _lastProposalCreatedAt;
+  uint256 internal _lastPledgeTimestamp;
+  uint256 internal _lastDisputeCreatedAt;
 
   function setUp() public virtual override {
     vm.createSelectFork(vm.rpcUrl('arbitrum-sepolia'), _ARBITRUM_SEPOLIA_FORK_BLOCK);
@@ -200,16 +202,19 @@ contract IntegrationBase is Deploy, Test {
   function _dispute(uint256 _proposalId, address _proposalDisputer) internal {
     vm.prank(_proposalDisputer);
     eboProxy.dispute(_proposalId, _proposalDisputer);
+    _lastDisputeCreatedAt = block.timestamp;
   }
 
   function _pledgeForDispute(uint256 _proposalId, address _pledger) internal {
     vm.prank(_pledger);
     eboProxy.pledgeForDispute(_proposalId, _pledger);
+    _lastPledgeTimestamp = block.timestamp;
   }
 
   function _pledgeAgainstDispute(uint256 _proposalId, address _pledger) internal {
     vm.prank(_pledger);
     eboProxy.pledgeAgainstDispute(_proposalId, _pledger);
+    _lastPledgeTimestamp = block.timestamp;
   }
 
   function _settleDispute(uint256 _proposalId) internal {

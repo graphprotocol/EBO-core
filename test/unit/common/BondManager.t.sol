@@ -6,13 +6,13 @@ import {BondManager, IBondManager} from 'contracts/common/BondManager.sol';
 import {IEBOStorage} from 'interfaces/IEBO.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
-import {Helpers} from 'test/utils/Helpers.t.sol';
-import {StorageHelper} from 'test/utils/StorageHelper.t.sol';
+import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
+import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
 /**
  * @title BondManager unit tests
  */
-contract BondManagerUnit is Helpers {
+contract BondManagerUnit is EBOTestHelpers {
   // Contracts
   BondManagerForTest public bondManager;
 
@@ -213,7 +213,7 @@ contract BondManagerUnit is Helpers {
   }
 }
 
-contract BondManagerForTest is BondManager, StorageHelper {
+contract BondManagerForTest is BondManager, EBOStorageHelper {
   function unbond(address _bonder, uint256 _amount) external {
     _unbond(_bonder, _amount);
   }
