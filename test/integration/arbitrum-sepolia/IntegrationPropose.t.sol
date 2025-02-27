@@ -16,14 +16,14 @@ contract IntegrationPropose is IntegrationBase {
     vm.expectRevert(IEBOCore.EBOCore_Propose_InvalidEpoch.selector);
 
     // Propose for an epoch before the start epoch
-    _propose(ETHEREUM_CHAIN_ID, _invalidEpoch, _proposer);
+    _propose(ETHEREUM_CHAIN_ID, _invalidEpoch, _proposerA);
   }
 
   function test_Propose_Revert_ChainNotAdded() public {
     vm.expectRevert(IEBOCore.EBOCore_Propose_ChainNotAdded.selector);
 
     // Propose for a chain that is not added
-    _propose(_NONEXISTENT_CHAIN_ID, ARBITRUM_SEPOLIA_START_EPOCH, _proposer);
+    _propose(_NONEXISTENT_CHAIN_ID, ARBITRUM_SEPOLIA_START_EPOCH, _proposerA);
   }
 
   function test_Propose_Revert_ProposalAlreadyActive() public {
@@ -33,7 +33,7 @@ contract IntegrationPropose is IntegrationBase {
     vm.expectRevert(IEBOCore.EBOCore_Propose_ProposalAlreadyActive.selector);
 
     // Propose for the same epoch twice
-    _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _proposer);
+    _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _proposerA);
   }
 
   function test_Propose_Revert_InvalidMaxVerifierCut() public {
@@ -118,7 +118,7 @@ contract IntegrationPropose is IntegrationBase {
     vm.expectRevert(IBondManager.BondManager_Bond_BondedTokensExceedNonThawingTokens.selector);
 
     // Propose when bonded tokens would exceed the amount of non-thawing tokens
-    _propose(ETHEREUM_CHAIN_ID, ARBITRUM_SEPOLIA_START_EPOCH + 1, _proposer);
+    _propose(ETHEREUM_CHAIN_ID, ARBITRUM_SEPOLIA_START_EPOCH + 1, _proposerA);
   }
 
   function test_Propose() public {
@@ -142,7 +142,7 @@ contract IntegrationPropose is IntegrationBase {
     assertEq(_queriedEpoch, _lastProposalEpoch);
     assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
     assertEq(_queriedBlockNumber, _lastProposalBlockNumber);
-    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposer, _proposerA);
     assertEq(_queriedProposalCreatedAt, _lastProposalCreatedAt);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.Active));
@@ -151,6 +151,6 @@ contract IntegrationPropose is IntegrationBase {
     assertEq(eboProxy.activeProposal(_lastProposalEpoch, ETHEREUM_CHAIN_ID), _lastProposalId);
 
     // Check the bond of the proposer
-    assertEq(eboProxy.bonds(_proposer), initParams.parameters.proposalBondSize);
+    assertEq(eboProxy.bonds(_proposerA), initParams.parameters.proposalBondSize);
   }
 }

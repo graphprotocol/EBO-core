@@ -30,7 +30,7 @@ contract IntegrationAmendEpoch is IntegrationBase {
   function test_Revert_NotArbitrator() public {
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator_NotArbitrator.selector);
 
-    vm.prank(_proposer);
+    vm.prank(_proposerA);
     eboProxy.amendEpochBlock(_lastProposalId, _newBlockNumber);
   }
 
@@ -70,7 +70,7 @@ contract IntegrationAmendEpoch is IntegrationBase {
     assertEq(_queriedEpoch, _lastProposalEpoch);
     assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
     assertEq(_queriedBlockNumber, _newBlockNumber);
-    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposer, _proposerA);
     assertEq(_queriedProposalCreatedAt, _lastProposalCreatedAt);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));

@@ -141,7 +141,7 @@ contract IntegrationDispute is IntegrationBase {
     ) = eboProxy.disputes(_lastProposalId);
 
     // Check the dispute data
-    assertEq(_queriedDisputer, _disputer);
+    assertEq(_queriedDisputer, _disputerA);
     assertEq(_queriedDisputeCreatedAt, block.timestamp);
     assertEq(_queriedLastPledgeTimestamp, 0);
     assertEq(_queriedTotalPledgesForDispute, 0);
@@ -154,7 +154,7 @@ contract IntegrationDispute is IntegrationBase {
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_lastProposalId);
 
     // Check the disputer's bond
-    assertEq(eboProxy.bonds(_disputer), initParams.parameters.proposalBondSize);
+    assertEq(eboProxy.bonds(_disputerA), initParams.parameters.proposalBondSize);
 
     // Check the proposal status
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));

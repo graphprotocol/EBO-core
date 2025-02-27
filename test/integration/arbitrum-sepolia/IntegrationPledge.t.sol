@@ -30,7 +30,7 @@ contract IntegrationPledge is IntegrationBase {
 
   function test_Pledge_Revert_ProposalNotDisputed() public {
     // Create a new proposal
-    _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _pledgerA);
+    _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _proposerB);
 
     vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_ProposalNotDisputed.selector);
 

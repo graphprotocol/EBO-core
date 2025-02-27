@@ -37,8 +37,20 @@ contract IntegrationBase is Deploy, TestHelpers {
   uint256 internal constant _ARBITRUM_SEPOLIA_FORK_BLOCK = 83_750_000;
 
   // Actors
-  address internal _proposer;
-  address internal _disputer;
+
+  // Proposers
+  address internal _proposerA;
+  address internal _proposerB;
+  address internal _proposerC;
+  address internal _proposerD;
+
+  // Disputers
+  address internal _disputerA;
+  address internal _disputerB;
+  address internal _disputerC;
+  address internal _disputerD;
+
+  // Pledgers
   address internal _pledgerA;
   address internal _pledgerB;
   address internal _pledgerC;
@@ -50,6 +62,8 @@ contract IntegrationBase is Deploy, TestHelpers {
 
   address internal _invalidBonder;
 
+  address[] internal _proposers;
+  address[] internal _disputers;
   address[] internal _pledgers;
 
   // Data
@@ -67,10 +81,21 @@ contract IntegrationBase is Deploy, TestHelpers {
     vm.createSelectFork(vm.rpcUrl('arbitrum-sepolia'), _ARBITRUM_SEPOLIA_FORK_BLOCK);
 
     super.setUp();
-
     // Set actor accounts
-    _proposer = makeAddr('Proposer');
-    _disputer = makeAddr('Disputer');
+
+    // Proposers
+    _proposerA = makeAddr('ProposerA');
+    _proposerB = makeAddr('ProposerB');
+    _proposerC = makeAddr('ProposerC');
+    _proposerD = makeAddr('ProposerD');
+
+    // Disputers
+    _disputerA = makeAddr('DisputerA');
+    _disputerB = makeAddr('DisputerB');
+    _disputerC = makeAddr('DisputerC');
+    _disputerD = makeAddr('DisputerD');
+
+    // Pledgers
     _pledgerA = makeAddr('PledgerA');
     _pledgerB = makeAddr('PledgerB');
     _pledgerC = makeAddr('PledgerC');
@@ -81,6 +106,16 @@ contract IntegrationBase is Deploy, TestHelpers {
     _pledgerH = makeAddr('PledgerH');
 
     _invalidBonder = makeAddr('InvalidBonder');
+
+    _proposers.push(_proposerA);
+    _proposers.push(_proposerB);
+    _proposers.push(_proposerC);
+    _proposers.push(_proposerD);
+
+    _disputers.push(_disputerA);
+    _disputers.push(_disputerB);
+    _disputers.push(_disputerC);
+    _disputers.push(_disputerD);
 
     _pledgers.push(_pledgerA);
     _pledgers.push(_pledgerB);
@@ -131,29 +166,37 @@ contract IntegrationBase is Deploy, TestHelpers {
   }
 
   function _initalGRTStake() internal {
-    _stakeGRT(_proposer, _proposerAndDisputerStake);
-    _stakeGRT(_disputer, _proposerAndDisputerStake);
-    for (uint256 i = 0; i < _pledgers.length; i++) {
-      _stakeGRT(_pledgers[i], _pledgerStake);
+    for (uint256 _i = 0; _i < _proposers.length; _i++) {
+      _stakeGRT(_proposers[_i], _proposerAndDisputerStake);
+    }
+    for (uint256 _i = 0; _i < _disputers.length; _i++) {
+      _stakeGRT(_disputers[_i], _proposerAndDisputerStake);
+    }
+    for (uint256 _i = 0; _i < _pledgers.length; _i++) {
+      _stakeGRT(_pledgers[_i], _pledgerStake);
     }
   }
 
   function _createInitialProvisions() internal {
-    _provision(
-      _proposer,
-      _proposerAndDisputerStake,
-      eboProxy.MAX_MAX_VERIFIER_CUT(),
-      uint64(initParams.parameters.minThawingPeriod)
-    );
-    _provision(
-      _disputer,
-      _proposerAndDisputerStake,
-      eboProxy.MAX_MAX_VERIFIER_CUT(),
-      uint64(initParams.parameters.minThawingPeriod)
-    );
-    for (uint256 i = 0; i < _pledgers.length; i++) {
+    for (uint256 _i = 0; _i < _proposers.length; _i++) {
       _provision(
-        _pledgers[i], _pledgerStake, eboProxy.MAX_MAX_VERIFIER_CUT(), uint64(initParams.parameters.minThawingPeriod)
+        _proposers[_i],
+        _proposerAndDisputerStake,
+        eboProxy.MAX_MAX_VERIFIER_CUT(),
+        uint64(initParams.parameters.minThawingPeriod)
+      );
+    }
+    for (uint256 _i = 0; _i < _disputers.length; _i++) {
+      _provision(
+        _disputers[_i],
+        _proposerAndDisputerStake,
+        eboProxy.MAX_MAX_VERIFIER_CUT(),
+        uint64(initParams.parameters.minThawingPeriod)
+      );
+    }
+    for (uint256 _i = 0; _i < _pledgers.length; _i++) {
+      _provision(
+        _pledgers[_i], _pledgerStake, eboProxy.MAX_MAX_VERIFIER_CUT(), uint64(initParams.parameters.minThawingPeriod)
       );
     }
   }
@@ -187,7 +230,7 @@ contract IntegrationBase is Deploy, TestHelpers {
   function _propose(string memory _chainId) internal {
     // Fetch current epoch
     _lastProposalEpoch = initParams.epochManager.currentEpoch();
-    _propose(_chainId, _lastProposalEpoch, _proposer);
+    _propose(_chainId, _lastProposalEpoch, _proposerA);
   }
 
   function _propose(string memory _chainId, uint256 _epoch, address _proposalSender) internal {
@@ -200,7 +243,7 @@ contract IntegrationBase is Deploy, TestHelpers {
   }
 
   function _dispute(uint256 _proposalId) internal {
-    _dispute(_proposalId, _disputer);
+    _dispute(_proposalId, _disputerA);
   }
 
   function _dispute(uint256 _proposalId, address _proposalDisputer) internal {
@@ -266,7 +309,7 @@ contract SanityChecks is IntegrationBase {
     assertEq(_queriedEpoch, _lastProposalEpoch);
     assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
     assertEq(_queriedBlockNumber, _lastProposalBlockNumber);
-    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposer, _proposerA);
     assertEq(_queriedProposalCreatedAt, _lastProposalCreatedAt);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
@@ -300,11 +343,11 @@ contract SanityChecks is IntegrationBase {
     assertEq(_queriedEpoch, _lastProposalEpoch);
     assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
     assertEq(_queriedBlockNumber, block.number);
-    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposer, _proposerA);
     assertEq(_queriedProposalCreatedAt, block.timestamp);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerWon));
-    assertEq(grt.balanceOf(_disputer), _proposerAndDisputerStake);
+    assertEq(grt.balanceOf(_disputerA), _proposerAndDisputerStake);
 
     // Claim escalation reward
     _claimEscalationReward(_lastProposalId, _pledgerA);
@@ -333,12 +376,12 @@ contract SanityChecks is IntegrationBase {
     assertEq(_queriedEpoch, _lastProposalEpoch);
     assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
     assertEq(_queriedBlockNumber, _lastProposalBlockNumber);
-    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposer, _proposerA);
     assertEq(_queriedProposalCreatedAt, _lastProposalCreatedAt);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerLost));
 
-    assertEq(grt.balanceOf(_proposer), _proposerAndDisputerStake);
+    assertEq(grt.balanceOf(_proposerA), _proposerAndDisputerStake);
 
     // Claim escalation reward
     _claimEscalationReward(_lastProposalId, _pledgerB);
@@ -370,7 +413,7 @@ contract SanityChecks is IntegrationBase {
     assertEq(_queriedEpoch, _lastProposalEpoch);
     assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
     assertEq(_queriedBlockNumber, _amendedBlockNumber);
-    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposer, _proposerA);
     assertEq(_queriedProposalCreatedAt, _lastProposalCreatedAt);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));

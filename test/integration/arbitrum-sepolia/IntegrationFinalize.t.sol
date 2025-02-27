@@ -52,7 +52,7 @@ contract IntegrationFinalize is IntegrationBase {
     assertEq(_queriedEpoch, _lastProposalEpoch);
     assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
     assertEq(_queriedBlockNumber, _lastProposalBlockNumber);
-    assertEq(_queriedProposer, _proposer);
+    assertEq(_queriedProposer, _proposerA);
     assertEq(_queriedProposalCreatedAt, _lastProposalCreatedAt);
     assertEq(_queriedParametersSnapshotId, 1);
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
@@ -61,6 +61,6 @@ contract IntegrationFinalize is IntegrationBase {
     assertEq(eboProxy.activeProposal(_lastProposalEpoch, ETHEREUM_CHAIN_ID), _lastProposalId);
 
     // Check if the bond of the proposer was released
-    assertEq(eboProxy.bonds(_proposer), 0);
+    assertEq(eboProxy.bonds(_proposerA), 0);
   }
 }

@@ -48,10 +48,10 @@ contract IntegrationResolve is IntegrationBase {
 
   function test_Revert_ProposalNotEscalated() public {
     // Create a new proposal
-    _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _pledgerA);
+    _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _proposerB);
 
     // Dispute the proposal
-    _dispute(_lastProposalId, _pledgerB);
+    _dispute(_lastProposalId, _disputerB);
 
     // Call resolve on the new active proposal
     vm.expectRevert(IEBOCore.EBOCore_Resolve_ProposalNotEscalated.selector);
@@ -77,10 +77,10 @@ contract IntegrationResolve is IntegrationBase {
     (,,,,, uint256 _queriedDisputeRewardPerWinningPledge) = eboProxy.disputes(_lastProposalId);
 
     // Proposer's provision
-    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposer, address(eboProxy));
+    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposerA, address(eboProxy));
 
     // Disputer's provision
-    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputer, address(eboProxy));
+    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputerA, address(eboProxy));
 
     // Pledgers' provisions
     IHorizonStaking.Provision memory _pledgerAProvision = horizonStaking.getProvision(_pledgerA, address(eboProxy));
@@ -90,8 +90,8 @@ contract IntegrationResolve is IntegrationBase {
     IHorizonStaking.Provision memory _pledgerEProvision = horizonStaking.getProvision(_pledgerE, address(eboProxy));
 
     // Check the bonders' bonds
-    assertEq(eboProxy.bonds(_proposer), 0);
-    assertEq(eboProxy.bonds(_disputer), 0);
+    assertEq(eboProxy.bonds(_proposerA), 0);
+    assertEq(eboProxy.bonds(_disputerA), 0);
     assertEq(eboProxy.bonds(_pledgerA), 0);
     assertEq(eboProxy.bonds(_pledgerB), 0);
     assertEq(eboProxy.bonds(_pledgerC), 0);
@@ -102,10 +102,10 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerWon));
 
     // Check the proposers' balance
-    assertEq(grt.balanceOf(_proposer), 0);
+    assertEq(grt.balanceOf(_proposerA), 0);
 
     // Check the disputers' balance
-    assertEq(grt.balanceOf(_disputer), _proposerAndDisputerStake);
+    assertEq(grt.balanceOf(_disputerA), _proposerAndDisputerStake);
 
     // Check the reward per winning pledge
     assertEq(_queriedDisputeRewardPerWinningPledge, initParams.parameters.pledgeBondSize);
@@ -138,10 +138,10 @@ contract IntegrationResolve is IntegrationBase {
     (,,,,, uint256 _queriedDisputeRewardPerWinningPledge) = eboProxy.disputes(_lastProposalId);
 
     // Proposer's provision
-    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposer, address(eboProxy));
+    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposerA, address(eboProxy));
 
     // Disputer's provision
-    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputer, address(eboProxy));
+    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputerA, address(eboProxy));
 
     // Pledgers' provisions
     IHorizonStaking.Provision memory _pledgerAProvision = horizonStaking.getProvision(_pledgerA, address(eboProxy));
@@ -151,8 +151,8 @@ contract IntegrationResolve is IntegrationBase {
     IHorizonStaking.Provision memory _pledgerEProvision = horizonStaking.getProvision(_pledgerE, address(eboProxy));
 
     // Check the bonders' bonds
-    assertEq(eboProxy.bonds(_proposer), 0);
-    assertEq(eboProxy.bonds(_disputer), 0);
+    assertEq(eboProxy.bonds(_proposerA), 0);
+    assertEq(eboProxy.bonds(_disputerA), 0);
     assertEq(eboProxy.bonds(_pledgerA), 0);
     assertEq(eboProxy.bonds(_pledgerB), 0);
     assertEq(eboProxy.bonds(_pledgerC), 0);
@@ -163,10 +163,10 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerLost));
 
     // Check the proposers' balance
-    assertEq(grt.balanceOf(_proposer), _proposerAndDisputerStake);
+    assertEq(grt.balanceOf(_proposerA), _proposerAndDisputerStake);
 
     // Check the disputers' balance
-    assertEq(grt.balanceOf(_disputer), 0);
+    assertEq(grt.balanceOf(_disputerA), 0);
 
     // Check the reward per winning pledge
     assertEq(_queriedDisputeRewardPerWinningPledge, initParams.parameters.pledgeBondSize);
@@ -199,10 +199,10 @@ contract IntegrationResolve is IntegrationBase {
     (,,,,, uint256 _queriedDisputeRewardPerWinningPledge) = eboProxy.disputes(_lastProposalId);
 
     // Proposer's provision
-    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposer, address(eboProxy));
+    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposerA, address(eboProxy));
 
     // Disputer's provision
-    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputer, address(eboProxy));
+    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputerA, address(eboProxy));
 
     // Pledgers' provisions
     IHorizonStaking.Provision memory _pledgerAProvision = horizonStaking.getProvision(_pledgerA, address(eboProxy));
@@ -212,8 +212,8 @@ contract IntegrationResolve is IntegrationBase {
     IHorizonStaking.Provision memory _pledgerEProvision = horizonStaking.getProvision(_pledgerE, address(eboProxy));
 
     // Check the bonders' bonds
-    assertEq(eboProxy.bonds(_proposer), 0);
-    assertEq(eboProxy.bonds(_disputer), 0);
+    assertEq(eboProxy.bonds(_proposerA), 0);
+    assertEq(eboProxy.bonds(_disputerA), 0);
     assertEq(eboProxy.bonds(_pledgerA), 0);
     assertEq(eboProxy.bonds(_pledgerB), 0);
     assertEq(eboProxy.bonds(_pledgerC), 0);
@@ -224,10 +224,10 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
 
     // Check the proposers' balance
-    assertEq(grt.balanceOf(_proposer), 0);
+    assertEq(grt.balanceOf(_proposerA), 0);
 
     // Check the disputers' balance
-    assertEq(grt.balanceOf(_disputer), 0);
+    assertEq(grt.balanceOf(_disputerA), 0);
 
     // Check the reward per winning pledge
     assertEq(_queriedDisputeRewardPerWinningPledge, 0);
@@ -261,10 +261,10 @@ contract IntegrationResolve is IntegrationBase {
     (,,,,, uint256 _queriedDisputeRewardPerWinningPledge) = eboProxy.disputes(_lastProposalId);
 
     // Proposer's provision
-    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposer, address(eboProxy));
+    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposerA, address(eboProxy));
 
     // Disputer's provision
-    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputer, address(eboProxy));
+    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputerA, address(eboProxy));
 
     // Pledgers' provisions
     IHorizonStaking.Provision memory _pledgerAProvision = horizonStaking.getProvision(_pledgerA, address(eboProxy));
@@ -274,8 +274,8 @@ contract IntegrationResolve is IntegrationBase {
     IHorizonStaking.Provision memory _pledgerEProvision = horizonStaking.getProvision(_pledgerE, address(eboProxy));
 
     // Check the bonders' bonds
-    assertEq(eboProxy.bonds(_proposer), 0);
-    assertEq(eboProxy.bonds(_disputer), 0);
+    assertEq(eboProxy.bonds(_proposerA), 0);
+    assertEq(eboProxy.bonds(_disputerA), 0);
     assertEq(eboProxy.bonds(_pledgerA), 0);
     assertEq(eboProxy.bonds(_pledgerB), 0);
     assertEq(eboProxy.bonds(_pledgerC), 0);
@@ -286,10 +286,10 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
 
     // Check the proposers' balance
-    assertEq(grt.balanceOf(_proposer), 0);
+    assertEq(grt.balanceOf(_proposerA), 0);
 
     // Check the disputers' balance
-    assertEq(grt.balanceOf(_disputer), 0);
+    assertEq(grt.balanceOf(_disputerA), 0);
 
     // Check the reward per winning pledge
     assertEq(_queriedDisputeRewardPerWinningPledge, 0);
@@ -323,10 +323,10 @@ contract IntegrationResolve is IntegrationBase {
     (,,,,, uint256 _queriedDisputeRewardPerWinningPledge) = eboProxy.disputes(_lastProposalId);
 
     // Proposer's provision
-    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposer, address(eboProxy));
+    IHorizonStaking.Provision memory _proposerProvision = horizonStaking.getProvision(_proposerA, address(eboProxy));
 
     // Disputer's provision
-    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputer, address(eboProxy));
+    IHorizonStaking.Provision memory _disputerProvision = horizonStaking.getProvision(_disputerA, address(eboProxy));
 
     // Pledgers' provisions
     IHorizonStaking.Provision memory _pledgerAProvision = horizonStaking.getProvision(_pledgerA, address(eboProxy));
@@ -336,8 +336,8 @@ contract IntegrationResolve is IntegrationBase {
     IHorizonStaking.Provision memory _pledgerEProvision = horizonStaking.getProvision(_pledgerE, address(eboProxy));
 
     // Check the bonders' bonds
-    assertEq(eboProxy.bonds(_proposer), 0);
-    assertEq(eboProxy.bonds(_disputer), 0);
+    assertEq(eboProxy.bonds(_proposerA), 0);
+    assertEq(eboProxy.bonds(_disputerA), 0);
     assertEq(eboProxy.bonds(_pledgerA), 0);
     assertEq(eboProxy.bonds(_pledgerB), 0);
     assertEq(eboProxy.bonds(_pledgerC), 0);
@@ -348,10 +348,10 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
 
     // Check the proposers' balance
-    assertEq(grt.balanceOf(_proposer), 0);
+    assertEq(grt.balanceOf(_proposerA), 0);
 
     // Check the disputers' balance
-    assertEq(grt.balanceOf(_disputer), 0);
+    assertEq(grt.balanceOf(_disputerA), 0);
 
     // Check the reward per winning pledge
     assertEq(_queriedDisputeRewardPerWinningPledge, 0);
