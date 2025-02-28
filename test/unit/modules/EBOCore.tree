@@ -30,7 +30,52 @@ EBOCoreUnit::Dispute
     ├── It should delete the active proposal id from active proposal mapping for the epoch and the chain id
     └── It should create and store the dispute
 
-EBOCoreUnit::Resolve
+EBOCoreUnit::ResolveByPledges
+├── When the proposal is not disputed
+│   └── It should revert
+├── When the pledge window has not passed
+│   └── It should revert
+├── When the pledges for and against are zero
+│   ├── It should emit the DisputeResolved event with the NoResolution status
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer
+│   └── It should set the proposal status to NoResolution
+├── When the resolution status is DisputerWon and the min thawing period has not passed
+│   ├── It should emit the DisputeResolved event with the DisputerWon status
+│   ├── It should slash the pledgers `against` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should slash the proposer and pay the disputer
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   ├── It should set the proposal status to DisputerWon
+│   └── It should set the dispute reward per winning pledge
+├── When the resolution status is DisputerLost and the min thawing period has not passed
+│   ├── It should emit the DisputeResolved event with DisputerLost status
+│   ├── It should slash the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should slash the disputer and pay the proposer
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   ├── It should set the proposal status to DisputerLost
+│   └── It should set the dispute reward per winning pledge
+├── When the resolution status is DisputerWon and the min thawing period has passed
+│   ├── It should emit the DisputeResolved event with NoResolution status
+│   ├── It should unbond the pledgers `for` the dispute
+│   ├── It should unbond the pledgers `against` the dispute
+│   ├── It should unbond the disputer
+│   ├── It should unbond the proposer 
+│   └── It should set the proposal status to NoResolution
+└── When the resolution status is DisputerLost and the min thawing period has passed
+    ├── It should emit the DisputeResolved event with NoResolution status
+    ├── It should unbond the pledgers `for` the dispute
+    ├── It should unbond the pledgers `against` the dispute
+    ├── It should unbond the disputer
+    ├── It should unbond the proposer 
+    └── It should set the proposal status to NoResolution
+
+EBOCoreUnit::ResolveByArbitration
 ├── When the caller is not the arbitrator
 │   └── It should revert
 ├── When the proposal status is not escalated

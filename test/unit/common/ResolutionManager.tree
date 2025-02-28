@@ -1,4 +1,4 @@
-DisputeManagerUnit::ResolveDispute
+ResolutionManagerUnit::Resolve
 ├── When the thawing period has passed
 │   ├── It should unbond the disputer, proposer and pledgers
 │   └── It should emit the DisputeResolved event
@@ -16,13 +16,13 @@ DisputeManagerUnit::ResolveDispute
     ├── It should unbond the disputer, proposer and pledgers
     └── It should emit the DisputeResolved event
 
-DisputeManagerUnit::DisputeWindowHasPassed
+ResolutionManagerUnit::DisputeWindowHasPassed
 ├── When the period has elapsed
 │   └── It should return true
 └── When the period has not elapsed
     └── It should return false
 
-DisputeManagerUnit::PledgeWindowHasPassed
+ResolutionManagerUnit::PledgeWindowHasPassed
 ├── When the period has elapsed
 │   └── It should return true
 └── When the period has not elapsed

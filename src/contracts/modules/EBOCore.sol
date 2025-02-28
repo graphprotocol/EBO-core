@@ -4,13 +4,13 @@ pragma solidity 0.8.26;
 import {IEBOCore} from 'interfaces/modules/IEBOCore.sol';
 
 import {AccessManager} from 'contracts/common/AccessManager.sol';
-import {DisputeManager} from 'contracts/common/DisputeManager.sol';
+import {ResolutionManager} from 'contracts/common/ResolutionManager.sol';
 
 /**
  * @title EBOCore module abstract contract
  * @notice Contains the core logic for EBO
  */
-abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
+abstract contract EBOCore is ResolutionManager, AccessManager, IEBOCore {
   /// @inheritdoc IEBOCore
   function propose(
     uint256 _epoch,
@@ -76,9 +76,56 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
   }
 
   /// @inheritdoc IEBOCore
+  function resolve(uint256 _proposalId) external {
+    Proposal storage _proposal = proposals[_proposalId];
+    Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
+    Dispute storage _dispute = disputes[_proposalId];
+    uint256 _totalPledgesForDispute = _dispute.totalPledgesForDispute;
+    uint256 _totalPledgesAgainstDispute = _dispute.totalPledgesAgainstDispute;
+    ProposalStatus _resolutionStatus;
+
+    if (_proposal.status != ProposalStatus.Disputed) {
+      revert EBOCore_Resolve_ProposalNotDisputed();
+    }
+
+    if (
+      !_pledgeWindowHasPassed({
+        _disputeCreatedAt: _dispute.createdAt,
+        _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
+        _pledgeWindow: _parameters.pledgeWindow,
+        _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
+      })
+    ) {
+      revert EBOCore_Resolve_PledgeWindowNotOver();
+    }
+
+    if (_totalPledgesForDispute == 0 && _totalPledgesAgainstDispute == 0) {
+      _resolutionStatus = ProposalStatus.NoResolution;
+    } else {
+      _resolutionStatus =
+        _totalPledgesForDispute > _totalPledgesAgainstDispute ? ProposalStatus.DisputerWon : ProposalStatus.DisputerLost;
+    }
+
+    _resolve(
+      ResolveParams({
+        proposalId: _proposalId,
+        proposalCreatedAt: _proposal.createdAt,
+        minThawingPeriod: _parameters.minThawingPeriod,
+        proposalBondSize: _parameters.proposalBondSize,
+        pledgeBondSize: _parameters.pledgeBondSize,
+        proposer: _proposal.proposer,
+        disputer: _dispute.disputer,
+        totalPledgesForDispute: _totalPledgesForDispute,
+        totalPledgesAgainstDispute: _totalPledgesAgainstDispute,
+        resolutionStatus: _resolutionStatus
+      })
+    );
+  }
+
+  /// @inheritdoc IEBOCore
   function resolve(uint256 _proposalId, ProposalStatus _resolutionStatus) external onlyArbitrator {
     Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != ProposalStatus.Escalated) revert EBOCore_Resolve_ProposalNotEscalated();
+    if (_proposal.status != ProposalStatus.Escalated) revert EBOCore_Resolve_DisputeNotEscalated();
 
     if (
       _resolutionStatus != ProposalStatus.DisputerWon && _resolutionStatus != ProposalStatus.DisputerLost
@@ -88,8 +135,8 @@ abstract contract EBOCore is DisputeManager, AccessManager, IEBOCore {
     Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
     Dispute storage _dispute = disputes[_proposalId];
 
-    _resolveDispute(
-      ResolveDisputeParams({
+    _resolve(
+      ResolveParams({
         proposalId: _proposalId,
         proposalCreatedAt: _proposal.createdAt,
         minThawingPeriod: _parameters.minThawingPeriod,

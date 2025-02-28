@@ -282,17 +282,17 @@ contract IntegrationBase is Deploy, TestHelpers {
     _lastPledgeTimestamp = block.timestamp;
   }
 
-  function _settleDispute(uint256 _proposalId) internal {
-    eboProxy.settleDispute(_proposalId);
+  function _resolve(uint256 _proposalId) internal {
+    eboProxy.resolve(_proposalId);
   }
 
-  function _resolveDispute(uint256 _proposalId, IEBOStorage.ProposalStatus _resolutionStatus) internal {
+  function _resolve(uint256 _proposalId, IEBOStorage.ProposalStatus _resolutionStatus) internal {
     vm.prank(arbitrator);
     eboProxy.resolve(_proposalId, _resolutionStatus);
   }
 
-  function _claimEscalationReward(uint256 _proposalId, address _pledger) internal {
-    eboProxy.claimEscalationReward(_proposalId, _pledger);
+  function _claimPledgeReward(uint256 _proposalId, address _pledger) internal {
+    eboProxy.claimPledgeReward(_proposalId, _pledger);
   }
 
   function _finalize(uint256 _proposalId) internal {
@@ -432,53 +432,14 @@ contract SanityChecks is IntegrationBase {
     assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.Finalized));
   }
 
-  function test_ResolveSanityCheck() public {
-    _propose(ETHEREUM_CHAIN_ID);
-    _dispute(_lastProposalId);
-
-    _pledgeForDispute(_lastProposalId, _pledgerA);
-    _pledgeAgainstDispute(_lastProposalId, _pledgerB);
-
-    _pledgeForDispute(_lastProposalId, _pledgerA);
-    _pledgeAgainstDispute(_lastProposalId, _pledgerB);
-
-    // Last pledge for reaching the max number of pledges for both sides of the dispute
-    _pledgeForDispute(_lastProposalId, _pledgerA);
-
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
-
-    (
-      uint256 _queriedEpoch,
-      string memory _queriedChainId,
-      uint256 _queriedBlockNumber,
-      address _queriedProposer,
-      uint256 _queriedProposalCreatedAt,
-      uint256 _queriedParametersSnapshotId,
-      IEBOStorage.ProposalStatus _queriedProposalStatus
-    ) = eboProxy.proposals(_lastProposalId);
-
-    assertEq(_queriedEpoch, _lastProposalEpoch);
-    assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
-    assertEq(_queriedBlockNumber, block.number);
-    assertEq(_queriedProposer, _proposerA);
-    assertEq(_queriedProposalCreatedAt, block.timestamp);
-    assertEq(_queriedParametersSnapshotId, 1);
-    assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerWon));
-    assertEq(grt.balanceOf(_disputerA), _proposerAndDisputerStake);
-
-    // Claim escalation reward
-    _claimEscalationReward(_lastProposalId, _pledgerA);
-    assertEq(grt.balanceOf(_pledgerA), _pledgerStake);
-  }
-
-  function test_SettleDisputeSanityCheck() public {
+  function test_ResolveByPledgesSanityCheck() public {
     _propose(ETHEREUM_CHAIN_ID);
     _dispute(_lastProposalId);
     _pledgeForDispute(_lastProposalId, _pledgerA);
     _pledgeAgainstDispute(_lastProposalId, _pledgerB);
 
     vm.warp(block.timestamp + initParams.parameters.pledgeWindow);
-    _settleDispute(_lastProposalId);
+    _resolve(_lastProposalId);
 
     (
       uint256 _queriedEpoch,
@@ -500,9 +461,48 @@ contract SanityChecks is IntegrationBase {
 
     assertEq(grt.balanceOf(_proposerA), _proposerAndDisputerStake);
 
-    // Claim escalation reward
-    _claimEscalationReward(_lastProposalId, _pledgerB);
+    // Claim pledge reward
+    _claimPledgeReward(_lastProposalId, _pledgerB);
     assertEq(grt.balanceOf(_pledgerB), initParams.parameters.pledgeBondSize);
+  }
+
+  function test_ResolveByArbitrationSanityCheck() public {
+    _propose(ETHEREUM_CHAIN_ID);
+    _dispute(_lastProposalId);
+
+    _pledgeForDispute(_lastProposalId, _pledgerA);
+    _pledgeAgainstDispute(_lastProposalId, _pledgerB);
+
+    _pledgeForDispute(_lastProposalId, _pledgerA);
+    _pledgeAgainstDispute(_lastProposalId, _pledgerB);
+
+    // Last pledge for reaching the max number of pledges for both sides of the dispute
+    _pledgeForDispute(_lastProposalId, _pledgerA);
+
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
+
+    (
+      uint256 _queriedEpoch,
+      string memory _queriedChainId,
+      uint256 _queriedBlockNumber,
+      address _queriedProposer,
+      uint256 _queriedProposalCreatedAt,
+      uint256 _queriedParametersSnapshotId,
+      IEBOStorage.ProposalStatus _queriedProposalStatus
+    ) = eboProxy.proposals(_lastProposalId);
+
+    assertEq(_queriedEpoch, _lastProposalEpoch);
+    assertEq(_queriedChainId, ETHEREUM_CHAIN_ID);
+    assertEq(_queriedBlockNumber, block.number);
+    assertEq(_queriedProposer, _proposerA);
+    assertEq(_queriedProposalCreatedAt, block.timestamp);
+    assertEq(_queriedParametersSnapshotId, 1);
+    assertEq(uint8(_queriedProposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerWon));
+    assertEq(grt.balanceOf(_disputerA), _proposerAndDisputerStake);
+
+    // Claim pledge reward
+    _claimPledgeReward(_lastProposalId, _pledgerA);
+    assertEq(grt.balanceOf(_pledgerA), _pledgerStake);
   }
 
   function test_AmendEpochBlockSanityCheck() public {

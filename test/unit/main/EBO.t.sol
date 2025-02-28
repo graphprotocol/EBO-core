@@ -13,7 +13,7 @@ import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 import {IEBOConfig} from 'interfaces/modules/IEBOConfig.sol';
 import {IEBOCore} from 'interfaces/modules/IEBOCore.sol';
-import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.sol';
+import {IEBOPledge} from 'interfaces/modules/IEBOPledge.sol';
 
 import {IEpochManager} from 'interfaces/external/IEpochManager.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
@@ -375,13 +375,18 @@ contract EBOUnit is EBOTestHelpers {
     eboProxy.dispute(_proposalId, _serviceProvider);
   }
 
-  function test_ResolveWhenCalled(uint256 _proposalId, uint8 _status) external {
+  function test_ResolveByPledgesWhenCalled(uint256 _proposalId) external {
+    // It should delegate to the EBO implementation
+    _mockAndExpect(address(ebo), abi.encodeWithSignature('resolve(uint256)', _proposalId), '');
+
+    eboProxy.resolve(_proposalId);
+  }
+
+  function test_ResolveByArbitrationWhenCalled(uint256 _proposalId, uint8 _status) external {
     // It should delegate to the EBO implementation
     _status = uint8(_bound(_status, 0, 7));
 
-    _mockAndExpect(
-      address(ebo), abi.encodeCall(IEBOCore.resolve, (_proposalId, IEBOStorage.ProposalStatus(_status))), ''
-    );
+    _mockAndExpect(address(ebo), abi.encodeWithSignature('resolve(uint256,uint8)', _proposalId, _status), '');
 
     eboProxy.resolve(_proposalId, IEBOStorage.ProposalStatus(_status));
   }
@@ -400,36 +405,25 @@ contract EBOUnit is EBOTestHelpers {
     eboProxy.amendEpochBlock(_epoch, _blockNumber);
   }
 
-  function test_ClaimEscalationRewardWhenCalled(uint256 _proposalId, address _pledger) external {
+  function test_ClaimPledgeRewardWhenCalled(uint256 _proposalId, address _pledger) external {
     // It should delegate to the EBO implementation
-    _mockAndExpect(
-      address(ebo), abi.encodeCall(IEBODisputeEscalation.claimEscalationReward, (_proposalId, _pledger)), ''
-    );
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOPledge.claimPledgeReward, (_proposalId, _pledger)), '');
 
-    eboProxy.claimEscalationReward(_proposalId, _pledger);
+    eboProxy.claimPledgeReward(_proposalId, _pledger);
   }
 
   function test_PledgeForDisputeWhenCalled(uint256 _proposalId, address _pledger) external {
     // It should delegate to the EBO implementation
-    _mockAndExpect(address(ebo), abi.encodeCall(IEBODisputeEscalation.pledgeForDispute, (_proposalId, _pledger)), '');
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOPledge.pledgeForDispute, (_proposalId, _pledger)), '');
 
     eboProxy.pledgeForDispute(_proposalId, _pledger);
   }
 
   function test_PledgeAgainstDisputeWhenCalled(uint256 _proposalId, address _pledger) external {
     // It should delegate to the EBO implementation
-    _mockAndExpect(
-      address(ebo), abi.encodeCall(IEBODisputeEscalation.pledgeAgainstDispute, (_proposalId, _pledger)), ''
-    );
+    _mockAndExpect(address(ebo), abi.encodeCall(IEBOPledge.pledgeAgainstDispute, (_proposalId, _pledger)), '');
 
     eboProxy.pledgeAgainstDispute(_proposalId, _pledger);
-  }
-
-  function test_SettleDisputeWhenCalled(uint256 _proposalId) external {
-    // It should delegate to the EBO implementation
-    _mockAndExpect(address(ebo), abi.encodeCall(IEBODisputeEscalation.settleDispute, (_proposalId)), '');
-
-    eboProxy.settleDispute(_proposalId);
   }
 
   function test_SetArbitratorWhenCalled(address _arbitrator) external {

@@ -5,10 +5,10 @@ import {IBondManager} from 'interfaces/common/IBondManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 
 /**
- * @title IDisputeManager
- * @notice Interface for the DisputeManager abstract contract
+ * @title IResolutionManager
+ * @notice Interface for the ResolutionManager abstract contract
  */
-interface IDisputeManager is IBondManager {
+interface IResolutionManager is IBondManager {
   /*///////////////////////////////////////////////////////////////
                               STRUCTS
   //////////////////////////////////////////////////////////////*/
@@ -26,7 +26,7 @@ interface IDisputeManager is IBondManager {
    * @param disputer The disputer of the proposal
    * @param resolutionStatus The status of the resolution
    */
-  struct ResolveDisputeParams {
+  struct ResolveParams {
     uint256 proposalId;
     uint256 proposalCreatedAt;
     uint256 minThawingPeriod;

@@ -11,7 +11,7 @@ import {IAccessManager} from 'src/interfaces/common/IAccessManager.sol';
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
 import {IEBOCore} from 'src/interfaces/modules/IEBOCore.sol';
 
-contract IntegrationResolve is IntegrationBase {
+contract IntegrationResolveByArbitration is IntegrationBase {
   function setUp() public override {
     super.setUp();
 
@@ -39,14 +39,14 @@ contract IntegrationResolve is IntegrationBase {
     // The dispute is escalated after the last pledge
   }
 
-  function test_Revert_NotArbitrator() public {
+  function test_ResolveByArbitration_Revert_NotArbitrator() public {
     vm.expectRevert(IAccessManager.AccessManager_OnlyArbitrator_NotArbitrator.selector);
 
     // Call resolve as a non-arbitrator
     eboProxy.resolve(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
   }
 
-  function test_Revert_ProposalNotEscalated() public {
+  function test_ResolveByArbitration_Revert_DisputeNotEscalated() public {
     // Create a new proposal
     _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _proposerB);
 
@@ -54,21 +54,21 @@ contract IntegrationResolve is IntegrationBase {
     _dispute(_lastProposalId, _disputerB);
 
     // Call resolve on the new active proposal
-    vm.expectRevert(IEBOCore.EBOCore_Resolve_ProposalNotEscalated.selector);
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_DisputeNotEscalated.selector);
 
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
   }
 
-  function test_Revert_InvalidStatus() public {
+  function test_ResolveByArbitration_Revert_InvalidStatus() public {
     vm.expectRevert(IEBOCore.EBOCore_Resolve_InvalidStatus.selector);
 
     // Call resolve with an invalid resolution status
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.Finalized);
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.Finalized);
   }
 
-  function test_Resolve_DisputerWon() public {
+  function test_ResolveByArbitration_DisputerWon() public {
     // Call resolve with the DisputerWon status
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     uint256 _slashedPledgerProvisionAmount = _pledgerStake - initParams.parameters.pledgeBondSize * 2;
 
@@ -129,9 +129,9 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), initParams.parameters.pledgeBondSize * 4);
   }
 
-  function test_Resolve_DisputerLost() public {
+  function test_ResolveByArbitration_DisputerLost() public {
     // Call resolve with the DisputerLost status
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_lastProposalId);
 
@@ -190,9 +190,9 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), initParams.parameters.pledgeBondSize * 4);
   }
 
-  function test_Resolve_NoResolution() public {
+  function test_ResolveByArbitration_NoResolution() public {
     // Call resolve with the NoResolution status
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.NoResolution);
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_lastProposalId);
 
@@ -249,12 +249,12 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), 0);
   }
 
-  function test_Resolve_DisputerWon_MinThawingPeriodPassed_NoResolutionForced() public {
+  function test_ResolveByArbitration_DisputerWon_MinThawingPeriodPassed_NoResolutionForced() public {
     // Elapse the min thawing period
     vm.warp(block.timestamp + initParams.parameters.minThawingPeriod + 1);
 
     // Call resolve with the DisputerWon status
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_lastProposalId);
 
@@ -311,12 +311,12 @@ contract IntegrationResolve is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), 0);
   }
 
-  function test_Resolve_DisputerLost_MinThawingPeriodPassed_NoResolutionForced() public {
+  function test_ResolveByArbitration_DisputerLost_MinThawingPeriodPassed_NoResolutionForced() public {
     // Elapse the min thawing period
     vm.warp(block.timestamp + initParams.parameters.minThawingPeriod + 1);
 
     // Call resolve with the DisputerLost status
-    _resolveDispute(_lastProposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    _resolve(_lastProposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_lastProposalId);
 

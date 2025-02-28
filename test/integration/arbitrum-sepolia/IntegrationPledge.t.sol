@@ -8,7 +8,7 @@ import {IAccessManager} from 'src/interfaces/common/IAccessManager.sol';
 import {IBondManager} from 'src/interfaces/common/IBondManager.sol';
 
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
-import {IEBODisputeEscalation} from 'src/interfaces/modules/IEBODisputeEscalation.sol';
+import {IEBOPledge} from 'src/interfaces/modules/IEBOPledge.sol';
 
 contract IntegrationPledge is IntegrationBase {
   uint256 internal _pledgeMaxTimeBeforeExpiration;
@@ -43,33 +43,33 @@ contract IntegrationPledge is IntegrationBase {
     // Create a new proposal
     _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch, _proposerB);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_ProposalNotDisputed.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_ProposalNotDisputed.selector);
 
     // Pledge for a dispute when the proposal is not disputed
     _pledgeForDispute(_lastProposalId, _pledgerA);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_ProposalNotDisputed.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_ProposalNotDisputed.selector);
 
     // Pledge against a dispute when the proposal is not disputed
     _pledgeAgainstDispute(_lastProposalId, _pledgerA);
   }
 
-  function test_Pledge_Revert_EscalationOver_PledgeWindowOver() public {
+  function test_Pledge_Revert_PledgeWindowOver_PledgeWindowOver() public {
     // Elapse the pledge window
     vm.warp(_lastDisputeCreatedAt + initParams.parameters.pledgeWindow);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_EscalationOver.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_PledgeWindowOver.selector);
 
     // Pledge for the dispute when the pledge window has passed
     _pledgeForDispute(_lastProposalId, _pledgerA);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_EscalationOver.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_PledgeWindowOver.selector);
 
     // Pledge against the dispute when the pledge window has passed
     _pledgeAgainstDispute(_lastProposalId, _pledgerA);
   }
 
-  function test_PledgeAgainstDispute_Revert_EscalationOver_PledgeRefreshWindowOver() public {
+  function test_PledgeAgainstDispute_Revert_PledgeWindowOver_PledgeRefreshWindowOver() public {
     // Advance close to the pledge window expiration
     vm.warp(_lastDisputeCreatedAt + _pledgeMaxTimeBeforeExpiration);
 
@@ -79,13 +79,13 @@ contract IntegrationPledge is IntegrationBase {
     // Elapse the pledge refresh window
     vm.warp(_lastPledgeTimestamp + initParams.parameters.pledgeRefreshWindow);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_EscalationOver.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_PledgeWindowOver.selector);
 
     // Pledge against the dispute when the pledge refresh window has passed
     _pledgeAgainstDispute(_lastProposalId, _pledgerA);
   }
 
-  function test_PledgeForDispute_Revert_EscalationOver_PledgeRefreshWindowOver() public {
+  function test_PledgeForDispute_Revert_PledgeWindowOver_PledgeRefreshWindowOver() public {
     // Advance close to the pledge window expiration
     vm.warp(_lastDisputeCreatedAt + _pledgeMaxTimeBeforeExpiration);
 
@@ -95,7 +95,7 @@ contract IntegrationPledge is IntegrationBase {
     // Elapse the pledge refresh window
     vm.warp(_lastPledgeTimestamp + initParams.parameters.pledgeRefreshWindow);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_EscalationOver.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_PledgeWindowOver.selector);
 
     // Pledge for the dispute when the pledge refresh window has passed
     _pledgeForDispute(_lastProposalId, _pledgerA);
@@ -105,7 +105,7 @@ contract IntegrationPledge is IntegrationBase {
     // Pledge for the dispute
     _pledgeForDispute(_lastProposalId, _pledgerA);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_CannotPledgeIfWinning.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_CannotPledgeIfWinning.selector);
 
     // Pledge for the dispute when it's winning side of the dispute
     _pledgeForDispute(_lastProposalId, _pledgerA);
@@ -113,7 +113,7 @@ contract IntegrationPledge is IntegrationBase {
     // Pledge against the dispute and make it the dispute winning side
     _pledgeAgainstDispute(_lastProposalId, _pledgerB);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_Pledge_CannotPledgeIfWinning.selector);
+    vm.expectRevert(IEBOPledge.EBOPledge_Pledge_CannotPledgeIfWinning.selector);
 
     // Pledge against the dispute when it's winning side of the dispute
     _pledgeAgainstDispute(_lastProposalId, _pledgerA);
@@ -327,7 +327,7 @@ contract IntegrationPledge is IntegrationBase {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.Disputed));
   }
 
-  function test_Pledge_MaxLifecycleTime_Escalated() public {
+  function test_Pledge_MaxEscalatedLifecycleTime() public {
     uint256 _notFirstPledgeAmount = initParams.parameters.pledgeBondSize * 2;
     uint256 _refreshMaxTimeBeforeExpiration = initParams.parameters.pledgeRefreshWindow - 1;
     // Dispute window was stretched to the max in the setUp

@@ -1,4 +1,4 @@
-EBODisputeEscalationUnit::ClaimEscalationReward
+EBOPledgeUnit::ClaimPledgeReward
 ├── When the proposal status is neither DisputerWon nor DisputerLost
 │   └── It should revert
 ├── When the pledger already claimed
@@ -8,13 +8,13 @@ EBODisputeEscalationUnit::ClaimEscalationReward
 ├── When all the preconditions are met and the status is DisputerWon
 │   ├── It should update the pledger claimed mapping
 │   ├── It should transfer the reward to the winning pledger
-│   └── It should emit the EscalationRewardClaimed event
+│   └── It should emit the PledgeRewardClaimed event
 └── When all the preconditions are met and the status is DisputerLost
     ├── It should update the pledger claimed mapping
     ├── It should transfer the reward to the winning pledger
-    └── It should emit the EscalationRewardClaimed event
+    └── It should emit the PledgeRewardClaimed event
 
-EBODisputeEscalationUnit::PledgeForDispute
+EBOPledgeUnit::PledgeForDispute
 ├── When the caller is not a valid operator
 │   └── It should revert
 ├── When the proposal is not disputed
@@ -47,7 +47,7 @@ EBODisputeEscalationUnit::PledgeForDispute
     ├── It should update the pledger pledges number
     └── It should update the proposal status to Escalated
 
-EBODisputeEscalationUnit::PledgeAgainstDispute
+EBOPledgeUnit::PledgeAgainstDispute
 ├── When the caller is not a valid operator
 │   └── It should revert
 ├── When the proposal is not disputed
@@ -79,48 +79,3 @@ EBODisputeEscalationUnit::PledgeAgainstDispute
     ├── It should update the dispute number of pledgers `against`
     ├── It should update the pledger pledges number
     └── It should update the proposal status to Escalated
-
-EBODisputeEscalationUnit::SettleDispute
-├── When the proposal is not disputed
-│   └── It should revert
-├── When the pledge window has not passed
-│   └── It should revert
-├── When the pledges for and against are zero
-│   ├── It should emit the DisputeResolved event with the NoResolution status
-│   ├── It should unbond the disputer
-│   ├── It should unbond the proposer
-│   └── It should set the proposal status to NoResolution
-├── When the resolution status is DisputerWon and the min thawing period has not passed
-│   ├── It should emit the DisputeResolved event with the DisputerWon status
-│   ├── It should slash the pledgers `against` the dispute
-│   ├── It should unbond the pledgers `against` the dispute
-│   ├── It should unbond the pledgers `for` the dispute
-│   ├── It should slash the proposer and pay the disputer
-│   ├── It should unbond the disputer
-│   ├── It should unbond the proposer 
-│   ├── It should set the proposal status to DisputerWon
-│   └── It should set the dispute reward per winning pledge
-├── When the resolution status is DisputerLost and the min thawing period has not passed
-│   ├── It should emit the DisputeResolved event with DisputerLost status
-│   ├── It should slash the pledgers `for` the dispute
-│   ├── It should unbond the pledgers `for` the dispute
-│   ├── It should unbond the pledgers `against` the dispute
-│   ├── It should slash the disputer and pay the proposer
-│   ├── It should unbond the disputer
-│   ├── It should unbond the proposer 
-│   ├── It should set the proposal status to DisputerLost
-│   └── It should set the dispute reward per winning pledge
-├── When the resolution status is DisputerWon and the min thawing period has passed
-│   ├── It should emit the DisputeResolved event with NoResolution status
-│   ├── It should unbond the pledgers `for` the dispute
-│   ├── It should unbond the pledgers `against` the dispute
-│   ├── It should unbond the disputer
-│   ├── It should unbond the proposer 
-│   └── It should set the proposal status to NoResolution
-└── When the resolution status is DisputerLost and the min thawing period has passed
-    ├── It should emit the DisputeResolved event with NoResolution status
-    ├── It should unbond the pledgers `for` the dispute
-    ├── It should unbond the pledgers `against` the dispute
-    ├── It should unbond the disputer
-    ├── It should unbond the proposer 
-    └── It should set the proposal status to NoResolution

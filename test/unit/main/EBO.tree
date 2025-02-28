@@ -54,7 +54,11 @@ EBOUnit::Dispute
 └── When called
     └── It should delegate to the EBO implementation
 
-EBOUnit::Resolve
+EBOUnit::ResolveByPledges
+└── When called
+    └── It should delegate to the EBO implementation
+
+EBOUnit::ResolveByArbitration
 └── When called
     └── It should delegate to the EBO implementation
 
@@ -66,7 +70,7 @@ EBOUnit::AmendEpochBlock
 └── When called
     └── It should delegate to the EBO implementation
 
-EBOUnit::ClaimEscalationReward
+EBOUnit::ClaimPledgeReward
 └── When called
     └── It should delegate to the EBO implementation
 
@@ -75,10 +79,6 @@ EBOUnit::PledgeForDispute
     └── It should delegate to the EBO implementation
 
 EBOUnit::PledgeAgainstDispute
-└── When called
-    └── It should delegate to the EBO implementation
-
-EBOUnit::SettleDispute
 └── When called
     └── It should delegate to the EBO implementation
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {DisputeManager, IDisputeManager} from 'contracts/common/DisputeManager.sol';
+import {IResolutionManager, ResolutionManager} from 'contracts/common/ResolutionManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 
@@ -9,11 +9,11 @@ import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
 import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
 /**
- * @title DisputeManager unit tests
+ * @title ResolutionManager unit tests
  */
-contract DisputeManagerUnit is EBOTestHelpers {
+contract ResolutionManagerUnit is EBOTestHelpers {
   // Contracts
-  DisputeManagerForTest public disputeManager;
+  ResolutionManagerForTest public resolutionManager;
 
   function setUp() public override {
     pledgerFor = makeAddr('pledgerFor');
@@ -21,13 +21,13 @@ contract DisputeManagerUnit is EBOTestHelpers {
     proposer = makeAddr('proposer');
     disputer = makeAddr('disputer');
 
-    disputeManager = new DisputeManagerForTest();
+    resolutionManager = new ResolutionManagerForTest();
 
     // Set up the contract storage
-    disputeManager.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
+    resolutionManager.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
   }
 
-  function test_ResolveDisputeWhenTheThawingPeriodHasPassed(
+  function test_ResolveWhenTheThawingPeriodHasPassed(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
@@ -53,10 +53,10 @@ contract DisputeManagerUnit is EBOTestHelpers {
       maxNumberOfPledges: 0
     });
 
-    disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
+    resolutionManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
 
-    // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest({
+    // Set the proposal, dispute, and pledges
+    resolutionManager.setProposalForTest({
       _proposalId: _proposalId,
       _proposal: IEBOStorage.Proposal({
         epoch: 0,
@@ -69,9 +69,9 @@ contract DisputeManagerUnit is EBOTestHelpers {
       })
     });
 
-    disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
-    disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
-    disputeManager.setDisputeForTest({
+    resolutionManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
+    resolutionManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
+    resolutionManager.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: _proposalCreatedAt,
@@ -80,12 +80,12 @@ contract DisputeManagerUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     // When the thawing period has passed
     vm.warp(_proposalCreatedAt + _minThawingPeriod + 1);
 
-    disputeManager.disputeResolved(
+    resolutionManager.resolve(
       _proposalId,
       _proposalCreatedAt,
       _parameters.minThawingPeriod,
@@ -106,7 +106,7 @@ contract DisputeManagerUnit is EBOTestHelpers {
     });
   }
 
-  function test_ResolveDisputeWhenTheResolutionStatusIsNoResolution(
+  function test_ResolveWhenTheResolutionStatusIsNoResolution(
     uint256 _proposalId,
     uint256 _pledgesForDispute,
     uint256 _pledgesAgainstDispute,
@@ -128,10 +128,10 @@ contract DisputeManagerUnit is EBOTestHelpers {
       maxNumberOfPledges: 0
     });
 
-    disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
+    resolutionManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
 
-    // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest({
+    // Set the proposal, dispute, and pledges
+    resolutionManager.setProposalForTest({
       _proposalId: _proposalId,
       _proposal: IEBOStorage.Proposal({
         epoch: 0,
@@ -144,9 +144,9 @@ contract DisputeManagerUnit is EBOTestHelpers {
       })
     });
 
-    disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
-    disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
-    disputeManager.setDisputeForTest({
+    resolutionManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
+    resolutionManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
+    resolutionManager.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: 0,
@@ -155,10 +155,10 @@ contract DisputeManagerUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     // When the resolution status is NoResolution
-    disputeManager.disputeResolved(
+    resolutionManager.resolve(
       _proposalId,
       block.timestamp,
       _parameters.minThawingPeriod,
@@ -179,7 +179,7 @@ contract DisputeManagerUnit is EBOTestHelpers {
     });
   }
 
-  function test_ResolveDisputeWhenTheResolutionStatusIsDisputerWon(
+  function test_ResolveWhenTheResolutionStatusIsDisputerWon(
     uint256 _proposalId,
     uint256 _pledgeBondSize,
     uint256 _proposalBondSize,
@@ -204,10 +204,10 @@ contract DisputeManagerUnit is EBOTestHelpers {
       maxNumberOfPledges: 0
     });
 
-    disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
+    resolutionManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
 
-    // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest({
+    // Set the proposal, dispute, and pledges
+    resolutionManager.setProposalForTest({
       _proposalId: _proposalId,
       _proposal: IEBOStorage.Proposal({
         epoch: 0,
@@ -219,20 +219,20 @@ contract DisputeManagerUnit is EBOTestHelpers {
         status: IEBOStorage.ProposalStatus.Disputed
       })
     });
-    disputeManager.setDisputeForTest({
+    resolutionManager.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: 0,
       _lastPledgeTimestamp: 0
     });
-    disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
-    disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
+    resolutionManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
+    resolutionManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
 
     // It should slash the pledgers `against` the dispute
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(
-        IHorizonStaking.slash.selector, pledgerAgainst, _pledgeBondSize, _pledgeBondSize, address(disputeManager)
+        IHorizonStaking.slash.selector, pledgerAgainst, _pledgeBondSize, _pledgeBondSize, address(resolutionManager)
       ),
       abi.encode(true)
     );
@@ -246,10 +246,10 @@ contract DisputeManagerUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     // When the resolution status is DisputerWon
-    disputeManager.disputeResolved(
+    resolutionManager.resolve(
       _proposalId,
       block.timestamp,
       _parameters.minThawingPeriod,
@@ -266,7 +266,7 @@ contract DisputeManagerUnit is EBOTestHelpers {
     _checkAsserts(_proposalId, IEBOStorage.ProposalStatus.DisputerWon, _rewardPerWinningPledge);
   }
 
-  function test_ResolveDisputeWhenTheResolutionStatusIsDisputerLost(
+  function test_ResolveWhenTheResolutionStatusIsDisputerLost(
     uint256 _proposalId,
     uint256 _pledgeBondSize,
     uint256 _proposalBondSize,
@@ -290,10 +290,10 @@ contract DisputeManagerUnit is EBOTestHelpers {
       pledgeRefreshWindow: 0,
       maxNumberOfPledges: 0
     });
-    disputeManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
+    resolutionManager.setParametersForTest({_snapshotId: 0, _parameters: _parameters});
 
-    // Set the proposal, pledges, disputer, dispute, and bond escalation
-    disputeManager.setProposalForTest({
+    // Set the proposal, dispute, and pledges
+    resolutionManager.setProposalForTest({
       _proposalId: _proposalId,
       _proposal: IEBOStorage.Proposal({
         epoch: 0,
@@ -305,20 +305,20 @@ contract DisputeManagerUnit is EBOTestHelpers {
         status: IEBOStorage.ProposalStatus.Disputed
       })
     });
-    disputeManager.setDisputeForTest({
+    resolutionManager.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
       _createdAt: 0,
       _lastPledgeTimestamp: 0
     });
-    disputeManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
-    disputeManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
+    resolutionManager.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, _pledgesAgainstDispute);
+    resolutionManager.setPledgesForDisputeForTest(_proposalId, pledgerFor, _pledgesForDispute);
 
     // It should slash the pledgers `for` the dispute
     _mockAndExpect(
       address(horizonStaking),
       abi.encodeWithSelector(
-        IHorizonStaking.slash.selector, pledgerFor, _pledgeBondSize, _pledgeBondSize, address(disputeManager)
+        IHorizonStaking.slash.selector, pledgerFor, _pledgeBondSize, _pledgeBondSize, address(resolutionManager)
       ),
       abi.encode(true)
     );
@@ -332,10 +332,10 @@ contract DisputeManagerUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     // When the resolution status is DisputerLost
-    disputeManager.disputeResolved(
+    resolutionManager.resolve(
       _proposalId,
       block.timestamp,
       _parameters.minThawingPeriod,
@@ -363,7 +363,7 @@ contract DisputeManagerUnit is EBOTestHelpers {
     vm.warp(block.timestamp + _disputeWindow + _proposalCreatedAt + 1);
 
     // It should return true
-    assertEq(disputeManager.disputeWindowHasPassed(_proposalCreatedAt, _disputeWindow), true);
+    assertEq(resolutionManager.disputeWindowHasPassed(_proposalCreatedAt, _disputeWindow), true);
   }
 
   function test_DisputeWindowHasPassedWhenThePeriodHasNotElapsed(
@@ -375,7 +375,7 @@ contract DisputeManagerUnit is EBOTestHelpers {
     _disputeWindow = bound(_disputeWindow, 1, type(uint32).max);
 
     // It should return false
-    assertEq(disputeManager.disputeWindowHasPassed(_proposalCreatedAt, _disputeWindow), false);
+    assertEq(resolutionManager.disputeWindowHasPassed(_proposalCreatedAt, _disputeWindow), false);
   }
 
   function test_PledgeWindowHasPassedWhenThePeriodHasElapsed() external {
@@ -387,7 +387,7 @@ contract DisputeManagerUnit is EBOTestHelpers {
 
     // It should return true
     assertEq(
-      disputeManager.escalationTimeHasPassed({
+      resolutionManager.pledgeWindowHasPassed({
         _disputeCreatedAt: _dispute.createdAt,
         _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
         _pledgeWindow: _parameters.pledgeWindow,
@@ -414,7 +414,7 @@ contract DisputeManagerUnit is EBOTestHelpers {
 
     // It should return false
     assertEq(
-      disputeManager.escalationTimeHasPassed({
+      resolutionManager.pledgeWindowHasPassed({
         _disputeCreatedAt: _dispute.createdAt,
         _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
         _pledgeWindow: _parameters.pledgeWindow,
@@ -435,33 +435,33 @@ contract DisputeManagerUnit is EBOTestHelpers {
     IEBOStorage.ProposalStatus _expectedStatus,
     uint256 _expectedRewardPerWinningPledge
   ) internal view {
-    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = disputeManager.proposals(_proposalId);
-    (,,,,, uint256 _rewardPerWinningPledge) = disputeManager.disputes(_proposalId);
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = resolutionManager.proposals(_proposalId);
+    (,,,,, uint256 _rewardPerWinningPledge) = resolutionManager.disputes(_proposalId);
 
     assertEq(uint8(_proposalStatus), uint8(_expectedStatus));
 
     // After the dispute is resolved, the disputer and proposer should have 0 bonds
-    assertEq(disputeManager.bonds(disputer), 0);
-    assertEq(disputeManager.bonds(proposer), 0);
+    assertEq(resolutionManager.bonds(disputer), 0);
+    assertEq(resolutionManager.bonds(proposer), 0);
 
     // After the dispute is resolved, the pledgers should have 0 bonds
-    address[] memory _pledgersForDispute = disputeManager.pledgersForDisputeForTest(_proposalId);
-    address[] memory _pledgersAgainstDispute = disputeManager.pledgersAgainstDisputeForTest(_proposalId);
+    address[] memory _pledgersForDispute = resolutionManager.pledgersForDispute(_proposalId);
+    address[] memory _pledgersAgainstDispute = resolutionManager.pledgersAgainstDispute(_proposalId);
 
     for (uint256 _i = 0; _i < _pledgersForDispute.length; _i++) {
-      assertEq(disputeManager.bonds(_pledgersForDispute[_i]), 0);
+      assertEq(resolutionManager.bonds(_pledgersForDispute[_i]), 0);
     }
 
     for (uint256 _i = 0; _i < _pledgersAgainstDispute.length; _i++) {
-      assertEq(disputeManager.bonds(_pledgersAgainstDispute[_i]), 0);
+      assertEq(resolutionManager.bonds(_pledgersAgainstDispute[_i]), 0);
     }
 
     assertEq(_rewardPerWinningPledge, _expectedRewardPerWinningPledge);
   }
 }
 
-contract DisputeManagerForTest is DisputeManager, EBOStorageHelper {
-  function disputeResolved(
+contract ResolutionManagerForTest is ResolutionManager, EBOStorageHelper {
+  function resolve(
     uint256 _proposalId,
     uint256 _proposalCreatedAt,
     uint256 _minThawingPeriod,
@@ -473,8 +473,8 @@ contract DisputeManagerForTest is DisputeManager, EBOStorageHelper {
     uint256 _totalPledgesAgainstDispute,
     IEBOStorage.ProposalStatus _resolutionStatus
   ) external {
-    _resolveDispute(
-      ResolveDisputeParams({
+    _resolve(
+      ResolveParams({
         proposalCreatedAt: _proposalCreatedAt,
         minThawingPeriod: _minThawingPeriod,
         proposalBondSize: _proposalBondSize,
@@ -496,7 +496,7 @@ contract DisputeManagerForTest is DisputeManager, EBOStorageHelper {
     return _disputeWindowHasPassed(_proposalCreatedAt, _disputeWindow);
   }
 
-  function escalationTimeHasPassed(
+  function pledgeWindowHasPassed(
     uint256 _disputeCreatedAt,
     uint256 _lastPledgeTimestamp,
     uint256 _pledgeWindow,

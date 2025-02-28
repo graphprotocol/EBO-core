@@ -2,14 +2,14 @@
 pragma solidity 0.8.26;
 
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
-import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
+import {IResolutionManager} from 'interfaces/common/IResolutionManager.sol';
 
 /**
  * @title IEBOCore
  * @notice Interface for the EBOCore module
  */
-interface IEBOCore is IDisputeManager, IAccessManager {
+interface IEBOCore is IResolutionManager, IAccessManager {
   /*///////////////////////////////////////////////////////////////
                               EVENTS
   //////////////////////////////////////////////////////////////*/
@@ -103,9 +103,19 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   error EBOCore_Finalize_ProposalNotActive();
 
   /**
-   * @notice Thrown when resolving and the proposal is not escalated
+   * @notice Thrown when resolving and the proposal is not disputed
    */
-  error EBOCore_Resolve_ProposalNotEscalated();
+  error EBOCore_Resolve_ProposalNotDisputed();
+
+  /**
+   * @notice Thrown when resolving and the pledge window is not over
+   */
+  error EBOCore_Resolve_PledgeWindowNotOver();
+
+  /**
+   * @notice Thrown when resolving and the dispute is not escalated
+   */
+  error EBOCore_Resolve_DisputeNotEscalated();
 
   /**
    * @notice Thrown when resolving with an invalid status
@@ -133,8 +143,15 @@ interface IEBOCore is IDisputeManager, IAccessManager {
   function dispute(uint256 _proposalId, address _serviceProvider) external;
 
   /**
-   * @notice Resolves a dispute
-   * @dev Only the arbitrator can resolve a dispute
+   * @notice Resolves a non-escalated dispute
+   * @dev This function penalizes losing bonders
+   * @param _proposalId The ID of the proposal
+   */
+  function resolve(uint256 _proposalId) external;
+
+  /**
+   * @notice Resolves an escalated dispute
+   * @dev Only the arbitrator can resolve an escalated dispute
    * @dev This function penalizes losing bonders
    * @param _proposalId The ID of the proposal
    * @param _resolutionStatus The status of the resolution

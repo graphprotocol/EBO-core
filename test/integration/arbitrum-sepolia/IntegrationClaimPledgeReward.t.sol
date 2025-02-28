@@ -5,10 +5,10 @@ import {ARBITRUM_SEPOLIA_START_EPOCH, ETHEREUM_CHAIN_ID} from 'script/Constants.
 import {IntegrationBase} from 'test/integration/arbitrum-sepolia/IntegrationBase.t.sol';
 
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
-import {IEBODisputeEscalation} from 'src/interfaces/modules/IEBODisputeEscalation.sol';
+import {IEBOPledge} from 'src/interfaces/modules/IEBOPledge.sol';
 
-contract IntegrationClaimEscalationReward is IntegrationBase {
-  // non-escalated disputes
+contract IntegrationClaimPledgeReward is IntegrationBase {
+  // Non-escalated disputes
   uint256 internal _disputerWonNotEscalatedProposalId;
   uint256 internal _disputerLostNotEscalatedProposalId;
   uint256 internal _noResolutionNotEscalatedProposalId;
@@ -76,78 +76,78 @@ contract IntegrationClaimEscalationReward is IntegrationBase {
     _noResolutionEscalatedProposalId = _lastProposalId;
 
     // Resolve the dispute in favor of the disputer
-    _resolveDispute(_disputerWonEscalatedProposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    _resolve(_disputerWonEscalatedProposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     // Resolve the dispute in favor of the proposer
-    _resolveDispute(_disputerLostEscalatedProposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    _resolve(_disputerLostEscalatedProposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     // Resolve the dispute with no resolution status
-    _resolveDispute(_noResolutionEscalatedProposalId, IEBOStorage.ProposalStatus.NoResolution);
+    _resolve(_noResolutionEscalatedProposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     // Elapse the pledge window
     vm.warp(_lastDisputeCreatedAt + initParams.parameters.pledgeWindow);
 
-    // Settle the disputes
-    eboProxy.settleDispute(_disputerWonNotEscalatedProposalId);
-    eboProxy.settleDispute(_disputerLostNotEscalatedProposalId);
-    eboProxy.settleDispute(_noResolutionNotEscalatedProposalId);
+    // Resolve the disputes
+    eboProxy.resolve(_disputerWonNotEscalatedProposalId);
+    eboProxy.resolve(_disputerLostNotEscalatedProposalId);
+    eboProxy.resolve(_noResolutionNotEscalatedProposalId);
   }
 
-  function test_ClaimEscalationReward_Revert_DisputeHasNoResolution() public {
-    // non-escalated dispute
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution.selector);
-    eboProxy.claimEscalationReward(_noResolutionNotEscalatedProposalId, _pledgerA);
+  function test_ClaimPledgeReward_Revert_DisputeHasNoResolution() public {
+    // Non-escalated dispute
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_DisputeHasNoResolution.selector);
+    eboProxy.claimPledgeReward(_noResolutionNotEscalatedProposalId, _pledgerA);
 
     // Escalated dispute
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution.selector);
-    eboProxy.claimEscalationReward(_noResolutionEscalatedProposalId, _pledgerN);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_DisputeHasNoResolution.selector);
+    eboProxy.claimPledgeReward(_noResolutionEscalatedProposalId, _pledgerN);
   }
 
-  function test_ClaimEscalationReward_Revert_AlreadyClaimed() public {
+  function test_ClaimPledgeReward_Revert_AlreadyClaimed() public {
     // Disputer won case with non-escalated dispute
-    eboProxy.claimEscalationReward(_disputerWonNotEscalatedProposalId, _pledgerB);
+    eboProxy.claimPledgeReward(_disputerWonNotEscalatedProposalId, _pledgerB);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed.selector);
-    eboProxy.claimEscalationReward(_disputerWonNotEscalatedProposalId, _pledgerB);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_AlreadyClaimed.selector);
+    eboProxy.claimPledgeReward(_disputerWonNotEscalatedProposalId, _pledgerB);
 
     // Disputer lost case with non-escalated dispute
-    eboProxy.claimEscalationReward(_disputerLostNotEscalatedProposalId, _pledgerF);
+    eboProxy.claimPledgeReward(_disputerLostNotEscalatedProposalId, _pledgerF);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed.selector);
-    eboProxy.claimEscalationReward(_disputerLostNotEscalatedProposalId, _pledgerF);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_AlreadyClaimed.selector);
+    eboProxy.claimPledgeReward(_disputerLostNotEscalatedProposalId, _pledgerF);
 
     // Disputer won case with escalated dispute
-    eboProxy.claimEscalationReward(_disputerWonEscalatedProposalId, _pledgerI);
+    eboProxy.claimPledgeReward(_disputerWonEscalatedProposalId, _pledgerI);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed.selector);
-    eboProxy.claimEscalationReward(_disputerWonEscalatedProposalId, _pledgerI);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_AlreadyClaimed.selector);
+    eboProxy.claimPledgeReward(_disputerWonEscalatedProposalId, _pledgerI);
 
     // Disputer lost case with escalated dispute
-    eboProxy.claimEscalationReward(_disputerLostEscalatedProposalId, _pledgerO);
+    eboProxy.claimPledgeReward(_disputerLostEscalatedProposalId, _pledgerO);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed.selector);
-    eboProxy.claimEscalationReward(_disputerLostEscalatedProposalId, _pledgerO);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_AlreadyClaimed.selector);
+    eboProxy.claimPledgeReward(_disputerLostEscalatedProposalId, _pledgerO);
   }
 
-  function test_ClaimEscalationReward_Revert_NoRewardToClaim() public {
+  function test_ClaimPledgeReward_Revert_NoRewardToClaim() public {
     // Disputer won case with non-escalated dispute
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim.selector);
-    eboProxy.claimEscalationReward(_disputerWonNotEscalatedProposalId, _pledgerA);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_NoRewardToClaim.selector);
+    eboProxy.claimPledgeReward(_disputerWonNotEscalatedProposalId, _pledgerA);
 
     // Disputer lost case with non-escalated dispute
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim.selector);
-    eboProxy.claimEscalationReward(_disputerLostNotEscalatedProposalId, _pledgerE);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_NoRewardToClaim.selector);
+    eboProxy.claimPledgeReward(_disputerLostNotEscalatedProposalId, _pledgerE);
 
     // Disputer won case with escalated dispute
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim.selector);
-    eboProxy.claimEscalationReward(_disputerWonEscalatedProposalId, _pledgerJ);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_NoRewardToClaim.selector);
+    eboProxy.claimPledgeReward(_disputerWonEscalatedProposalId, _pledgerJ);
 
     // Disputer lost case with escalated dispute
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim.selector);
-    eboProxy.claimEscalationReward(_disputerLostEscalatedProposalId, _pledgerN);
+    vm.expectRevert(IEBOPledge.EBOPledge_ClaimPledgeReward_NoRewardToClaim.selector);
+    eboProxy.claimPledgeReward(_disputerLostEscalatedProposalId, _pledgerN);
   }
 
-  function test_ClaimEscalationReward() public {
+  function test_ClaimPledgeReward() public {
     // 3 pledges * 2 non-escalated disputes + 4 pledges * 2 escalated disputes => 14 pledges
     uint256 _totalPledgeRewards = initParams.parameters.pledgeBondSize * 14;
 
@@ -155,8 +155,8 @@ contract IntegrationClaimEscalationReward is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), _totalPledgeRewards);
 
     // Disputer won case with non-escalated dispute
-    eboProxy.claimEscalationReward(_disputerWonNotEscalatedProposalId, _pledgerB);
-    eboProxy.claimEscalationReward(_disputerWonNotEscalatedProposalId, _pledgerD);
+    eboProxy.claimPledgeReward(_disputerWonNotEscalatedProposalId, _pledgerB);
+    eboProxy.claimPledgeReward(_disputerWonNotEscalatedProposalId, _pledgerD);
 
     // Check the pledgerClaimed mapping
     assertTrue(eboProxy.pledgerClaimed(_disputerWonNotEscalatedProposalId, _pledgerB));
@@ -177,8 +177,8 @@ contract IntegrationClaimEscalationReward is IntegrationBase {
     assertEq(grt.balanceOf(_pledgerC), 0);
 
     // Disputer lost case with non-escalated dispute
-    eboProxy.claimEscalationReward(_disputerLostNotEscalatedProposalId, _pledgerF);
-    eboProxy.claimEscalationReward(_disputerLostNotEscalatedProposalId, _pledgerH);
+    eboProxy.claimPledgeReward(_disputerLostNotEscalatedProposalId, _pledgerF);
+    eboProxy.claimPledgeReward(_disputerLostNotEscalatedProposalId, _pledgerH);
 
     // Check the pledgerClaimed mapping
     assertTrue(eboProxy.pledgerClaimed(_disputerLostNotEscalatedProposalId, _pledgerF));
@@ -201,9 +201,9 @@ contract IntegrationClaimEscalationReward is IntegrationBase {
     assertEq(grt.balanceOf(_pledgerG), 0);
 
     // Disputer won case with escalated dispute
-    eboProxy.claimEscalationReward(_disputerWonEscalatedProposalId, _pledgerI);
-    eboProxy.claimEscalationReward(_disputerWonEscalatedProposalId, _pledgerK);
-    eboProxy.claimEscalationReward(_disputerWonEscalatedProposalId, _pledgerM);
+    eboProxy.claimPledgeReward(_disputerWonEscalatedProposalId, _pledgerI);
+    eboProxy.claimPledgeReward(_disputerWonEscalatedProposalId, _pledgerK);
+    eboProxy.claimPledgeReward(_disputerWonEscalatedProposalId, _pledgerM);
     // Check the pledgerClaimed mapping
     assertTrue(eboProxy.pledgerClaimed(_disputerWonEscalatedProposalId, _pledgerI));
     assertTrue(eboProxy.pledgerClaimed(_disputerWonEscalatedProposalId, _pledgerK));
@@ -228,8 +228,8 @@ contract IntegrationClaimEscalationReward is IntegrationBase {
     assertEq(grt.balanceOf(_pledgerL), 0);
 
     // Disputer lost case with escalated dispute
-    eboProxy.claimEscalationReward(_disputerLostEscalatedProposalId, _pledgerO);
-    eboProxy.claimEscalationReward(_disputerLostEscalatedProposalId, _pledgerQ);
+    eboProxy.claimPledgeReward(_disputerLostEscalatedProposalId, _pledgerO);
+    eboProxy.claimPledgeReward(_disputerLostEscalatedProposalId, _pledgerQ);
 
     // Check the pledgerClaimed mapping
     assertTrue(eboProxy.pledgerClaimed(_disputerLostEscalatedProposalId, _pledgerO));

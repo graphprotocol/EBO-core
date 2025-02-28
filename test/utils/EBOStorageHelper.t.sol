@@ -263,46 +263,4 @@ contract EBOStorageHelper is EBOStorage {
   function setStartEpochForTest(uint256 _startEpoch) external {
     startEpoch = _startEpoch;
   }
-
-  /**
-   * @notice Gets the dispute pledgers for length
-   * @param _proposalId The proposal ID
-   * @return _length The dispute pledgers for length
-   */
-  function getDisputePledgersForLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
-    _length = _disputePledgersFor[_proposalId].length();
-  }
-
-  /**
-   * @notice Gets the dispute pledgers against length
-   * @param _proposalId The proposal ID
-   * @return _length The dispute pledgers against length
-   */
-  function getDisputePledgersAgainstLengthForTest(uint256 _proposalId) external view returns (uint256 _length) {
-    _length = _disputePledgersAgainst[_proposalId].length();
-  }
-
-  /**
-   * @notice Gets the pledgers for dispute
-   * @dev Although the pledgers are exposed in EBODisputeEscalation, the other modules and common contracts don't have access to it
-   * @param _proposalId The proposal ID
-   * @return _pledgersForDispute The pledgers in favor of the dispute
-   */
-  function pledgersForDisputeForTest(uint256 _proposalId) external view returns (address[] memory _pledgersForDispute) {
-    _pledgersForDispute = _disputePledgersFor[_proposalId].values();
-  }
-
-  /**
-   * @notice Gets the pledgers against dispute
-   * @dev Although the pledgers are exposed in EBODisputeEscalation, the other modules and common contracts don't have access to it
-   * @param _proposalId The proposal ID
-   * @return _pledgersAgainstDispute The pledgers against the dispute
-   */
-  function pledgersAgainstDisputeForTest(uint256 _proposalId)
-    external
-    view
-    returns (address[] memory _pledgersAgainstDispute)
-  {
-    _pledgersAgainstDispute = _disputePledgersAgainst[_proposalId].values();
-  }
 }

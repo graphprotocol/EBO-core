@@ -7,8 +7,8 @@ import {EBOCore, IEBOCore} from 'contracts/modules/EBOCore.sol';
 
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
 
-import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
 import {IEBOStorage, IEpochManager, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
+import {IResolutionManager} from 'interfaces/common/IResolutionManager.sol';
 
 import {EBOStorageHelper} from 'test/utils/EBOStorageHelper.t.sol';
 
@@ -340,7 +340,348 @@ contract EBOCoreUnit is EBOTestHelpers {
     assertEq(_rewardPerWinningPledge, 0);
   }
 
-  function test_ResolveRevertWhen_TheCallerIsNotTheArbitrator(uint256 _proposalId) external {
+  function test_ResolveByPledgesRevertWhen_TheProposalIsNotDisputed(uint256 _proposalId) external {
+    // When the proposal is not disputed
+
+    // It should revert
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_ProposalNotDisputed.selector);
+    eboCore.resolve(_proposalId);
+  }
+
+  function test_ResolveByPledgesRevertWhen_ThePledgeWindowHasNotPassed(uint256 _proposalId) external {
+    // When the pledge window has not passed
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+
+    // It should revert
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_PledgeWindowNotOver.selector);
+    eboCore.resolve(_proposalId);
+  }
+
+  function test_ResolveByPledgesWhenThePledgesForAndAgainstAreZero(uint256 _proposalId) external {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Disputed
+      })
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+
+    // When the pledges for and against are zero
+    vm.warp(block.timestamp + parameters.pledgeWindow);
+
+    // It should emit the DisputeResolved event
+    vm.expectEmit();
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+
+    eboCore.resolve(_proposalId);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should set the proposal status to NoResolution
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
+  }
+
+  function test_ResolveByPledgesWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasNotPassed(
+    uint256 _proposalId
+  ) external {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Disputed
+      })
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+
+    // When the resolution status is DisputerWon
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 2);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 1);
+
+    // It should slash the pledgers `against` the dispute
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector,
+        pledgerAgainst,
+        parameters.pledgeBondSize,
+        parameters.pledgeBondSize,
+        address(eboCore)
+      ),
+      ''
+    );
+
+    // It should slash the proposer and pay the disputer
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector, proposer, parameters.proposalBondSize, parameters.proposalBondSize, disputer
+      ),
+      ''
+    );
+
+    // It should emit the DisputeResolved event with the DisputerWon status
+    vm.expectEmit();
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+
+    // When the min thawing period has not passed
+    vm.warp(block.timestamp + parameters.pledgeWindow);
+
+    vm.prank(arbitrator);
+    eboCore.resolve(_proposalId);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    (,,,,, uint256 _rewardPerWinningPledge) = eboCore.disputes(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to DisputerWon
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerWon));
+
+    // It should set the dispute reward per winning pledge
+    assertEq(_rewardPerWinningPledge, parameters.pledgeBondSize / 2);
+  }
+
+  function test_ResolveByPledgesWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasNotPassed(
+    uint256 _proposalId
+  ) external {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Disputed
+      })
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+
+    // When the resolution status is DisputerLost
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
+
+    // It should slash the pledgers `for` the dispute
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector,
+        pledgerFor,
+        parameters.pledgeBondSize,
+        parameters.pledgeBondSize,
+        address(eboCore)
+      ),
+      ''
+    );
+
+    // It should slash the disputer and pay the proposer
+    _mockAndExpect(
+      horizonStaking,
+      abi.encodeWithSelector(
+        IHorizonStaking.slash.selector, disputer, parameters.proposalBondSize, parameters.proposalBondSize, proposer
+      ),
+      ''
+    );
+
+    // It should emit the DisputeResolved event
+    vm.expectEmit();
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+
+    // When the min thawing period has not passed
+    vm.warp(block.timestamp + parameters.pledgeWindow);
+
+    vm.prank(arbitrator);
+
+    eboCore.resolve(_proposalId);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    (,,,,, uint256 _rewardPerWinningPledge) = eboCore.disputes(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to DisputerLost
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.DisputerLost));
+
+    // It should set the dispute reward per winning pledge
+    assertEq(_rewardPerWinningPledge, parameters.pledgeBondSize / 2);
+  }
+
+  function test_ResolveByPledgesWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasPassed(uint256 _proposalId)
+    external
+  {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Disputed
+      })
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 2);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 1);
+
+    // It should emit the DisputeResolved event with the NoResolution status
+    vm.expectEmit();
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+
+    // Min thawing period has passed
+    vm.warp(block.timestamp + parameters.minThawingPeriod + 1);
+
+    vm.prank(arbitrator);
+
+    // When the resolution status is DisputerWon and the min thawing period has passed
+    eboCore.resolve(_proposalId);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to NoResolution
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
+  }
+
+  function test_ResolveByPledgesWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasPassed(
+    uint256 _proposalId
+  ) external {
+    eboCore.setProposalForTest({
+      _proposalId: _proposalId,
+      _proposal: IEBOStorage.Proposal({
+        epoch: 0,
+        chainId: '',
+        blockNumber: 0,
+        proposer: proposer,
+        createdAt: block.timestamp,
+        parametersSnapshotId: 0,
+        status: IEBOStorage.ProposalStatus.Disputed
+      })
+    });
+
+    eboCore.setDisputeForTest({
+      _proposalId: _proposalId,
+      _disputer: disputer,
+      _createdAt: block.timestamp,
+      _lastPledgeTimestamp: 0
+    });
+
+    eboCore.setPledgesForDisputeForTest(_proposalId, pledgerFor, 1);
+    eboCore.setPledgesAgainstDisputeForTest(_proposalId, pledgerAgainst, 2);
+
+    // It should emit the DisputeResolved event with the NoResolution status
+    vm.expectEmit();
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+
+    // Min thawing period has passed
+    vm.warp(block.timestamp + parameters.minThawingPeriod + 1);
+
+    vm.prank(arbitrator);
+
+    // When the resolution status is DisputerLost and the min thawing period has passed
+    eboCore.resolve(_proposalId);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboCore.proposals(_proposalId);
+
+    // It should unbond the disputer
+    assertEq(eboCore.bonds(disputer), 0);
+
+    // It should unbond the proposer
+    assertEq(eboCore.bonds(proposer), 0);
+
+    // It should unbond the pledgers `for` the dispute
+    assertEq(eboCore.bonds(pledgerFor), 0);
+
+    // It should unbond the pledgers `against` the dispute
+    assertEq(eboCore.bonds(pledgerAgainst), 0);
+
+    // It should set the proposal status to NoResolution
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
+  }
+
+  function test_ResolveByArbitrationRevertWhen_TheCallerIsNotTheArbitrator(uint256 _proposalId) external {
     // When the caller is not the arbitrator
     vm.prank(notProtocolActor);
 
@@ -349,20 +690,23 @@ contract EBOCoreUnit is EBOTestHelpers {
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus.None);
   }
 
-  function test_ResolveRevertWhen_TheProposalStatusIsNotEscalated(uint256 _proposalId, uint8 _status) external {
+  function test_ResolveByArbitrationRevertWhen_TheProposalStatusIsNotEscalated(
+    uint256 _proposalId,
+    uint8 _status
+  ) external {
     _status = uint8(bound(uint256(_status), 0, uint256(type(IEBOStorage.ProposalStatus).max)));
 
-    // When the proposal is not escalated
+    // When the proposal status is not escalated
     vm.assume(_status != uint8(IEBOStorage.ProposalStatus.Escalated));
 
     vm.prank(arbitrator);
 
     // It should revert
-    vm.expectRevert(IEBOCore.EBOCore_Resolve_ProposalNotEscalated.selector);
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_DisputeNotEscalated.selector);
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_status));
   }
 
-  function test_ResolveRevertWhen_TheStatusIsNotAValidDisputeResolutionStatus(
+  function test_ResolveByArbitrationRevertWhen_TheStatusIsNotAValidDisputeResolutionStatus(
     uint256 _proposalId,
     uint8 _invalidResolutionStatus
   ) external {
@@ -396,9 +740,9 @@ contract EBOCoreUnit is EBOTestHelpers {
     eboCore.resolve(_proposalId, IEBOStorage.ProposalStatus(_invalidResolutionStatus));
   }
 
-  function test_ResolveWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasNotPassed(uint256 _proposalId)
-    external
-  {
+  function test_ResolveByArbitrationWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasNotPassed(
+    uint256 _proposalId
+  ) external {
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
@@ -446,7 +790,7 @@ contract EBOCoreUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event with the DisputerWon status
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerWon);
 
     vm.prank(arbitrator);
     // When the resolution status is DisputerWon and the min thawing period has not passed
@@ -475,9 +819,9 @@ contract EBOCoreUnit is EBOTestHelpers {
     assertEq(_rewardPerWinningPledge, parameters.pledgeBondSize / 2);
   }
 
-  function test_ResolveWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasNotPassed(uint256 _proposalId)
-    external
-  {
+  function test_ResolveByArbitrationWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasNotPassed(
+    uint256 _proposalId
+  ) external {
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
@@ -525,7 +869,7 @@ contract EBOCoreUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.DisputerLost);
 
     vm.prank(arbitrator);
 
@@ -555,9 +899,9 @@ contract EBOCoreUnit is EBOTestHelpers {
     assertEq(_rewardPerWinningPledge, parameters.pledgeBondSize / 2);
   }
 
-  function test_ResolveWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasPassed(uint256 _proposalId)
-    external
-  {
+  function test_ResolveByArbitrationWhenTheResolutionStatusIsDisputerWonAndTheMinThawingPeriodHasPassed(
+    uint256 _proposalId
+  ) external {
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
@@ -583,7 +927,7 @@ contract EBOCoreUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event with the NoResolution status
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     // Min thawing period has passed
     vm.warp(block.timestamp + parameters.minThawingPeriod + 1);
@@ -611,9 +955,9 @@ contract EBOCoreUnit is EBOTestHelpers {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
   }
 
-  function test_ResolveWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasPassed(uint256 _proposalId)
-    external
-  {
+  function test_ResolveByArbitrationWhenTheResolutionStatusIsDisputerLostAndTheMinThawingPeriodHasPassed(
+    uint256 _proposalId
+  ) external {
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
@@ -639,7 +983,7 @@ contract EBOCoreUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event with the NoResolution status
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     // Min thawing period has passed
     vm.warp(block.timestamp + parameters.minThawingPeriod + 1);
@@ -667,7 +1011,7 @@ contract EBOCoreUnit is EBOTestHelpers {
     assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
   }
 
-  function test_ResolveWhenTheResolutionStatusIsNoResolution(uint256 _proposalId) external {
+  function test_ResolveByArbitrationWhenTheResolutionStatusIsNoResolution(uint256 _proposalId) external {
     eboCore.setDisputeForTest({
       _proposalId: _proposalId,
       _disputer: disputer,
@@ -693,7 +1037,7 @@ contract EBOCoreUnit is EBOTestHelpers {
 
     // It should emit the DisputeResolved event with the NoResolution status
     vm.expectEmit();
-    emit IDisputeManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
+    emit IResolutionManager.DisputeResolved(_proposalId, IEBOStorage.ProposalStatus.NoResolution);
 
     // Min thawing period has passed
     vm.warp(block.timestamp + parameters.minThawingPeriod);

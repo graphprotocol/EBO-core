@@ -8,13 +8,13 @@ import {ISemver} from 'interfaces/universal/ISemver.sol';
 
 import {EBOConfig} from 'contracts/modules/EBOConfig.sol';
 import {EBOCore} from 'contracts/modules/EBOCore.sol';
-import {EBODisputeEscalation} from 'contracts/modules/EBODisputeEscalation.sol';
+import {EBOPledge} from 'contracts/modules/EBOPledge.sol';
 
 /**
  * @title EBO contract
  * @notice Contains all the EBO logic
  */
-contract EBO is EBOCore, EBODisputeEscalation, EBOConfig, UUPSUpgradeable, IEBO {
+contract EBO is EBOCore, EBOPledge, EBOConfig, UUPSUpgradeable, IEBO {
   /**
    * @notice Constructor
    * @dev Prevents this contract from being initialized or reinitialized to any version, locking the implementation

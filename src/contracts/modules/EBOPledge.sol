@@ -7,34 +7,34 @@ import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet
 
 import {AccessManager} from 'contracts/common/AccessManager.sol';
 
-import {DisputeManager} from 'contracts/common/DisputeManager.sol';
+import {ResolutionManager} from 'contracts/common/ResolutionManager.sol';
 
-import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.sol';
+import {IEBOPledge} from 'interfaces/modules/IEBOPledge.sol';
 
 /**
- * @title EBODisputeEscalation module abstract contract
- * @notice Contains the logic for the dispute escalation functionality
+ * @title EBOPledge module abstract contract
+ * @notice Contains the logic for the dispute pledge functionality
  */
-abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODisputeEscalation {
+abstract contract EBOPledge is ResolutionManager, AccessManager, IEBOPledge {
   using SafeERC20 for IERC20;
   using EnumerableSet for EnumerableSet.AddressSet;
 
-  /// @inheritdoc IEBODisputeEscalation
-  function claimEscalationReward(uint256 _proposalId, address _pledger) external {
+  /// @inheritdoc IEBOPledge
+  function claimPledgeReward(uint256 _proposalId, address _pledger) external {
     ProposalStatus _proposalStatus = proposals[_proposalId].status;
 
     if (_proposalStatus != ProposalStatus.DisputerLost && _proposalStatus != ProposalStatus.DisputerWon) {
-      revert EBODisputeEscalation_ClaimEscalationReward_DisputeHasNoResolution();
+      revert EBOPledge_ClaimPledgeReward_DisputeHasNoResolution();
     }
 
-    if (pledgerClaimed[_proposalId][_pledger]) revert EBODisputeEscalation_ClaimEscalationReward_AlreadyClaimed();
+    if (pledgerClaimed[_proposalId][_pledger]) revert EBOPledge_ClaimPledgeReward_AlreadyClaimed();
 
     uint256 _rewardAmount = _proposalStatus == ProposalStatus.DisputerWon
       ? pledgesForDispute[_proposalId][_pledger] * disputes[_proposalId].rewardPerWinningPledge
       : pledgesAgainstDispute[_proposalId][_pledger] * disputes[_proposalId].rewardPerWinningPledge;
 
     if (_rewardAmount == 0) {
-      revert EBODisputeEscalation_ClaimEscalationReward_NoRewardToClaim();
+      revert EBOPledge_ClaimPledgeReward_NoRewardToClaim();
     }
 
     pledgerClaimed[_proposalId][_pledger] = true;
@@ -42,76 +42,19 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
     // Send the bonder the amount they won by participating in the dispute
     grt.safeTransfer(_pledger, _rewardAmount);
 
-    emit EscalationRewardClaimed(_proposalId, _pledger, _rewardAmount);
+    emit PledgeRewardClaimed(_proposalId, _pledger, _rewardAmount);
   }
 
-  /// @inheritdoc IEBODisputeEscalation
+  /// @inheritdoc IEBOPledge
   function pledgeForDispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
     uint256 _pledgeAmount = _pledge({_pledger: _serviceProvider, _proposalId: _proposalId, _forDispute: true});
     emit PledgedForDispute(_proposalId, _serviceProvider, _pledgeAmount);
   }
 
-  /// @inheritdoc IEBODisputeEscalation
+  /// @inheritdoc IEBOPledge
   function pledgeAgainstDispute(uint256 _proposalId, address _serviceProvider) external onlyOperator(_serviceProvider) {
     uint256 _pledgeAmount = _pledge({_pledger: _serviceProvider, _proposalId: _proposalId, _forDispute: false});
     emit PledgedAgainstDispute(_proposalId, _serviceProvider, _pledgeAmount);
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
-  function settleDispute(uint256 _proposalId) external {
-    Proposal storage _proposal = proposals[_proposalId];
-    Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
-    Dispute storage _dispute = disputes[_proposalId];
-    uint256 _totalPledgesForDispute = _dispute.totalPledgesForDispute;
-    uint256 _totalPledgesAgainstDispute = _dispute.totalPledgesAgainstDispute;
-    ProposalStatus _resolutionStatus;
-
-    if (_proposal.status != ProposalStatus.Disputed) {
-      revert EBODisputeEscalation_SettleDispute_ProposalNotDisputed();
-    }
-
-    if (
-      !_pledgeWindowHasPassed({
-        _disputeCreatedAt: _dispute.createdAt,
-        _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
-        _pledgeWindow: _parameters.pledgeWindow,
-        _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
-      })
-    ) {
-      revert EBODisputeEscalation_SettleDispute_EscalationNotOver();
-    }
-
-    if (_totalPledgesForDispute == 0 && _totalPledgesAgainstDispute == 0) {
-      _resolutionStatus = ProposalStatus.NoResolution;
-    } else {
-      _resolutionStatus =
-        _totalPledgesForDispute > _totalPledgesAgainstDispute ? ProposalStatus.DisputerWon : ProposalStatus.DisputerLost;
-    }
-
-    _resolveDispute(
-      ResolveDisputeParams({
-        proposalId: _proposalId,
-        proposalCreatedAt: _proposal.createdAt,
-        minThawingPeriod: _parameters.minThawingPeriod,
-        proposalBondSize: _parameters.proposalBondSize,
-        pledgeBondSize: _parameters.pledgeBondSize,
-        proposer: _proposal.proposer,
-        disputer: _dispute.disputer,
-        totalPledgesForDispute: _totalPledgesForDispute,
-        totalPledgesAgainstDispute: _totalPledgesAgainstDispute,
-        resolutionStatus: _resolutionStatus
-      })
-    );
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
-  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgersForDispute) {
-    _pledgersForDispute = _disputePledgersFor[_proposalId].values();
-  }
-
-  /// @inheritdoc IEBODisputeEscalation
-  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgersAgainstDispute) {
-    _pledgersAgainstDispute = _disputePledgersAgainst[_proposalId].values();
   }
 
   /**
@@ -123,7 +66,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
    */
   function _pledge(address _pledger, uint256 _proposalId, bool _forDispute) private returns (uint256 _pledgeAmount) {
     Proposal storage _proposal = proposals[_proposalId];
-    if (_proposal.status != ProposalStatus.Disputed) revert EBODisputeEscalation_Pledge_ProposalNotDisputed();
+    if (_proposal.status != ProposalStatus.Disputed) revert EBOPledge_Pledge_ProposalNotDisputed();
 
     Dispute storage _dispute = disputes[_proposalId];
     Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
@@ -136,7 +79,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
         _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
       })
     ) {
-      revert EBODisputeEscalation_Pledge_EscalationOver();
+      revert EBOPledge_Pledge_PledgeWindowOver();
     }
 
     _dispute.lastPledgeTimestamp = block.timestamp;
@@ -146,7 +89,7 @@ abstract contract EBODisputeEscalation is DisputeManager, AccessManager, IEBODis
       : (_dispute.totalPledgesAgainstDispute, _dispute.totalPledgesForDispute);
 
     if (_sidePledges > _oppositePledges) {
-      revert EBODisputeEscalation_Pledge_CannotPledgeIfWinning();
+      revert EBOPledge_Pledge_CannotPledgeIfWinning();
     }
 
     uint256 _pledgesRequired = (_oppositePledges > 0 && _sidePledges + 2 <= _parameters.maxNumberOfPledges) ? 2 : 1;

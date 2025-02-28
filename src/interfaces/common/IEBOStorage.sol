@@ -269,7 +269,7 @@ interface IEBOStorage {
     );
 
   /**
-   * @notice Returns true if the pledger has claimed the escalation reward
+   * @notice Returns true if the pledger has claimed the pledge reward
    * @param _proposalId The ID of the proposal
    * @param _pledger The address of the pledger
    * @return _claimed True if the pledger has claimed
@@ -282,4 +282,18 @@ interface IEBOStorage {
    * @return _allowed True if the chain is allowed
    */
   function chainIdsAllowed(string calldata _chainId) external view returns (bool _allowed);
+
+  /**
+   * @notice Returns the pledgers in favor of a given dispute
+   * @param _proposalId The ID of the proposal
+   * @return _pledgersForDispute The addresses of the pledgers in favor of the dispute
+   */
+  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgersForDispute);
+
+  /**
+   * @notice Returns the pledgers against a given dispute
+   * @param _proposalId The ID of the proposal
+   * @return _pledgersAgainstDispute The addresses of the pledgers against the dispute
+   */
+  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgersAgainstDispute);
 }

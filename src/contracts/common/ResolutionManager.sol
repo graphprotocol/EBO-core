@@ -3,15 +3,15 @@ pragma solidity 0.8.26;
 
 import {EnumerableSet} from '@openzeppelin/contracts/utils/structs/EnumerableSet.sol';
 
-import {IDisputeManager} from 'interfaces/common/IDisputeManager.sol';
+import {IResolutionManager} from 'interfaces/common/IResolutionManager.sol';
 
 import {BondManager} from 'contracts/common/BondManager.sol';
 
 /**
- * @title DisputeManager abstract contract
- * @notice Contains the reusable logic for the dispute functionality
+ * @title ResolutionManager abstract contract
+ * @notice Contains the reusable logic for the dispute resolution functionality
  */
-abstract contract DisputeManager is BondManager, IDisputeManager {
+abstract contract ResolutionManager is BondManager, IResolutionManager {
   using EnumerableSet for EnumerableSet.AddressSet;
 
   /**
@@ -19,7 +19,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
    * @param _resolveParams The parameters for the resolution
    * @dev The possible statuses of a resolution are: NoResolution, DisputerWon, and DisputerLost.
    */
-  function _resolveDispute(ResolveDisputeParams memory _resolveParams) internal {
+  function _resolve(ResolveParams memory _resolveParams) internal {
     // If the dispute is resolved after the thawing period, set the status to NoResolution
     if (block.timestamp > _resolveParams.proposalCreatedAt + _resolveParams.minThawingPeriod) {
       _resolveParams.resolutionStatus = ProposalStatus.NoResolution;
@@ -98,7 +98,7 @@ abstract contract DisputeManager is BondManager, IDisputeManager {
 
     // Update the proposal status
     proposals[_resolveParams.proposalId].status = _resolveParams.resolutionStatus;
-    // Update the escalation reward per winning pledge
+    // Update the reward per winning pledge
     disputes[_resolveParams.proposalId].rewardPerWinningPledge = _rewardPerWinningPledge;
 
     emit DisputeResolved(_resolveParams.proposalId, _resolveParams.resolutionStatus);

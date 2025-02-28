@@ -79,4 +79,14 @@ abstract contract EBOStorage is IEBOStorage {
    * @notice Stores the pledgers that have pledged against a given dispute
    */
   mapping(uint256 _proposalId => EnumerableSet.AddressSet _pledgersAgainstDispute) internal _disputePledgersAgainst;
+
+  /// @inheritdoc IEBOStorage
+  function pledgersForDispute(uint256 _proposalId) external view returns (address[] memory _pledgersForDispute) {
+    _pledgersForDispute = _disputePledgersFor[_proposalId].values();
+  }
+
+  /// @inheritdoc IEBOStorage
+  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgersAgainstDispute) {
+    _pledgersAgainstDispute = _disputePledgersAgainst[_proposalId].values();
+  }
 }

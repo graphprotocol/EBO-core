@@ -8,14 +8,14 @@ import {IEpochManager} from 'interfaces/external/IEpochManager.sol';
 import {IHorizonStaking} from 'interfaces/external/IHorizonStaking.sol';
 import {IEBOConfig} from 'interfaces/modules/IEBOConfig.sol';
 import {IEBOCore} from 'interfaces/modules/IEBOCore.sol';
-import {IEBODisputeEscalation} from 'interfaces/modules/IEBODisputeEscalation.sol';
+import {IEBOPledge} from 'interfaces/modules/IEBOPledge.sol';
 import {ISemver} from 'interfaces/universal/ISemver.sol';
 
 /**
  * @title IEBO
  * @notice Interface for the EBO contract
  */
-interface IEBO is IEBOCore, IEBODisputeEscalation, IEBOConfig, ISemver {
+interface IEBO is IEBOCore, IEBOPledge, IEBOConfig, ISemver {
   /*///////////////////////////////////////////////////////////////
                               STRUCTS
   //////////////////////////////////////////////////////////////*/

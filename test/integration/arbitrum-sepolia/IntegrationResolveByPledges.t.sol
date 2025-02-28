@@ -6,11 +6,11 @@ import {IntegrationBase} from 'test/integration/arbitrum-sepolia/IntegrationBase
 
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
 
-import {IEBODisputeEscalation} from 'src/interfaces/modules/IEBODisputeEscalation.sol';
+import {IEBOCore} from 'src/interfaces/modules/IEBOCore.sol';
 
 import {IHorizonStaking} from 'src/interfaces/external/IHorizonStaking.sol';
 
-contract IntegrationSettleDispute is IntegrationBase {
+contract IntegrationResolveByPledges is IntegrationBase {
   uint256 internal _disputerWonProposalId;
   uint256 internal _disputerLostProposalId;
   uint256 internal _noResolutionProposalId;
@@ -43,14 +43,14 @@ contract IntegrationSettleDispute is IntegrationBase {
     _noResolutionProposalId = _lastProposalId;
   }
 
-  function test_SettleDispute_Revert_ProposalNotDisputed() public {
+  function test_ResolveByPledges_Revert_ProposalNotDisputed() public {
     // Create a new proposal
     _propose(ETHEREUM_CHAIN_ID, _lastProposalEpoch + 1, _proposerD);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_SettleDispute_ProposalNotDisputed.selector);
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_ProposalNotDisputed.selector);
 
-    // Call settleDispute on the active proposal
-    eboProxy.settleDispute(_lastProposalId);
+    // Call resolve on the active proposal
+    eboProxy.resolve(_lastProposalId);
 
     // Elapse the dispute window
     vm.warp(_lastProposalCreatedAt + initParams.parameters.disputeWindow);
@@ -58,35 +58,35 @@ contract IntegrationSettleDispute is IntegrationBase {
     // Finalize the proposal
     _finalize(_lastProposalId);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_SettleDispute_ProposalNotDisputed.selector);
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_ProposalNotDisputed.selector);
 
-    // Call settleDispute on the finalized proposal
-    eboProxy.settleDispute(_lastProposalId);
+    // Call resolve on the finalized proposal
+    eboProxy.resolve(_lastProposalId);
   }
 
-  function test_SettleDispute_Revert_EscalationNotOver() public {
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_SettleDispute_EscalationNotOver.selector);
+  function test_ResolveByPledges_Revert_PledgeWindowNotOver() public {
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_PledgeWindowNotOver.selector);
 
-    // Call settleDispute on a proposal with a non-finalized pledge window where the disputer is leading
-    eboProxy.settleDispute(_disputerWonProposalId);
+    // Call resolve on a proposal with a non-finalized pledge window where the disputer is leading
+    eboProxy.resolve(_disputerWonProposalId);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_SettleDispute_EscalationNotOver.selector);
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_PledgeWindowNotOver.selector);
 
-    // Call settleDispute on a proposal with a non-finalized pledge window where the disputer is behind
-    eboProxy.settleDispute(_disputerLostProposalId);
+    // Call resolve on a proposal with a non-finalized pledge window where the disputer is behind
+    eboProxy.resolve(_disputerLostProposalId);
 
-    vm.expectRevert(IEBODisputeEscalation.EBODisputeEscalation_SettleDispute_EscalationNotOver.selector);
+    vm.expectRevert(IEBOCore.EBOCore_Resolve_PledgeWindowNotOver.selector);
 
-    // Call settleDispute on a proposal with a non-finalized pledge window that has no pledges
-    eboProxy.settleDispute(_noResolutionProposalId);
+    // Call resolve on a proposal with a non-finalized pledge window that has no pledges
+    eboProxy.resolve(_noResolutionProposalId);
   }
 
-  function test_SettleDispute_DisputerWon() public {
+  function test_ResolveByPledges_DisputerWon() public {
     // End the pledge window
     vm.warp(_lastDisputeCreatedAt + initParams.parameters.pledgeWindow);
 
-    // Call settleDispute on a proposal where the disputer won
-    eboProxy.settleDispute(_disputerWonProposalId);
+    // Call resolve on a proposal where the disputer won
+    eboProxy.resolve(_disputerWonProposalId);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_disputerWonProposalId);
 
@@ -139,12 +139,12 @@ contract IntegrationSettleDispute is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), initParams.parameters.pledgeBondSize * 2);
   }
 
-  function test_SettleDispute_DisputerLost() public {
+  function test_ResolveByPledges_DisputerLost() public {
     // End the pledge window
     vm.warp(_lastDisputeCreatedAt + initParams.parameters.pledgeWindow);
 
-    // Call settleDispute on a proposal where the disputer lost
-    eboProxy.settleDispute(_disputerLostProposalId);
+    // Call resolve on a proposal where the disputer lost
+    eboProxy.resolve(_disputerLostProposalId);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_disputerLostProposalId);
 
@@ -197,12 +197,55 @@ contract IntegrationSettleDispute is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), initParams.parameters.pledgeBondSize * 2);
   }
 
-  function test_SettleDispute_DisputerWon_MinThawingPeriodPassed_NoResolutionForced() public {
+  function test_ResolveByPledges_NoResolution() public {
+    // End the pledge window
+    vm.warp(_lastDisputeCreatedAt + initParams.parameters.pledgeWindow);
+
+    // Call resolve on a proposal with a 0-0 result
+    eboProxy.resolve(_noResolutionProposalId);
+
+    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_noResolutionProposalId);
+
+    (,,,,, uint256 _queriedDisputeRewardPerWinningPledge) = eboProxy.disputes(_noResolutionProposalId);
+
+    // Proposer's provision
+    IHorizonStaking.Provision memory _proposerCProvision = horizonStaking.getProvision(_proposerC, address(eboProxy));
+
+    // Disputer's provision
+    IHorizonStaking.Provision memory _disputerCProvision = horizonStaking.getProvision(_disputerC, address(eboProxy));
+
+    // Check the bonders' bonds
+    assertEq(eboProxy.bonds(_proposerC), 0);
+    assertEq(eboProxy.bonds(_disputerC), 0);
+
+    // Check the proposal status
+    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
+
+    // Check the proposers' balance
+    assertEq(grt.balanceOf(_proposerC), 0);
+
+    // Check the disputers' balance
+    assertEq(grt.balanceOf(_disputerC), 0);
+
+    // Check the reward per winning pledge
+    assertEq(_queriedDisputeRewardPerWinningPledge, 0);
+
+    // Check the provisions of the disputer
+    assertEq(_disputerCProvision.tokens, _proposerAndDisputerStake);
+
+    // Check the provisions of the proposer
+    assertEq(_proposerCProvision.tokens, _proposerAndDisputerStake);
+
+    // Check the balance of the EBO contract
+    assertEq(grt.balanceOf(address(eboProxy)), 0);
+  }
+
+  function test_ResolveByPledges_DisputerWon_MinThawingPeriodPassed_NoResolutionForced() public {
     // Elapse the min thawing period
     vm.warp(_lastProposalCreatedAt + initParams.parameters.minThawingPeriod + 1);
 
-    // Call settleDispute on a proposal where the disputer won
-    eboProxy.settleDispute(_disputerWonProposalId);
+    // Call resolve on a proposal where the disputer won
+    eboProxy.resolve(_disputerWonProposalId);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_disputerWonProposalId);
 
@@ -253,12 +296,12 @@ contract IntegrationSettleDispute is IntegrationBase {
     assertEq(grt.balanceOf(address(eboProxy)), 0);
   }
 
-  function test_SettleDispute_DisputerLost_MinThawingPeriodPassed_NoResolutionForced() public {
+  function test_ResolveByPledges_DisputerLost_MinThawingPeriodPassed_NoResolutionForced() public {
     // Elapse the min thawing period
     vm.warp(_lastProposalCreatedAt + initParams.parameters.minThawingPeriod + 1);
 
-    // Call settleDispute on a proposal where the disputer lost
-    eboProxy.settleDispute(_disputerLostProposalId);
+    // Call resolve on a proposal where the disputer lost
+    eboProxy.resolve(_disputerLostProposalId);
 
     (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_disputerLostProposalId);
 
@@ -304,49 +347,6 @@ contract IntegrationSettleDispute is IntegrationBase {
 
     // Check the provisions of the proposerB
     assertEq(_proposerBProvision.tokens, _proposerAndDisputerStake);
-
-    // Check the balance of the EBO contract
-    assertEq(grt.balanceOf(address(eboProxy)), 0);
-  }
-
-  function test_SettleDispute_NoResolution() public {
-    // End the pledge window
-    vm.warp(_lastDisputeCreatedAt + initParams.parameters.pledgeWindow);
-
-    // Call settleDispute on a proposal with a 0-0 result
-    eboProxy.settleDispute(_noResolutionProposalId);
-
-    (,,,,,, IEBOStorage.ProposalStatus _proposalStatus) = eboProxy.proposals(_noResolutionProposalId);
-
-    (,,,,, uint256 _queriedDisputeRewardPerWinningPledge) = eboProxy.disputes(_noResolutionProposalId);
-
-    // Proposer's provision
-    IHorizonStaking.Provision memory _proposerCProvision = horizonStaking.getProvision(_proposerC, address(eboProxy));
-
-    // Disputer's provision
-    IHorizonStaking.Provision memory _disputerCProvision = horizonStaking.getProvision(_disputerC, address(eboProxy));
-
-    // Check the bonders' bonds
-    assertEq(eboProxy.bonds(_proposerC), 0);
-    assertEq(eboProxy.bonds(_disputerC), 0);
-
-    // Check the proposal status
-    assertEq(uint8(_proposalStatus), uint8(IEBOStorage.ProposalStatus.NoResolution));
-
-    // Check the proposers' balance
-    assertEq(grt.balanceOf(_proposerC), 0);
-
-    // Check the disputers' balance
-    assertEq(grt.balanceOf(_disputerC), 0);
-
-    // Check the reward per winning pledge
-    assertEq(_queriedDisputeRewardPerWinningPledge, 0);
-
-    // Check the provisions of the disputer
-    assertEq(_disputerCProvision.tokens, _proposerAndDisputerStake);
-
-    // Check the provisions of the proposer
-    assertEq(_proposerCProvision.tokens, _proposerAndDisputerStake);
 
     // Check the balance of the EBO contract
     assertEq(grt.balanceOf(address(eboProxy)), 0);
