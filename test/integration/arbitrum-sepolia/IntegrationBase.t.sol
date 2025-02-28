@@ -43,12 +43,16 @@ contract IntegrationBase is Deploy, TestHelpers {
   address internal _proposerB;
   address internal _proposerC;
   address internal _proposerD;
+  address internal _proposerE;
+  address internal _proposerF;
 
   // Disputers
   address internal _disputerA;
   address internal _disputerB;
   address internal _disputerC;
   address internal _disputerD;
+  address internal _disputerE;
+  address internal _disputerF;
 
   // Pledgers
   address internal _pledgerA;
@@ -59,6 +63,16 @@ contract IntegrationBase is Deploy, TestHelpers {
   address internal _pledgerF;
   address internal _pledgerG;
   address internal _pledgerH;
+  address internal _pledgerI;
+  address internal _pledgerJ;
+  address internal _pledgerK;
+  address internal _pledgerL;
+  address internal _pledgerM;
+  address internal _pledgerN;
+  address internal _pledgerO;
+  address internal _pledgerP;
+  address internal _pledgerQ;
+  address internal _pledgerR;
 
   address internal _invalidBonder;
 
@@ -76,6 +90,7 @@ contract IntegrationBase is Deploy, TestHelpers {
 
   uint256 internal _pledgerStake;
   uint256 internal _proposerAndDisputerStake;
+  uint256 internal _maxNotEscalatedRewardPerWinningPledge;
 
   function setUp() public virtual override {
     vm.createSelectFork(vm.rpcUrl('arbitrum-sepolia'), _ARBITRUM_SEPOLIA_FORK_BLOCK);
@@ -88,12 +103,16 @@ contract IntegrationBase is Deploy, TestHelpers {
     _proposerB = makeAddr('ProposerB');
     _proposerC = makeAddr('ProposerC');
     _proposerD = makeAddr('ProposerD');
+    _proposerE = makeAddr('ProposerE');
+    _proposerF = makeAddr('ProposerF');
 
     // Disputers
     _disputerA = makeAddr('DisputerA');
     _disputerB = makeAddr('DisputerB');
     _disputerC = makeAddr('DisputerC');
     _disputerD = makeAddr('DisputerD');
+    _disputerE = makeAddr('DisputerE');
+    _disputerF = makeAddr('DisputerF');
 
     // Pledgers
     _pledgerA = makeAddr('PledgerA');
@@ -104,6 +123,16 @@ contract IntegrationBase is Deploy, TestHelpers {
     _pledgerF = makeAddr('PledgerF');
     _pledgerG = makeAddr('PledgerG');
     _pledgerH = makeAddr('PledgerH');
+    _pledgerI = makeAddr('PledgerI');
+    _pledgerJ = makeAddr('PledgerJ');
+    _pledgerK = makeAddr('PledgerK');
+    _pledgerL = makeAddr('PledgerL');
+    _pledgerM = makeAddr('PledgerM');
+    _pledgerN = makeAddr('PledgerN');
+    _pledgerO = makeAddr('PledgerO');
+    _pledgerP = makeAddr('PledgerP');
+    _pledgerQ = makeAddr('PledgerQ');
+    _pledgerR = makeAddr('PledgerR');
 
     _invalidBonder = makeAddr('InvalidBonder');
 
@@ -111,11 +140,15 @@ contract IntegrationBase is Deploy, TestHelpers {
     _proposers.push(_proposerB);
     _proposers.push(_proposerC);
     _proposers.push(_proposerD);
+    _proposers.push(_proposerE);
+    _proposers.push(_proposerF);
 
     _disputers.push(_disputerA);
     _disputers.push(_disputerB);
     _disputers.push(_disputerC);
     _disputers.push(_disputerD);
+    _disputers.push(_disputerE);
+    _disputers.push(_disputerF);
 
     _pledgers.push(_pledgerA);
     _pledgers.push(_pledgerB);
@@ -125,12 +158,25 @@ contract IntegrationBase is Deploy, TestHelpers {
     _pledgers.push(_pledgerF);
     _pledgers.push(_pledgerG);
     _pledgers.push(_pledgerH);
+    _pledgers.push(_pledgerI);
+    _pledgers.push(_pledgerJ);
+    _pledgers.push(_pledgerK);
+    _pledgers.push(_pledgerL);
+    _pledgers.push(_pledgerM);
+    _pledgers.push(_pledgerN);
+    _pledgers.push(_pledgerO);
+    _pledgers.push(_pledgerP);
+    _pledgers.push(_pledgerQ);
+    _pledgers.push(_pledgerR);
 
     _pledgerStake = initParams.parameters.pledgeBondSize * initParams.parameters.maxNumberOfPledges;
     _proposerAndDisputerStake = initParams.parameters.proposalBondSize;
 
     // Run deployment script
     run();
+
+    _maxNotEscalatedRewardPerWinningPledge = initParams.parameters.pledgeBondSize
+      * (initParams.parameters.maxNumberOfPledges - 1) / initParams.parameters.maxNumberOfPledges;
 
     _initalGRTStake();
     _createInitialProvisions();
