@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {ARBITRUM_SEPOLIA_START_EPOCH, ETHEREUM_CHAIN_ID} from 'script/Constants.sol';
 import {IntegrationBase} from 'test/integration/arbitrum-sepolia/IntegrationBase.t.sol';
 
+import {IAccessManager} from 'src/interfaces/common/IAccessManager.sol';
 import {IBondManager} from 'src/interfaces/common/IBondManager.sol';
 
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
@@ -13,6 +14,12 @@ contract IntegrationDispute is IntegrationBase {
   function setUp() public override {
     super.setUp();
     _propose(ETHEREUM_CHAIN_ID);
+  }
+
+  function test_Dispute_Revert_NotOperator() public {
+    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
+
+    eboProxy.dispute({_proposalId: _lastProposalId, _serviceProvider: _disputerA});
   }
 
   function test_Dispute_Revert_ProposalNotActive() public {

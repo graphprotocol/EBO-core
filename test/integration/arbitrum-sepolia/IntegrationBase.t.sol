@@ -74,6 +74,11 @@ contract IntegrationBase is Deploy, TestHelpers {
   address internal _pledgerQ;
   address internal _pledgerR;
 
+  // Operators
+  address internal _proposersOperator;
+  address internal _disputersOperator;
+  address internal _pledgersOperator;
+
   address internal _invalidBonder;
 
   address[] internal _proposers;
@@ -92,94 +97,52 @@ contract IntegrationBase is Deploy, TestHelpers {
   uint256 internal _proposerAndDisputerStake;
   uint256 internal _maxNotEscalatedRewardPerWinningPledge;
 
+  uint256 internal _serviceProviderOrOperatorSeed;
+
   function setUp() public virtual override {
     vm.createSelectFork(vm.rpcUrl('arbitrum-sepolia'), _ARBITRUM_SEPOLIA_FORK_BLOCK);
 
     super.setUp();
     // Set actor accounts
-
-    // Proposers
-    _proposerA = makeAddr('ProposerA');
-    _proposerB = makeAddr('ProposerB');
-    _proposerC = makeAddr('ProposerC');
-    _proposerD = makeAddr('ProposerD');
-    _proposerE = makeAddr('ProposerE');
-    _proposerF = makeAddr('ProposerF');
-
-    // Disputers
-    _disputerA = makeAddr('DisputerA');
-    _disputerB = makeAddr('DisputerB');
-    _disputerC = makeAddr('DisputerC');
-    _disputerD = makeAddr('DisputerD');
-    _disputerE = makeAddr('DisputerE');
-    _disputerF = makeAddr('DisputerF');
-
-    // Pledgers
-    _pledgerA = makeAddr('PledgerA');
-    _pledgerB = makeAddr('PledgerB');
-    _pledgerC = makeAddr('PledgerC');
-    _pledgerD = makeAddr('PledgerD');
-    _pledgerE = makeAddr('PledgerE');
-    _pledgerF = makeAddr('PledgerF');
-    _pledgerG = makeAddr('PledgerG');
-    _pledgerH = makeAddr('PledgerH');
-    _pledgerI = makeAddr('PledgerI');
-    _pledgerJ = makeAddr('PledgerJ');
-    _pledgerK = makeAddr('PledgerK');
-    _pledgerL = makeAddr('PledgerL');
-    _pledgerM = makeAddr('PledgerM');
-    _pledgerN = makeAddr('PledgerN');
-    _pledgerO = makeAddr('PledgerO');
-    _pledgerP = makeAddr('PledgerP');
-    _pledgerQ = makeAddr('PledgerQ');
-    _pledgerR = makeAddr('PledgerR');
-
+    _setProposers();
+    _setDisputers();
+    _setPledgers();
     _invalidBonder = makeAddr('InvalidBonder');
 
-    _proposers.push(_proposerA);
-    _proposers.push(_proposerB);
-    _proposers.push(_proposerC);
-    _proposers.push(_proposerD);
-    _proposers.push(_proposerE);
-    _proposers.push(_proposerF);
-
-    _disputers.push(_disputerA);
-    _disputers.push(_disputerB);
-    _disputers.push(_disputerC);
-    _disputers.push(_disputerD);
-    _disputers.push(_disputerE);
-    _disputers.push(_disputerF);
-
-    _pledgers.push(_pledgerA);
-    _pledgers.push(_pledgerB);
-    _pledgers.push(_pledgerC);
-    _pledgers.push(_pledgerD);
-    _pledgers.push(_pledgerE);
-    _pledgers.push(_pledgerF);
-    _pledgers.push(_pledgerG);
-    _pledgers.push(_pledgerH);
-    _pledgers.push(_pledgerI);
-    _pledgers.push(_pledgerJ);
-    _pledgers.push(_pledgerK);
-    _pledgers.push(_pledgerL);
-    _pledgers.push(_pledgerM);
-    _pledgers.push(_pledgerN);
-    _pledgers.push(_pledgerO);
-    _pledgers.push(_pledgerP);
-    _pledgers.push(_pledgerQ);
-    _pledgers.push(_pledgerR);
-
+    // Set initial stake values
     _pledgerStake = initParams.parameters.pledgeBondSize * initParams.parameters.maxNumberOfPledges;
     _proposerAndDisputerStake = initParams.parameters.proposalBondSize;
 
     // Run deployment script
     run();
 
+    // Set Operators
+    _setOperators();
+
     _maxNotEscalatedRewardPerWinningPledge = initParams.parameters.pledgeBondSize
       * (initParams.parameters.maxNumberOfPledges - 1) / initParams.parameters.maxNumberOfPledges;
 
+    // Stake GRT and create initial provisions
     _initalGRTStake();
     _createInitialProvisions();
+  }
+
+  /**
+   * Chooses between the service provider and the operator for the next calls
+   * @param _serviceProvider The service provider address
+   * @param _operator The operator address
+   */
+  modifier asServiceProviderOrOperator(address _serviceProvider, address _operator) {
+    address _caller = _serviceProvider;
+    if (_serviceProvider != _invalidBonder) {
+      if (_serviceProviderOrOperatorSeed % 2 == 0) {
+        _caller = _operator;
+      }
+      _serviceProviderOrOperatorSeed++;
+    }
+    vm.startPrank(_caller);
+    _;
+    vm.stopPrank();
   }
 
   /// @inheritdoc Deploy
@@ -279,10 +242,13 @@ contract IntegrationBase is Deploy, TestHelpers {
     _propose(_chainId, _lastProposalEpoch, _proposerA);
   }
 
-  function _propose(string memory _chainId, uint256 _epoch, address _proposalSender) internal {
+  function _propose(
+    string memory _chainId,
+    uint256 _epoch,
+    address _proposalSender
+  ) internal asServiceProviderOrOperator(_proposalSender, _proposersOperator) {
     _lastProposalEpoch = _epoch;
     _lastProposalBlockNumber = block.number;
-    vm.prank(_proposalSender);
     eboProxy.propose(_epoch, _chainId, _lastProposalBlockNumber, _proposalSender);
     _lastProposalId++;
     _lastProposalCreatedAt = block.timestamp;
@@ -292,20 +258,26 @@ contract IntegrationBase is Deploy, TestHelpers {
     _dispute(_proposalId, _disputerA);
   }
 
-  function _dispute(uint256 _proposalId, address _proposalDisputer) internal {
-    vm.prank(_proposalDisputer);
+  function _dispute(
+    uint256 _proposalId,
+    address _proposalDisputer
+  ) internal asServiceProviderOrOperator(_proposalDisputer, _disputersOperator) {
     eboProxy.dispute(_proposalId, _proposalDisputer);
     _lastDisputeCreatedAt = block.timestamp;
   }
 
-  function _pledgeForDispute(uint256 _proposalId, address _pledger) internal {
-    vm.prank(_pledger);
+  function _pledgeForDispute(
+    uint256 _proposalId,
+    address _pledger
+  ) internal asServiceProviderOrOperator(_pledger, _pledgersOperator) {
     eboProxy.pledgeForDispute(_proposalId, _pledger);
     _lastPledgeTimestamp = block.timestamp;
   }
 
-  function _pledgeAgainstDispute(uint256 _proposalId, address _pledger) internal {
-    vm.prank(_pledger);
+  function _pledgeAgainstDispute(
+    uint256 _proposalId,
+    address _pledger
+  ) internal asServiceProviderOrOperator(_pledger, _pledgersOperator) {
     eboProxy.pledgeAgainstDispute(_proposalId, _pledger);
     _lastPledgeTimestamp = block.timestamp;
   }
@@ -330,6 +302,105 @@ contract IntegrationBase is Deploy, TestHelpers {
   function _amendEpochBlock(uint256 _proposalId, uint256 _blockNumber) internal {
     vm.prank(arbitrator);
     eboProxy.amendEpochBlock(_proposalId, _blockNumber);
+  }
+
+  function _setProposers() private {
+    _proposerA = makeAddr('ProposerA');
+    _proposerB = makeAddr('ProposerB');
+    _proposerC = makeAddr('ProposerC');
+    _proposerD = makeAddr('ProposerD');
+    _proposerE = makeAddr('ProposerE');
+    _proposerF = makeAddr('ProposerF');
+
+    _proposers.push(_proposerA);
+    _proposers.push(_proposerB);
+    _proposers.push(_proposerC);
+    _proposers.push(_proposerD);
+    _proposers.push(_proposerE);
+    _proposers.push(_proposerF);
+  }
+
+  function _setDisputers() private {
+    _disputerA = makeAddr('DisputerA');
+    _disputerB = makeAddr('DisputerB');
+    _disputerC = makeAddr('DisputerC');
+    _disputerD = makeAddr('DisputerD');
+    _disputerE = makeAddr('DisputerE');
+    _disputerF = makeAddr('DisputerF');
+
+    _disputers.push(_disputerA);
+    _disputers.push(_disputerB);
+    _disputers.push(_disputerC);
+    _disputers.push(_disputerD);
+    _disputers.push(_disputerE);
+    _disputers.push(_disputerF);
+  }
+
+  function _setPledgers() private {
+    _pledgerA = makeAddr('PledgerA');
+    _pledgerB = makeAddr('PledgerB');
+    _pledgerC = makeAddr('PledgerC');
+    _pledgerD = makeAddr('PledgerD');
+    _pledgerE = makeAddr('PledgerE');
+    _pledgerF = makeAddr('PledgerF');
+    _pledgerG = makeAddr('PledgerG');
+    _pledgerH = makeAddr('PledgerH');
+    _pledgerI = makeAddr('PledgerI');
+    _pledgerJ = makeAddr('PledgerJ');
+    _pledgerK = makeAddr('PledgerK');
+    _pledgerL = makeAddr('PledgerL');
+    _pledgerM = makeAddr('PledgerM');
+    _pledgerN = makeAddr('PledgerN');
+    _pledgerO = makeAddr('PledgerO');
+    _pledgerP = makeAddr('PledgerP');
+    _pledgerQ = makeAddr('PledgerQ');
+    _pledgerR = makeAddr('PledgerR');
+
+    _pledgers.push(_pledgerA);
+    _pledgers.push(_pledgerB);
+    _pledgers.push(_pledgerC);
+    _pledgers.push(_pledgerD);
+    _pledgers.push(_pledgerE);
+    _pledgers.push(_pledgerF);
+    _pledgers.push(_pledgerG);
+    _pledgers.push(_pledgerH);
+    _pledgers.push(_pledgerI);
+    _pledgers.push(_pledgerJ);
+    _pledgers.push(_pledgerK);
+    _pledgers.push(_pledgerL);
+    _pledgers.push(_pledgerM);
+    _pledgers.push(_pledgerN);
+    _pledgers.push(_pledgerO);
+    _pledgers.push(_pledgerP);
+    _pledgers.push(_pledgerQ);
+    _pledgers.push(_pledgerR);
+  }
+
+  function _setOperators() private {
+    _proposersOperator = makeAddr('ProposersOperator');
+    _disputersOperator = makeAddr('DisputersOperator');
+    _pledgersOperator = makeAddr('PledgersOperator');
+
+    // The isAuthorized function in the currently deployed HorizonStaking contract on Arbitrum Sepolia differs from the implementation in our codebase.
+    // For this reason, we need to call the setOperator function with the verifier as the caller, and use the service provider as verifier
+    // TODO: once the new version of the HorizonStaking contract is deployed on Arbitrum Sepolia update the following calls to:
+    // prank(_serviceProvider)
+    // setOperator(_verifier, _operator, _allowed)
+
+    for (uint256 _i = 0; _i < _proposers.length; _i++) {
+      vm.prank(address(eboProxy));
+      horizonStaking.setOperator(_proposers[_i], _proposersOperator, true);
+    }
+
+    for (uint256 _i = 0; _i < _disputers.length; _i++) {
+      vm.prank(address(eboProxy));
+      horizonStaking.setOperator(_disputers[_i], _disputersOperator, true);
+    }
+
+    for (uint256 _i = 0; _i < _pledgers.length; _i++) {
+      vm.prank(address(eboProxy));
+      horizonStaking.setOperator(_pledgers[_i], _pledgersOperator, true);
+    }
   }
 }
 

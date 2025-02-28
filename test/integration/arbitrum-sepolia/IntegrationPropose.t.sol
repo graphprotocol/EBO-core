@@ -4,12 +4,24 @@ pragma solidity 0.8.26;
 import {ARBITRUM_SEPOLIA_START_EPOCH, ETHEREUM_CHAIN_ID} from 'script/Constants.sol';
 import {IntegrationBase} from 'test/integration/arbitrum-sepolia/IntegrationBase.t.sol';
 
+import {IAccessManager} from 'src/interfaces/common/IAccessManager.sol';
 import {IBondManager} from 'src/interfaces/common/IBondManager.sol';
 
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
 import {IEBOCore} from 'src/interfaces/modules/IEBOCore.sol';
 
 contract IntegrationPropose is IntegrationBase {
+  function test_Propose_Revert_NotOperator() public {
+    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
+
+    eboProxy.propose({
+      _epoch: ARBITRUM_SEPOLIA_START_EPOCH,
+      _chainId: ETHEREUM_CHAIN_ID,
+      _blockNumber: 0,
+      _serviceProvider: _proposerA
+    });
+  }
+
   function test_Propose_Revert_InvalidEpoch() public {
     uint256 _invalidEpoch = ARBITRUM_SEPOLIA_START_EPOCH - 1;
 

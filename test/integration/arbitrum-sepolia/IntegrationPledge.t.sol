@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {ETHEREUM_CHAIN_ID} from 'script/Constants.sol';
 import {IntegrationBase} from 'test/integration/arbitrum-sepolia/IntegrationBase.t.sol';
 
+import {IAccessManager} from 'src/interfaces/common/IAccessManager.sol';
 import {IBondManager} from 'src/interfaces/common/IBondManager.sol';
 
 import {IEBOStorage} from 'src/interfaces/common/IEBOStorage.sol';
@@ -26,6 +27,16 @@ contract IntegrationPledge is IntegrationBase {
 
     // Dispute the proposal
     _dispute(_lastProposalId);
+  }
+
+  function test_Pledge_Revert_NotOperator() public {
+    // Pledge for dispute case
+    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
+    eboProxy.pledgeForDispute({_proposalId: _lastProposalId, _serviceProvider: _pledgerA});
+
+    // Pledge against dispute case
+    vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
+    eboProxy.pledgeAgainstDispute({_proposalId: _lastProposalId, _serviceProvider: _pledgerA});
   }
 
   function test_Pledge_Revert_ProposalNotDisputed() public {

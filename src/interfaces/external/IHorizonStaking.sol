@@ -122,6 +122,15 @@ interface IHorizonStaking {
   ) external;
 
   /**
+   * @notice Authorize or unauthorize an address to be an operator for the caller on a data service.
+   * @dev Emits a {OperatorSet} event.
+   * @param _verifier The verifier / data service on which they'll be allowed to operate
+   * @param _operator Address to authorize or unauthorize
+   * @param _allowed Whether the operator is authorized or not
+   */
+  function setOperator(address _verifier, address _operator, bool _allowed) external;
+
+  /**
    * @notice Gets the details of a provision.
    * @param _serviceProvider The address of the service provider.
    * @param _verifier The address of the verifier.
