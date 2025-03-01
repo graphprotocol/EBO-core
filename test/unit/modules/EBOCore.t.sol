@@ -140,7 +140,8 @@ contract EBOCoreUnit is EBOTestHelpers {
           thawingPeriod: uint64(_params.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );
@@ -301,7 +302,8 @@ contract EBOCoreUnit is EBOTestHelpers {
           thawingPeriod: _minThawingPeriod,
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );

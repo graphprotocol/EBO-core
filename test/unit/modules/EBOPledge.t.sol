@@ -297,7 +297,8 @@ contract EBOPledgeUnit is EBOTestHelpers {
           thawingPeriod: uint64(parameters.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );
@@ -367,7 +368,8 @@ contract EBOPledgeUnit is EBOTestHelpers {
           thawingPeriod: uint64(parameters.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );
@@ -423,7 +425,8 @@ contract EBOPledgeUnit is EBOTestHelpers {
           thawingPeriod: uint64(parameters.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );
@@ -569,7 +572,8 @@ contract EBOPledgeUnit is EBOTestHelpers {
           thawingPeriod: uint64(parameters.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );
@@ -639,7 +643,8 @@ contract EBOPledgeUnit is EBOTestHelpers {
           thawingPeriod: uint64(parameters.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );
@@ -695,7 +700,8 @@ contract EBOPledgeUnit is EBOTestHelpers {
           thawingPeriod: uint64(parameters.minThawingPeriod),
           createdAt: 0,
           maxVerifierCutPending: 0,
-          thawingPeriodPending: 0
+          thawingPeriodPending: 0,
+          thawingNonce: 0
         })
       )
     );

@@ -27,6 +27,8 @@ interface IHorizonStaking {
     uint32 maxVerifierCutPending;
     // Pending value for `thawingPeriod`. Verifier needs to accept it before it becomes active.
     uint64 thawingPeriodPending;
+    // Value of the current thawing nonce. Thaw requests with older nonces are invalid.
+    uint256 thawingNonce;
   }
 
   /**
@@ -37,11 +39,11 @@ interface IHorizonStaking {
    * - `_tokens` cannot be zero.
    * - Caller must have previously approved this contract to pull tokens from their balance.
    *
-   * Emits a {StakeDeposited} event.
+   * Emits a {HorizonStakeDeposited} event.
    *
-   * @param _tokens Amount of tokens to stake
+   * @param tokens Amount of tokens to stake
    */
-  function stake(uint256 _tokens) external;
+  function stake(uint256 tokens) external;
 
   /**
    * @notice Start thawing tokens to remove them from a provision.
@@ -59,12 +61,12 @@ interface IHorizonStaking {
    *
    * Emits {ProvisionThawed} and {ThawRequestCreated} events.
    *
-   * @param _serviceProvider The service provider address
-   * @param _verifier The verifier address for which the tokens are provisioned
-   * @param _tokens The amount of tokens to thaw
+   * @param serviceProvider The service provider address
+   * @param verifier The verifier address for which the tokens are provisioned
+   * @param tokens The amount of tokens to thaw
    * @return The ID of the thaw request
    */
-  function thaw(address _serviceProvider, address _verifier, uint256 _tokens) external returns (bytes32);
+  function thaw(address serviceProvider, address verifier, uint256 tokens) external returns (bytes32);
 
   /**
    * @notice Provision stake to a verifier. The tokens will be locked with a thawing period
@@ -72,25 +74,28 @@ interface IHorizonStaking {
    * service, where the data service is the verifier.
    * This function can be called by the service provider or by an operator authorized by the provider
    * for this specific verifier.
+   * @dev During the transition period, only the subgraph data service can be used as a verifier. This
+   * prevents an escape hatch for legacy allocation stake.
    * @dev Requirements:
-   * - `tokens` cannot be zero and must be over the data service minimum required.
-   * - Provision parameters must be within the range allowed by the verifier (`maxVerifierCut` and `thawingPeriod`)
+   * - `tokens` cannot be zero.
    * - The `serviceProvider` must have enough idle stake to cover the tokens to provision.
+   * - `maxVerifierCut` must be a valid PPM.
+   * - `thawingPeriod` must be less than or equal to `_maxThawingPeriod`.
    *
    * Emits a {ProvisionCreated} event.
    *
-   * @param _serviceProvider The service provider address
-   * @param _verifier The verifier address for which the tokens are provisioned (who will be able to slash the tokens)
-   * @param _tokens The amount of tokens that will be locked and slashable
-   * @param _maxVerifierCut The maximum cut, expressed in PPM, that a verifier can transfer instead of burning when slashing
-   * @param _thawingPeriod The period in seconds that the tokens will be thawing before they can be removed from the provision
+   * @param serviceProvider The service provider address
+   * @param verifier The verifier address for which the tokens are provisioned (who will be able to slash the tokens)
+   * @param tokens The amount of tokens that will be locked and slashable
+   * @param maxVerifierCut The maximum cut, expressed in PPM, that a verifier can transfer instead of burning when slashing
+   * @param thawingPeriod The period in seconds that the tokens will be thawing before they can be removed from the provision
    */
   function provision(
-    address _serviceProvider,
-    address _verifier,
-    uint256 _tokens,
-    uint32 _maxVerifierCut,
-    uint64 _thawingPeriod
+    address serviceProvider,
+    address verifier,
+    uint256 tokens,
+    uint32 maxVerifierCut,
+    uint64 thawingPeriod
   ) external;
 
   /**
@@ -109,41 +114,36 @@ interface IHorizonStaking {
    * Emits a {DelegationSlashed} or {DelegationSlashingSkipped} event depending on the global delegation slashing
    * flag.
    *
-   * @param _serviceProvider The service provider to slash
-   * @param _tokens The amount of tokens to slash
-   * @param _tokensVerifier The amount of tokens to transfer instead of burning
-   * @param _verifierDestination The address to transfer the verifier cut to
+   * @param serviceProvider The service provider to slash
+   * @param tokens The amount of tokens to slash
+   * @param tokensVerifier The amount of tokens to transfer instead of burning
+   * @param verifierDestination The address to transfer the verifier cut to
    */
-  function slash(
-    address _serviceProvider,
-    uint256 _tokens,
-    uint256 _tokensVerifier,
-    address _verifierDestination
-  ) external;
+  function slash(address serviceProvider, uint256 tokens, uint256 tokensVerifier, address verifierDestination) external;
 
   /**
    * @notice Authorize or unauthorize an address to be an operator for the caller on a data service.
    * @dev Emits a {OperatorSet} event.
-   * @param _verifier The verifier / data service on which they'll be allowed to operate
-   * @param _operator Address to authorize or unauthorize
-   * @param _allowed Whether the operator is authorized or not
+   * @param verifier The verifier / data service on which they'll be allowed to operate
+   * @param operator Address to authorize or unauthorize
+   * @param allowed Whether the operator is authorized or not
    */
-  function setOperator(address _verifier, address _operator, bool _allowed) external;
+  function setOperator(address verifier, address operator, bool allowed) external;
 
   /**
    * @notice Gets the details of a provision.
-   * @param _serviceProvider The address of the service provider.
-   * @param _verifier The address of the verifier.
+   * @param serviceProvider The address of the service provider.
+   * @param verifier The address of the verifier.
    * @return The provision details.
    */
-  function getProvision(address _serviceProvider, address _verifier) external view returns (Provision memory);
+  function getProvision(address serviceProvider, address verifier) external view returns (Provision memory);
 
   /**
    * @notice Check if an operator is authorized for the caller on a specific verifier / data service.
-   * @param _serviceProvider The service provider on behalf of whom they're claiming to act
-   * @param _verifier The verifier / data service on which they're claiming to act
-   * @param _operator The address to check for auth
+   * @param serviceProvider The service provider on behalf of whom they're claiming to act
+   * @param verifier The verifier / data service on which they're claiming to act
+   * @param operator The address to check for auth
    * @return Whether the operator is authorized or not
    */
-  function isAuthorized(address _serviceProvider, address _verifier, address _operator) external view returns (bool);
+  function isAuthorized(address serviceProvider, address verifier, address operator) external view returns (bool);
 }

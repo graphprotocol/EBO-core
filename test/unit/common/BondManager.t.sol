@@ -87,7 +87,8 @@ contract BondManagerUnit is EBOTestHelpers {
       thawingPeriod: _thawingPeriod,
       createdAt: 0,
       maxVerifierCutPending: 0,
-      thawingPeriodPending: 0
+      thawingPeriodPending: 0,
+      thawingNonce: 0
     });
 
     // When the min thawing period is invalid
@@ -132,7 +133,8 @@ contract BondManagerUnit is EBOTestHelpers {
       thawingPeriod: 0,
       createdAt: 0,
       maxVerifierCutPending: 0,
-      thawingPeriodPending: 0
+      thawingPeriodPending: 0,
+      thawingNonce: 0
     });
 
     // When the amount is greater than available
@@ -166,7 +168,8 @@ contract BondManagerUnit is EBOTestHelpers {
       thawingPeriod: 0,
       createdAt: 0,
       maxVerifierCutPending: 0,
-      thawingPeriodPending: 0
+      thawingPeriodPending: 0,
+      thawingNonce: 0
     });
 
     // When the bonder's bond size is greater than available
@@ -196,7 +199,8 @@ contract BondManagerUnit is EBOTestHelpers {
       thawingPeriod: 0,
       createdAt: 0,
       maxVerifierCutPending: 0,
-      thawingPeriodPending: 0
+      thawingPeriodPending: 0,
+      thawingNonce: 0
     });
 
     // When all preconditions are met

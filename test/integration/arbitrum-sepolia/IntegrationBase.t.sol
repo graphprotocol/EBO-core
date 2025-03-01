@@ -5,6 +5,8 @@ import {TestHelpers} from 'test/utils/TestHelpers.t.sol';
 
 import {Deploy} from 'script/Deploy.s.sol';
 
+import {HorizonStakingAdapter} from './adapter/HorizonStakingAdapter.sol';
+
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 
 import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
@@ -147,6 +149,9 @@ contract IntegrationBase is Deploy, TestHelpers {
 
   /// @inheritdoc Deploy
   function _setInitParams() internal override {
+    HorizonStakingAdapter _horizonStakingAdapter =
+      new HorizonStakingAdapter(IHorizonStaking(ARBITRUM_SEPOLIA_HORIZON_STAKING));
+
     string[] memory _chainIds = new string[](2);
     _chainIds[0] = ETHEREUM_CHAIN_ID;
     _chainIds[1] = OPTIMISM_CHAIN_ID;
@@ -165,7 +170,7 @@ contract IntegrationBase is Deploy, TestHelpers {
       arbitrator: makeAddr('Arbitrator'),
       council: makeAddr('Council'),
       grt: IERC20(ARBITRUM_SEPOLIA_GRAPH_TOKEN),
-      horizonStaking: IHorizonStaking(ARBITRUM_SEPOLIA_HORIZON_STAKING),
+      horizonStaking: _horizonStakingAdapter,
       epochManager: IEpochManager(ARBITRUM_SEPOLIA_EPOCH_MANAGER),
       startEpoch: ARBITRUM_SEPOLIA_START_EPOCH,
       chainIds: _chainIds,
@@ -213,7 +218,7 @@ contract IntegrationBase is Deploy, TestHelpers {
   function _stakeGRT(address _actor, uint256 _amount) internal {
     vm.startPrank(_actor);
     deal(address(grt), _actor, _amount, true);
-    grt.approve(address(horizonStaking), _amount);
+    grt.approve(address(ARBITRUM_SEPOLIA_HORIZON_STAKING), _amount);
     horizonStaking.stake(_amount);
     vm.stopPrank();
   }
@@ -227,11 +232,11 @@ contract IntegrationBase is Deploy, TestHelpers {
   function _provision(address _provisioner, uint256 _amount, uint32 _maxVerifierCut, uint64 _thawingPeriod) internal {
     vm.startPrank(_provisioner);
     horizonStaking.provision({
-      _serviceProvider: _provisioner,
-      _verifier: address(eboProxy),
-      _tokens: _amount,
-      _maxVerifierCut: _maxVerifierCut,
-      _thawingPeriod: _thawingPeriod
+      serviceProvider: _provisioner,
+      verifier: address(eboProxy),
+      tokens: _amount,
+      maxVerifierCut: _maxVerifierCut,
+      thawingPeriod: _thawingPeriod
     });
     vm.stopPrank();
   }
@@ -381,25 +386,19 @@ contract IntegrationBase is Deploy, TestHelpers {
     _disputersOperator = makeAddr('DisputersOperator');
     _pledgersOperator = makeAddr('PledgersOperator');
 
-    // The isAuthorized function in the currently deployed HorizonStaking contract on Arbitrum Sepolia differs from the implementation in our codebase.
-    // For this reason, we need to call the setOperator function with the verifier as the caller, and use the service provider as verifier
-    // TODO: once the new version of the HorizonStaking contract is deployed on Arbitrum Sepolia update the following calls to:
-    // prank(_serviceProvider)
-    // setOperator(_verifier, _operator, _allowed)
-
     for (uint256 _i = 0; _i < _proposers.length; _i++) {
-      vm.prank(address(eboProxy));
-      horizonStaking.setOperator(_proposers[_i], _proposersOperator, true);
+      vm.prank(_proposers[_i]);
+      horizonStaking.setOperator({verifier: address(eboProxy), operator: _proposersOperator, allowed: true});
     }
 
     for (uint256 _i = 0; _i < _disputers.length; _i++) {
-      vm.prank(address(eboProxy));
-      horizonStaking.setOperator(_disputers[_i], _disputersOperator, true);
+      vm.prank(_disputers[_i]);
+      horizonStaking.setOperator({verifier: address(eboProxy), operator: _disputersOperator, allowed: true});
     }
 
     for (uint256 _i = 0; _i < _pledgers.length; _i++) {
-      vm.prank(address(eboProxy));
-      horizonStaking.setOperator(_pledgers[_i], _pledgersOperator, true);
+      vm.prank(_pledgers[_i]);
+      horizonStaking.setOperator({verifier: address(eboProxy), operator: _pledgersOperator, allowed: true});
     }
   }
 }

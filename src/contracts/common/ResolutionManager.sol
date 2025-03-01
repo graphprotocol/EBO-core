@@ -85,10 +85,10 @@ abstract contract ResolutionManager is BondManager, IResolutionManager {
 
       // Slash the payer and pay the receiver
       horizonStaking.slash({
-        _serviceProvider: _payer,
-        _tokens: _resolveParams.proposalBondSize,
-        _tokensVerifier: _resolveParams.proposalBondSize,
-        _verifierDestination: _receiver
+        serviceProvider: _payer,
+        tokens: _resolveParams.proposalBondSize,
+        tokensVerifier: _resolveParams.proposalBondSize,
+        verifierDestination: _receiver
       });
     }
 
@@ -157,10 +157,10 @@ abstract contract ResolutionManager is BondManager, IResolutionManager {
 
       // Slash the pledger and receive the GRT slashed amount in the EBO contract
       horizonStaking.slash({
-        _serviceProvider: _pledgerToSlash,
-        _tokens: _slashAmount,
-        _tokensVerifier: _slashAmount,
-        _verifierDestination: address(this)
+        serviceProvider: _pledgerToSlash,
+        tokens: _slashAmount,
+        tokensVerifier: _slashAmount,
+        verifierDestination: address(this)
       });
 
       _unbond({_bonder: _pledgerToSlash, _amount: _slashAmount});
