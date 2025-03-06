@@ -5,8 +5,6 @@ import {TestHelpers} from 'test/utils/TestHelpers.t.sol';
 
 import {Deploy} from 'script/Deploy.s.sol';
 
-import {HorizonStakingAdapter} from './adapter/HorizonStakingAdapter.sol';
-
 import {IEBOStorage} from 'interfaces/common/IEBOStorage.sol';
 
 import {IERC20} from '@openzeppelin/contracts/token/ERC20/IERC20.sol';
@@ -36,7 +34,7 @@ import {
 
 contract IntegrationBase is Deploy, TestHelpers {
   string internal constant _NONEXISTENT_CHAIN_ID = '0';
-  uint256 internal constant _ARBITRUM_SEPOLIA_FORK_BLOCK = 83_750_000;
+  uint256 internal constant _ARBITRUM_SEPOLIA_FORK_BLOCK = 129_675_425;
 
   // Actors
 
@@ -149,9 +147,6 @@ contract IntegrationBase is Deploy, TestHelpers {
 
   /// @inheritdoc Deploy
   function _setInitParams() internal override {
-    HorizonStakingAdapter _horizonStakingAdapter =
-      new HorizonStakingAdapter(IHorizonStaking(ARBITRUM_SEPOLIA_HORIZON_STAKING));
-
     string[] memory _chainIds = new string[](2);
     _chainIds[0] = ETHEREUM_CHAIN_ID;
     _chainIds[1] = OPTIMISM_CHAIN_ID;
@@ -170,8 +165,10 @@ contract IntegrationBase is Deploy, TestHelpers {
       arbitrator: makeAddr('Arbitrator'),
       council: makeAddr('Council'),
       grt: IERC20(ARBITRUM_SEPOLIA_GRAPH_TOKEN),
-      horizonStaking: _horizonStakingAdapter,
+      horizonStaking: IHorizonStaking(ARBITRUM_SEPOLIA_HORIZON_STAKING),
+      // For the EpochManager at the fork block number, the current epoch (currentEpoch()) is 10
       epochManager: IEpochManager(ARBITRUM_SEPOLIA_EPOCH_MANAGER),
+      // The startEpoch is 1
       startEpoch: ARBITRUM_SEPOLIA_START_EPOCH,
       chainIds: _chainIds,
       parameters: _parameters,
@@ -218,7 +215,7 @@ contract IntegrationBase is Deploy, TestHelpers {
   function _stakeGRT(address _actor, uint256 _amount) internal {
     vm.startPrank(_actor);
     deal(address(grt), _actor, _amount, true);
-    grt.approve(address(ARBITRUM_SEPOLIA_HORIZON_STAKING), _amount);
+    grt.approve(address(horizonStaking), _amount);
     horizonStaking.stake(_amount);
     vm.stopPrank();
   }

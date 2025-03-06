@@ -5,7 +5,6 @@ import {EBOPledge, IEBOPledge} from 'contracts/modules/EBOPledge.sol';
 
 import {IAccessManager} from 'interfaces/common/IAccessManager.sol';
 import {IEBOStorage, IERC20, IHorizonStaking} from 'interfaces/common/IEBOStorage.sol';
-import {IResolutionManager} from 'interfaces/common/IResolutionManager.sol';
 
 import {EBOTestHelpers} from 'test/utils/EBOTestHelpers.t.sol';
 
