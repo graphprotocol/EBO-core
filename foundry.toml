@@ -21,8 +21,10 @@ out = 'out-via-ir'
 via_ir = true
 out = 'out-via-ir'
 
-[profile.docs]
-src = 'src/interfaces/'
+[profile.doc]
+src = 'src'
+title = 'EBO'
+ignore = ['**/external/**/*.sol']
 
 [fuzz]
 runs = 1000
