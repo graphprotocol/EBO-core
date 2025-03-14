@@ -1,6 +1,7 @@
 # Summary
 - [Home](README.md)
 # Documentation
+  - [Proposal Lifecycle](lifecycle/proposal_lifecycle.md)
 # Technical Documentation
   - [❱ contracts](contracts/README.md)
     - [❱ common](contracts/common/README.md)
