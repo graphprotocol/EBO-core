@@ -60,7 +60,7 @@ abstract contract EBOPledge is ResolutionManager, AccessManager, IEBOPledge {
   /**
    * @notice Pledges `for` or `against` a dispute
    * @param _pledger The address of the pledger
-   * @param  _proposalId The ID of the proposal
+   * @param _proposalId The ID of the proposal
    * @param _forDispute True if the pledge is `for` the dispute, false if it is `against` the dispute
    * @return _pledgeAmount The amount of GRT tokens pledged
    */

@@ -1,6 +1,7 @@
 # Summary
 - [Home](README.md)
 # Documentation
+  - [Protocol Actors](actors/protocol_actors.md)
   - [Proposal Lifecycle](lifecycle/proposal_lifecycle.md)
 # Technical Documentation
   - [❱ contracts](contracts/README.md)

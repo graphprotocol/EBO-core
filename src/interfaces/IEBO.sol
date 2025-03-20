@@ -21,6 +21,7 @@ interface IEBO is IEBOCore, IEBOPledge, IEBOConfig, ISemver {
   //////////////////////////////////////////////////////////////*/
 
   /**
+   * @notice Contains the parameters for the initialization of the EBO contract
    * @param arbitrator The address of The Graph's Arbitrator
    * @param council The address of The Graph's Council
    * @param grt The address of the GRT token contract
