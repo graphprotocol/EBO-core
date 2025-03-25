@@ -9,7 +9,7 @@ temp_folder="docs/temp"
 FOUNDRY_PROFILE=doc forge doc --out $temp_folder
 
 # delete old generated docs
-rm -rf $src_folder/contracts $src_folder/interfaces $src_folder/README.md
+rm -rf $src_folder/contracts $src_folder/interfaces
 
 # delete the old generated SUMMARY (i.e., after the Technical Documentation section)
 # https://stackoverflow.com/questions/67086574/no-such-file-or-directory-when-using-sed-in-combination-with-find
@@ -24,7 +24,7 @@ fi
 mkdir -p $src_folder/contracts $src_folder/interfaces
 
 # copy and paste new generated docs from tmp to original directory
-cp -R $temp_folder/src/src/{contracts,interfaces,README.md} $src_folder
+cp -R $temp_folder/src/src/{contracts,interfaces} $src_folder
 
 # append the new generated SUMMARY, starting from line 4, to the original SUMMARY (i.e., after the Technical Documentation section)
 tail +4 $temp_folder/src/SUMMARY.md >> $src_folder/SUMMARY.md

@@ -1,38 +1,38 @@
-<img src="https://raw.githubusercontent.com/defi-wonderland/brand/v1.0.0/external/solidity-foundry-boilerplate-banner.png" alt="wonderland banner" align="center" />
-<br />
+# Epoch Block Oracle (EBO)
 
-<div align="center"><strong>Start your next Solidity project with Foundry in seconds</strong></div>
-<div align="center">A highly scalable foundation focused on DX and best practices</div>
+> [!CAUTION]  
+> The code has not been audited yet—tread with caution.
 
-<br />
+> [!CAUTION] 
+> Once the minimum thawing period has passed, the losing party of a dispute may be able to withdraw its stake from the `HorizonStaking` contract.
+> In consequence, disputes should be resolved before that period ends to ensure that funds are slashable.
 
-## Features
+## Overview
 
-<dl>
-  <dt>Sample contracts</dt>
-  <dd>Basic Greeter contract with an external interface.</dd>
+EBO is a mechanism for clock synchronization in a multichain environment. It enables The Graph to permissionlessly synchronize clocks between Arbitrum (where the protocol contracts are deployed), and multiple other supported chains, allowing rewards to be paid to indexers.
 
-  <dt>Foundry setup</dt>
-  <dd>Foundry configuration with multiple custom profiles and remappings.</dd>
+## Available commands
 
-  <dt>Deployment scripts</dt>
-  <dd>Sample scripts to deploy contracts on both mainnet and testnet.</dd>
-
-  <dt>Sample Integration, Unit, Property-based fuzzed and symbolic tests</dt>
-  <dd>Example tests showcasing mocking, assertions and configuration for mainnet forking. As well it includes everything needed in order to check code coverage.</dd>
-  <dd>Unit tests are built based on the <a href="https://twitter.com/PaulRBerg/status/1682346315806539776">Branched-Tree Technique</a>, using <a href="https://github.com/alexfertel/bulloak">Bulloak</a>.
-  <dd>Formal verification and property-based fuzzing are achieved with <a href="https://github.com/a16z/halmos">Halmos</a> and <a href="https://github.com/crytic/medusa">Medusa</a> (resp.).
-
-  <dt>Linter</dt>
-  <dd>Simple and fast solidity linting thanks to forge fmt.</dd>
-  <dd>Find missing natspec automatically.</dd>
-
-  <dt>Github workflows CI</dt>
-  <dd>Run all tests and see the coverage as you push your changes.</dd>
-  <dd>Export your Solidity interfaces and contracts as packages, and publish them to NPM.</dd>
-</dl>
+| Yarn command                   | Description                               |
+| ------------------------------ | ----------------------------------------- |
+| `yarn build`                   | Compile all contracts.                    |
+| `yarn coverage`                | See `forge coverage` report.              |
+| `yarn deploy:arbitrum`         | Deploy the contracts to Arbitrum Mainnet. |
+| `yarn deploy:arbitrum-sepolia` | Deploy the contracts to Arbitrum Sepolia. |
+| `yarn test`                    | Run all unit and integration tests.       |
+| `yarn test:unit`               | Run unit tests.                           |
+| `yarn test:unit:deep`          | Run unit tests with 5000 fuzz runs.       |
+| `yarn test:integration`        | Run integration tests.                    |
 
 ## Setup
+
+To clone this repository locally, run:
+
+```sh
+git clone git@github.com:defi-wonderland/EBO.git
+```
+
+This project uses [Foundry](https://book.getfoundry.sh/).
 
 1. Install Foundry by following the instructions from [their repository](https://github.com/foundry-rs/foundry#installation).
 2. Copy the `.env.example` file to `.env` and fill in the variables.
@@ -54,7 +54,9 @@ yarn build:optimized
 
 ## Running tests
 
-Unit tests should be isolated from any externalities, while Integration usually run in a fork of the blockchain. In this boilerplate you will find example of both.
+Unit tests are built based on the [Branched-Tree Technique](https://x.com/PaulRBerg/status/1682346315806539776) using [Bulloak](https://github.com/alexfertel/bulloak), while formal verification and property-based fuzzing are achieved with [Halmos](https://github.com/a16z/halmos) and [Medusa](https://github.com/crytic/medusa), respectively.
+
+Make sure to set `ARBITRUM_SEPOLIA_RPC` environment variable before running integration tests.
 
 In order to run both unit and integration tests, run:
 
@@ -80,13 +82,13 @@ In order to just run integration tests, run:
 yarn test:integration
 ```
 
-In order to start the Medusa fuzzing campaign (requires [Medusa](https://github.com/crytic/medusa/blob/master/docs/src/getting_started/installation.md) installed), run:
+To run only the Medusa fuzzing campaign (which requires having [Medusa](https://github.com/crytic/medusa/blob/master/docs/src/getting_started/installation.md) installed), run:
 
 ```bash
 yarn test:fuzz
 ```
 
-In order to just run the symbolic execution tests (requires [Halmos](https://github.com/a16z/halmos/blob/main/README.md#installation) installed), run:
+In order to just run the symbolic execution tests (which requires having [Halmos](https://github.com/a16z/halmos/blob/main/README.md#installation) installed), run:
 
 ```bash
 yarn test:symbolic
@@ -98,77 +100,50 @@ In order to check your current code coverage, run:
 yarn coverage
 ```
 
-<br>
-
 ## Deploy & verify
 
 ### Setup
 
-Configure the `.env` variables and source them:
-
-```bash
-source .env
-```
+Configure the `.env` variables.
 
 Import your private keys into Foundry's encrypted keystore:
 
 ```bash
-cast wallet import $MAINNET_DEPLOYER_NAME --interactive
+cast wallet import $ARBITRUM_DEPLOYER_NAME --interactive
 ```
 
 ```bash
-cast wallet import $SEPOLIA_DEPLOYER_NAME --interactive
+cast wallet import $ARBITRUM_SEPOLIA_DEPLOYER_NAME --interactive
 ```
 
-### Sepolia
+### Arbitrum Mainnet
 
 ```bash
-yarn deploy:sepolia
+yarn deploy:arbitrum
 ```
 
-### Mainnet
+### Arbitrum Sepolia
 
 ```bash
-yarn deploy:mainnet
+yarn deploy:arbitrum-sepolia
 ```
 
-The deployments are stored in ./broadcast
+The deployments are stored in `./broadcast`.
 
 See the [Foundry Book for available options](https://book.getfoundry.sh/reference/forge/forge-create.html).
 
-## Export And Publish
+## Deployments
 
-Export TypeScript interfaces from Solidity contracts and interfaces providing compatibility with TypeChain. Publish the exported packages to NPM.
-
-To enable this feature, make sure you've set the `NPM_TOKEN` on your org's secrets. Then set the job's conditional to `true`:
-
-```yaml
-jobs:
-  export:
-    name: Generate Interfaces And Contracts
-    # Remove the following line if you wish to export your Solidity contracts and interfaces and publish them to NPM
-    if: true
-    ...
-```
-
-Also, remember to update the `package_name` param to your package name:
-
-```yaml
-- name: Export Solidity - ${{ matrix.export_type }}
-  uses: defi-wonderland/solidity-exporter-action@1dbf5371c260add4a354e7a8d3467e5d3b9580b8
-  with:
-    # Update package_name with your package name
-    package_name: "my-cool-project"
-    ...
-
-
-- name: Publish to NPM - ${{ matrix.export_type }}
-  # Update `my-cool-project` with your package name
-  run: cd export/my-cool-project-${{ matrix.export_type }} && npm publish --access public
-  ...
-```
-
-You can take a look at our [solidity-exporter-action](https://github.com/defi-wonderland/solidity-exporter-action) repository for more information and usage examples.
+*The addresses of the contracts deployed on Arbitrum will be listed here.*
 
 ## Licensing
-The primary license for the boilerplate is MIT, see [`LICENSE`](https://github.com/defi-wonderland/solidity-foundry-boilerplate/blob/main/LICENSE)
+
+The primary license for EBO contracts is MIT, see [`LICENSE`](./LICENSE).
+
+## Contributors
+
+EBO was built with ❤️ by [Wonderland](https://defi.sucks).
+
+Wonderland is a team of top Web3 researchers, developers, and operators who believe that the future needs to be open-source, permissionless, and decentralized.
+
+[DeFi sucks](https://defi.sucks), but Wonderland is here to make it better.

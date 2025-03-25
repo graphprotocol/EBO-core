@@ -25,6 +25,8 @@ function initialize(EBOInitializationParams calldata _initParams) external;
 
 ## Structs
 ### EBOInitializationParams
+Contains the parameters for the initialization of the EBO contract
+
 
 ```solidity
 struct EBOInitializationParams {
