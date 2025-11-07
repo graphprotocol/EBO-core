@@ -31,7 +31,7 @@ contract BondManagerUnit is EBOTestHelpers {
     bondManager.setHorizonStakingForTest(IHorizonStaking(horizonStaking));
   }
 
-  function test_UnbondRevertWhen_TheAmountIsGreaterThanBondersBondSize(
+  function test_Unbond_RevertWhen_TheAmountIsGreaterThanBondersBondSize(
     uint256 _bondSize,
     uint256 _amountToUnbound
   ) external {
@@ -46,7 +46,7 @@ contract BondManagerUnit is EBOTestHelpers {
     bondManager.unbond(bonder, _amountToUnbound);
   }
 
-  function test_UnbondWhenTheAmountIsLessThanOrEqualToTheBondersBondSize(
+  function test_Unbond_WhenTheAmountIsLessThanOrEqualToTheBondersBondSize(
     uint256 _bondSize,
     uint256 _amountToUnbound
   ) external {
@@ -62,7 +62,7 @@ contract BondManagerUnit is EBOTestHelpers {
     assertEq(bondManager.bonds(bonder), _bondSize - _amountToUnbound);
   }
 
-  function test_BondRevertWhen_TheMaxVerifierCutIsInvalid() external {
+  function test_Bond_RevertWhen_TheMaxVerifierCutIsInvalid() external {
     // When the max verifier cut is invalid
     _mockAndExpect(
       horizonStaking,
@@ -75,7 +75,7 @@ contract BondManagerUnit is EBOTestHelpers {
     bondManager.bond(bonder, 1);
   }
 
-  function test_BondRevertWhen_TheMinThawingPeriodIsInvalid(uint64 _thawingPeriod, uint64 _minThawingPeriod) external {
+  function test_Bond_RevertWhen_TheMinThawingPeriodIsInvalid(uint64 _thawingPeriod, uint64 _minThawingPeriod) external {
     _minThawingPeriod = uint64(bound(_minThawingPeriod, 1, type(uint64).max));
     _thawingPeriod = uint64(bound(_thawingPeriod, 0, _minThawingPeriod - 1));
 
@@ -116,7 +116,7 @@ contract BondManagerUnit is EBOTestHelpers {
     bondManager.bond(bonder, 1);
   }
 
-  function test_BondRevertWhen_TheAmountIsGreaterThanAvailable(
+  function test_Bond_RevertWhen_TheAmountIsGreaterThanAvailable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond
@@ -149,7 +149,7 @@ contract BondManagerUnit is EBOTestHelpers {
     bondManager.bond(bonder, _amountToBond);
   }
 
-  function test_BondRevertWhen_TheBondersBondSizeIsGreaterThanAvailable(
+  function test_Bond_RevertWhen_TheBondersBondSizeIsGreaterThanAvailable(
     uint256 _tokens,
     uint256 _tokensThawing,
     uint256 _amountToBond,
@@ -186,7 +186,11 @@ contract BondManagerUnit is EBOTestHelpers {
     bondManager.bond(bonder, _amountToBond);
   }
 
-  function test_BondWhenAllPreconditionsAreMet(uint256 _tokens, uint256 _tokensThawing, uint256 _amountToBond) external {
+  function test_Bond_WhenAllPreconditionsAreMet(
+    uint256 _tokens,
+    uint256 _tokensThawing,
+    uint256 _amountToBond
+  ) external {
     _tokens = bound(_tokens, 1, type(uint256).max - 1);
     _tokensThawing = bound(_tokensThawing, 0, _tokens - 1);
     _amountToBond = bound(_amountToBond, 1, _tokens - _tokensThawing);

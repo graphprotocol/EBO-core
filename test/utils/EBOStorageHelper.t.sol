@@ -117,8 +117,8 @@ contract EBOStorageHelper is EBOStorage {
    */
   function setPledgesForDisputeForTest(uint256 _proposalId, address _pledger, uint256 _pledgesForDispute) external {
     _disputePledgersFor[_proposalId].add(_pledger);
-    bonds[_pledger] +=
-      parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledgesForDispute;
+    bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize
+    * _pledgesForDispute;
     pledgesForDispute[_proposalId][_pledger] = _pledgesForDispute;
     disputes[_proposalId].totalPledgesForDispute += _pledgesForDispute;
     disputes[_proposalId].lastPledgeTimestamp = block.timestamp;
@@ -136,8 +136,8 @@ contract EBOStorageHelper is EBOStorage {
     uint256 _pledgesAgainstDispute
   ) external {
     _disputePledgersAgainst[_proposalId].add(_pledger);
-    bonds[_pledger] +=
-      parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize * _pledgesAgainstDispute;
+    bonds[_pledger] += parametersSnapshots[proposals[_proposalId].parametersSnapshotId].pledgeBondSize
+    * _pledgesAgainstDispute;
     pledgesAgainstDispute[_proposalId][_pledger] = _pledgesAgainstDispute;
     disputes[_proposalId].totalPledgesAgainstDispute += _pledgesAgainstDispute;
     disputes[_proposalId].lastPledgeTimestamp = block.timestamp;

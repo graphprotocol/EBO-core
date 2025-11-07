@@ -1,0 +1,212 @@
+[
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000a0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c169409004b86f7d34dace7360808b3e1e0f038be212daa496654a2a005bdb4762c360f16a6265c1bd4a227698bb14ca97972f7520bec4b0cdcbf2434b353636373fe6b0327df79c4e7d9bec9811c3cf9780bd0efe0d64c4653cca8c9820d5df556a533",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "133445045228522895947251533949073636100982145029850192893242629701138920975",
+     "10244444031192247950153920536248592501048667886566006184668005458939428994667",
+     "1427387953601624133294048324332149425049048965733834381235261987202260182323"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 39601,
+  "blockTimestampDelay": 414500
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000010000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07b0009c6a45e4bee6ec19ee39f8d57026c09bed125383ff0e0ee519acf5fc02c28",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "17272600721515177078525567301787102891513662729155935527285351292262689832"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 3385,
+  "blockTimestampDelay": 29259
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000020000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x54eab30c0fe5128ece48b61bd85fda13c3d7f437831462c3de8fb887e1e6c8a693a21902",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeAgainstDispute(uint256)",
+    "inputValues": [
+     "7189428788054158605879311732921410709653023244156158779774413758441701120258"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 5,
+  "blockTimestampDelay": 19
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000e0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21ad00005450f4c7f09517f4ed19215b54a216265f96b68a31951e28d4bbc47a0033",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "581929267313399270210003016577000408779063754904635791265978162395873331"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 2259,
+  "blockTimestampDelay": 15221
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000020000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x54eab30c12b52bac1df845bb657e26a8bc09bdf22d1990557dcd53d38cd38c10601a42c3",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeAgainstDispute(uint256)",
+    "inputValues": [
+     "8461732008583611094501063345295361591324673414790801730310645946522739032771"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 187,
+  "blockTimestampDelay": 640
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000130000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21ad00f0ebe582cfe8c4fb5896b1d25285ab386527048cebc9aca16ac3a9105dc6e2",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "425671393542221622941553650638172898676525170416077967547358001654044411618"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 3,
+  "blockTimestampDelay": 4
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000020000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x54eab30c000c9f8312ad8b251efc064a6748909f5d670f3a5a32c5205f18e02e31d4d081",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeAgainstDispute(uint256)",
+    "inputValues": [
+     "22303076166506627869839546402753784647427406374027315924541749834508718209"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 494837
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000070000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb3001fee1ba765ed9ef001a7881b5a01dbd3008ebeac2b9a02e51919607005a09b",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "56415620186309622170681692269936643390274186379515585119577960172797403291"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 58231,
+  "blockTimestampDelay": 1083892
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000080000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea460005c16ba787d8ed109dd43597e42a55f12f8c702f5528a0b6ae493f8cf7076004bad2e62d86b00aebd73f412dcaf2304f39878c9f49e4b12cbf72162a1d42de",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "10169174726152959734097403673655243293929770968789485664116691210520168288",
+     "2139340520696864919243244596860856552180074524644069853980234936117947613918"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 41095,
+  "blockTimestampDelay": 360577
+ }
+]

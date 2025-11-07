@@ -71,14 +71,12 @@ abstract contract EBOPledge is ResolutionManager, AccessManager, IEBOPledge {
     Dispute storage _dispute = disputes[_proposalId];
     Parameters storage _parameters = parametersSnapshots[_proposal.parametersSnapshotId];
 
-    if (
-      _pledgeWindowHasPassed({
+    if (_pledgeWindowHasPassed({
         _disputeCreatedAt: _dispute.createdAt,
         _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
         _pledgeWindow: _parameters.pledgeWindow,
         _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
-      })
-    ) {
+      })) {
       revert EBOPledge_Pledge_PledgeWindowOver();
     }
 

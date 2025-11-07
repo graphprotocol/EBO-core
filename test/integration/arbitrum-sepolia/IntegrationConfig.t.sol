@@ -259,9 +259,7 @@ contract IntegrationConfig is IntegrationBase {
     // Expect event emission to check the new arbitrator resolution window
     vm.expectEmit();
     emit IEBOConfig.ParametersSet({
-      _parameters: _newParameters,
-      _parametersSnapshotId: 2,
-      _arbitratorResolutionWindow: _newArbitratorResolutionWindow
+      _parameters: _newParameters, _parametersSnapshotId: 2, _arbitratorResolutionWindow: _newArbitratorResolutionWindow
     });
 
     eboProxy.setParameters(_newParameters, _newArbitratorResolutionWindow);

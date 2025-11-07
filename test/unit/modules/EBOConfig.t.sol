@@ -32,7 +32,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setEpochManagerForTest(IEpochManager(epochManager));
   }
 
-  function test_SetArbitratorRevertWhen_TheCallerIsNotTheCouncil() external {
+  function test_SetArbitrator_RevertWhen_TheCallerIsNotTheCouncil() external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -46,7 +46,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     _;
   }
 
-  function test_SetArbitratorRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+  function test_SetArbitrator_RevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
     // When the address is already set
 
     // It should revert
@@ -54,7 +54,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setArbitrator(arbitrator);
   }
 
-  function test_SetArbitratorWhenTheAddressIsNotSet(address _newArbitrator) external givenTheCallerIsTheCouncil {
+  function test_SetArbitrator_WhenTheAddressIsNotSet(address _newArbitrator) external givenTheCallerIsTheCouncil {
     // When the address is not set
     vm.assume(_newArbitrator != arbitrator);
 
@@ -68,7 +68,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(eboConfig.arbitrator(), _newArbitrator);
   }
 
-  function test_SetPendingCouncilRevertWhen_TheCallerIsNotTheCouncil() external {
+  function test_SetPendingCouncil_RevertWhen_TheCallerIsNotTheCouncil() external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -77,7 +77,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setPendingCouncil(pendingCouncil);
   }
 
-  function test_SetPendingCouncilRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+  function test_SetPendingCouncil_RevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
     // When the address is already set
 
     // It should revert
@@ -85,7 +85,10 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setPendingCouncil(pendingCouncil);
   }
 
-  function test_SetPendingCouncilWhenTheAddressIsNotSet(address _newPendingCouncil) external givenTheCallerIsTheCouncil {
+  function test_SetPendingCouncil_WhenTheAddressIsNotSet(address _newPendingCouncil)
+    external
+    givenTheCallerIsTheCouncil
+  {
     // When the address is not set
     vm.assume(_newPendingCouncil != pendingCouncil);
 
@@ -99,7 +102,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(eboConfig.pendingCouncil(), _newPendingCouncil);
   }
 
-  function test_ConfirmCouncilRevertWhen_TheCallerIsNotThePendingCouncil() external {
+  function test_ConfirmCouncil_RevertWhen_TheCallerIsNotThePendingCouncil() external {
     // When the caller is not the pending council
     vm.prank(notProtocolActor);
 
@@ -113,7 +116,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     _;
   }
 
-  function test_ConfirmCouncilRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsThePendingCouncil {
+  function test_ConfirmCouncil_RevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsThePendingCouncil {
     // When the address is already set
     eboConfig.setCouncilForTest(pendingCouncil);
 
@@ -122,7 +125,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.confirmCouncil();
   }
 
-  function test_ConfirmCouncilWhenTheAddressIsNotSet() external givenTheCallerIsThePendingCouncil {
+  function test_ConfirmCouncil_WhenTheAddressIsNotSet() external givenTheCallerIsThePendingCouncil {
     // When the address is not set
     vm.assume(pendingCouncil != council);
 
@@ -143,7 +146,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(eboConfig.pendingCouncil(), address(0));
   }
 
-  function test_SetGRTRevertWhen_TheCallerIsNotTheCouncil(IERC20 _newGRT) external {
+  function test_SetGRT_RevertWhen_TheCallerIsNotTheCouncil(IERC20 _newGRT) external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -152,7 +155,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setGRT(_newGRT);
   }
 
-  function test_SetGRTRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+  function test_SetGRT_RevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
     // When the address is already set
 
     // It should revert
@@ -160,7 +163,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setGRT(IERC20(grt));
   }
 
-  function test_SetGRTWhenTheAddressIsNotSet(IERC20 _newGRT) external givenTheCallerIsTheCouncil {
+  function test_SetGRT_WhenTheAddressIsNotSet(IERC20 _newGRT) external givenTheCallerIsTheCouncil {
     // When the address is not set
     vm.assume(address(_newGRT) != address(eboConfig.grt()));
 
@@ -174,7 +177,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(address(eboConfig.grt()), address(_newGRT));
   }
 
-  function test_SetHorizonStakingRevertWhen_TheCallerIsNotTheCouncil(IHorizonStaking _newHorizonStaking) external {
+  function test_SetHorizonStaking_RevertWhen_TheCallerIsNotTheCouncil(IHorizonStaking _newHorizonStaking) external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -183,7 +186,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setHorizonStaking(_newHorizonStaking);
   }
 
-  function test_SetHorizonStakingRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+  function test_SetHorizonStaking_RevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
     // When the address is already set
 
     // It should revert
@@ -191,7 +194,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setHorizonStaking(IHorizonStaking(horizonStaking));
   }
 
-  function test_SetHorizonStakingWhenTheAddressIsNotSet(IHorizonStaking _newHorizonStaking)
+  function test_SetHorizonStaking_WhenTheAddressIsNotSet(IHorizonStaking _newHorizonStaking)
     external
     givenTheCallerIsTheCouncil
   {
@@ -208,7 +211,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(address(eboConfig.horizonStaking()), address(_newHorizonStaking));
   }
 
-  function test_SetEpochManagerRevertWhen_TheCallerIsNotTheCouncil(IEpochManager _newEpochManager) external {
+  function test_SetEpochManager_RevertWhen_TheCallerIsNotTheCouncil(IEpochManager _newEpochManager) external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -217,7 +220,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setEpochManager(_newEpochManager);
   }
 
-  function test_SetEpochManagerRevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
+  function test_SetEpochManager_RevertWhen_TheAddressIsAlreadySet() external givenTheCallerIsTheCouncil {
     // When the address is already set
 
     // It should revert
@@ -225,7 +228,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.setEpochManager(IEpochManager(epochManager));
   }
 
-  function test_SetEpochManagerWhenTheAddressIsNotSet(IEpochManager _newEpochManager)
+  function test_SetEpochManager_WhenTheAddressIsNotSet(IEpochManager _newEpochManager)
     external
     givenTheCallerIsTheCouncil
   {
@@ -242,7 +245,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(address(eboConfig.epochManager()), address(_newEpochManager));
   }
 
-  function test_AddChainIdsRevertWhen_TheCallerIsNotTheCouncil() external {
+  function test_AddChainIds_RevertWhen_TheCallerIsNotTheCouncil() external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -251,7 +254,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.addChainIds(new string[](0));
   }
 
-  function test_AddChainIdsRevertWhen_TheChainIdIsAlreadyAdded(string memory _chainId)
+  function test_AddChainIds_RevertWhen_TheChainIdIsAlreadyAdded(string memory _chainId)
     external
     givenTheCallerIsTheCouncil
   {
@@ -266,7 +269,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.addChainIds(_chainIds);
   }
 
-  function test_AddChainIdsWhenTheChainIdIsNotAdded(string memory _chainId) external givenTheCallerIsTheCouncil {
+  function test_AddChainIds_WhenTheChainIdIsNotAdded(string memory _chainId) external givenTheCallerIsTheCouncil {
     // When the chain id is not added
     string[] memory _chainIds = new string[](1);
     _chainIds[0] = _chainId;
@@ -281,7 +284,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(eboConfig.chainIdsAllowed(_chainId), true);
   }
 
-  function test_RemoveChainIdsRevertWhen_TheCallerIsNotTheCouncil() external {
+  function test_RemoveChainIds_RevertWhen_TheCallerIsNotTheCouncil() external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -290,7 +293,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.removeChainIds(new string[](0));
   }
 
-  function test_RemoveChainIdsRevertWhen_TheChainIdIsNotAdded(string memory _chainId)
+  function test_RemoveChainIds_RevertWhen_TheChainIdIsNotAdded(string memory _chainId)
     external
     givenTheCallerIsTheCouncil
   {
@@ -303,7 +306,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     eboConfig.removeChainIds(_chainIds);
   }
 
-  function test_RemoveChainIdsWhenTheChainIdIsAdded(string memory _chainId) external givenTheCallerIsTheCouncil {
+  function test_RemoveChainIds_WhenTheChainIdIsAdded(string memory _chainId) external givenTheCallerIsTheCouncil {
     // When the chain id is added
     string[] memory _chainIds = new string[](1);
     _chainIds[0] = _chainId;
@@ -320,7 +323,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(eboConfig.chainIdsAllowed(_chainId), false);
   }
 
-  function test_SetParametersRevertWhen_TheCallerIsNotTheCouncil() external {
+  function test_SetParameters_RevertWhen_TheCallerIsNotTheCouncil() external {
     // When the caller is not the council
     vm.prank(notProtocolActor);
 
@@ -341,7 +344,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     });
   }
 
-  function test_SetParametersRevertWhen_TheProposalBondSizeIsZero() external givenTheCallerIsTheCouncil {
+  function test_SetParameters_RevertWhen_TheProposalBondSizeIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
@@ -360,7 +363,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     );
   }
 
-  function test_SetParametersRevertWhen_ThePledgeBondSizeIsZero() external givenTheCallerIsTheCouncil {
+  function test_SetParameters_RevertWhen_ThePledgeBondSizeIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
@@ -379,7 +382,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     });
   }
 
-  function test_SetParametersRevertWhen_TheDisputeWindowIsZero() external givenTheCallerIsTheCouncil {
+  function test_SetParameters_RevertWhen_TheDisputeWindowIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
@@ -398,7 +401,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     });
   }
 
-  function test_SetParametersRevertWhen_ThePledgeRefreshWindowIsZero() external givenTheCallerIsTheCouncil {
+  function test_SetParameters_RevertWhen_ThePledgeRefreshWindowIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
@@ -417,7 +420,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     });
   }
 
-  function test_SetParametersRevertWhen_TheArbitratorResolutionWindowIsZero() external givenTheCallerIsTheCouncil {
+  function test_SetParameters_RevertWhen_TheArbitratorResolutionWindowIsZero() external givenTheCallerIsTheCouncil {
     // It should revert
     vm.expectRevert(IEBOConfig.EBOConfig_CheckParameters_ParametersCannotBeZero.selector);
 
@@ -436,7 +439,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     });
   }
 
-  function test_SetParametersRevertWhen_ThePledgeRefreshWindowIsGreaterThanPledgeWindow(
+  function test_SetParameters_RevertWhen_ThePledgeRefreshWindowIsGreaterThanPledgeWindow(
     uint256 _pledgeWindow,
     uint256 _pledgeRefreshWindow
   ) external givenTheCallerIsTheCouncil {
@@ -459,7 +462,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     });
   }
 
-  function test_SetParametersRevertWhen_TheMinThawingPeriodIsTooShort(
+  function test_SetParameters_RevertWhen_TheMinThawingPeriodIsTooShort(
     IEBOStorage.Parameters memory _parameters,
     uint256 _arbitratorResolutionWindow
   ) external givenTheCallerIsTheCouncil {
@@ -495,7 +498,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     });
   }
 
-  function test_SetParametersWhenAllThePreconditionsAreMet(
+  function test_SetParameters_WhenAllThePreconditionsAreMet(
     IEBOStorage.Parameters memory _parameters,
     uint256 _arbitratorResolutionWindow
   ) external givenTheCallerIsTheCouncil {
@@ -547,7 +550,7 @@ contract EBOConfigUnit is EBOTestHelpers {
     assertEq(_queriedParameters.disputeWindow, _parameters.disputeWindow);
   }
 
-  function test_SetStartEpochWhenCalled(uint256 _newStartEpoch) external {
+  function test_SetStartEpoch_WhenCalled(uint256 _newStartEpoch) external {
     // It should emit the StartEpochSet event
     vm.expectEmit();
     emit IEBOConfig.StartEpochSet(_newStartEpoch);

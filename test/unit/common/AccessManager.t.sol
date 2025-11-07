@@ -21,7 +21,7 @@ contract AccessManagerUnit is EBOTestHelpers {
     accessManager.setAllStorageForTest(IHorizonStaking(horizonStaking), arbitrator, council, pendingCouncil);
   }
 
-  function test_OnlyOperatorRevertWhen_IsNotAuthorized(address _serviceProvider, address _badCaller) external {
+  function test_OnlyOperator_RevertWhen_IsNotAuthorized(address _serviceProvider, address _badCaller) external {
     // When is not authorized
     vm.assume(_serviceProvider != _badCaller);
 
@@ -39,20 +39,22 @@ contract AccessManagerUnit is EBOTestHelpers {
     accessManager.onlyOperatorForTest(_serviceProvider);
   }
 
-  function test_OnlyOperatorWhenServiceProviderIsAuthorized(address _serviceProvider) external {
+  function test_OnlyOperator_WhenServiceProviderIsAuthorized(address _serviceProvider) external {
     // When service provider is authorized
     vm.prank(_serviceProvider);
     // It should not revert
     assertEq(accessManager.onlyOperatorForTest(_serviceProvider), true);
   }
 
-  function test_OnlyOperatorWhenServiceProviderIsSender(address _serviceProvider, address _operator) external {
+  function test_OnlyOperator_WhenServiceProviderIsSender(address _serviceProvider, address _operator) external {
     // When service provider is sender
     vm.assume(_serviceProvider != _operator);
 
     _mockAndExpect(
       horizonStaking,
-      abi.encodeWithSelector(IHorizonStaking.isAuthorized.selector, _serviceProvider, address(accessManager), _operator),
+      abi.encodeWithSelector(
+        IHorizonStaking.isAuthorized.selector, _serviceProvider, address(accessManager), _operator
+      ),
       abi.encode(true)
     );
 
@@ -61,7 +63,7 @@ contract AccessManagerUnit is EBOTestHelpers {
     assertEq(accessManager.onlyOperatorForTest(_serviceProvider), true);
   }
 
-  function test_OnlyArbitratorRevertWhen_TheCallerIsNotArbitrator(address _badCaller) external {
+  function test_OnlyArbitrator_RevertWhen_TheCallerIsNotArbitrator(address _badCaller) external {
     // When the caller is not arbitrator
     vm.assume(arbitrator != _badCaller);
 
@@ -71,14 +73,14 @@ contract AccessManagerUnit is EBOTestHelpers {
     accessManager.onlyArbitratorForTest();
   }
 
-  function test_OnlyArbitratorWhenTheCallerIsArbitrator() external {
+  function test_OnlyArbitrator_WhenTheCallerIsArbitrator() external {
     // When the caller is arbitrator
     vm.prank(arbitrator);
     // It should not revert
     assertEq(accessManager.onlyArbitratorForTest(), true);
   }
 
-  function test_OnlyCouncilRevertWhen_TheCallerIsNotCouncil(address _badCaller) external {
+  function test_OnlyCouncil_RevertWhen_TheCallerIsNotCouncil(address _badCaller) external {
     // When the caller is not council
     vm.assume(council != _badCaller);
 
@@ -88,14 +90,14 @@ contract AccessManagerUnit is EBOTestHelpers {
     accessManager.onlyCouncilForTest();
   }
 
-  function test_OnlyCouncilWhenTheCallerIsCouncil() external {
+  function test_OnlyCouncil_WhenTheCallerIsCouncil() external {
     // When the caller is council
     vm.prank(council);
     // It should not revert
     assertEq(accessManager.onlyCouncilForTest(), true);
   }
 
-  function test_OnlyPendingCouncilRevertWhen_TheCallerIsNotPendingCouncil(address _badCaller) external {
+  function test_OnlyPendingCouncil_RevertWhen_TheCallerIsNotPendingCouncil(address _badCaller) external {
     // When the caller is not pending council
     vm.assume(pendingCouncil != _badCaller);
 
@@ -105,7 +107,7 @@ contract AccessManagerUnit is EBOTestHelpers {
     accessManager.onlyPendingCouncilForTest();
   }
 
-  function test_OnlyPendingCouncilWhenTheCallerIsPendingCouncil() external {
+  function test_OnlyPendingCouncil_WhenTheCallerIsPendingCouncil() external {
     // When the caller is pending council
     vm.prank(pendingCouncil);
     // It should not revert

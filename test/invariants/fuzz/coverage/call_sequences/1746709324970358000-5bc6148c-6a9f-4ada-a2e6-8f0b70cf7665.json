@@ -1,0 +1,2254 @@
+[
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb30000000000000000000000000000000000000000000000000000000000000040",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "64"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 32284,
+  "blockTimestampDelay": 554367
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000010000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xd5fbc01ae035fb24424864e3d6e474c43b45d0e1ec9c82d491a9e92b4bb9a1f300b14cb4",
+   "dataAbiValues": {
+    "methodSignature": "invariant_claimPledgeReward_reverts(uint256)",
+    "inputValues": [
+     "101413454292956442270158427725428208444118516312581829114288137220110526008500"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 55649,
+  "blockTimestampDelay": 585121
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3c2eae411407a05d81f32b32d203e59e7dcac619ebf73d15e41a54f5a07fe81727",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "21114271577616323953098853044709497191724863630158152660919904860627668571943"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 16946,
+  "blockTimestampDelay": 107615
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000050000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3c0000000000000000000000000000000000000000000000000000000000000047",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "71"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 21754,
+  "blockTimestampDelay": 407956
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000090000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x3208651f0000000000000000000000000000000000000000000000000000000000000001",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedProposal_disputes_notEmpty(uint256)",
+    "inputValues": [
+     "1"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 13,
+  "blockTimestampDelay": 19
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x7c65c5a9da2bf99c9a1d1019758b3dee430a5625ca5fdfdfa424b06276f926bb9f0424bd00000000000000000000000000000000000000000000000000000000000f4240",
+   "dataAbiValues": {
+    "methodSignature": "invariant_proposalId_monotonic(uint256,uint256)",
+    "inputValues": [
+     "98681898171759622813256433338595137629079750046693256364509726418585075852477",
+     "1000000"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 50543,
+  "blockTimestampDelay": 293211
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xb75b51510000000000000000000000000000000000000000000000000000000000000000",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_difference_lessThanEqual1(uint256)",
+    "inputValues": [
+     "0"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 10,
+  "blockTimestampDelay": 360615
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x7c65c5a93ecfffa34962cc69284e92aeceb9e5ae91f99b94b7d91447ab416d785238434847afd4fdf4c70bf209f1a771ecfa1a9ca437d03f94c6a9ea0a52f5f13366015b",
+   "dataAbiValues": {
+    "methodSignature": "invariant_proposalId_monotonic(uint256,uint256)",
+    "inputValues": [
+     "28410898302089820603594001076994799768292113103107582142089007411425189577544",
+     "32424880502618239435293512243079465672926545714649548156268590453914687897947"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 15078,
+  "blockTimestampDelay": 143080
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000020000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3cffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039439137263839420088320"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 26125,
+  "blockTimestampDelay": 268057
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000080000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xb75b51510000000000000000000000000000000000000000000000000000000000000005",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_difference_lessThanEqual1(uint256)",
+    "inputValues": [
+     "5"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 0
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000040000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07b9bd05cc56938b576b166fb1435853791dc15e3db118617e9f629cdedf0ab8495",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "70476636002734711588797962367904606811871734916622988696154544296772739237013"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 3046,
+  "blockTimestampDelay": 3079
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000080000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffec",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639916"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 3187,
+  "blockTimestampDelay": 570229
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000050000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea465c0f528b1abdc514027f2c10bcb9a87cca5658d51511a600934ca7d4caecc2b00000000000000000000000000000000000000000000000000000000000000002",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "41639854469081393421572961404638983640191539595133337668121158094050516845232",
+     "2"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 14513,
+  "blockTimestampDelay": 321822
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000090000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07b45f80eee29c7ea0a2f3c8ec740516505d756b3700dfcfa83de9f5968f9301ea9",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "31647867669626625858810505588164884510439760055946263411829898473975548223145"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 49162,
+  "blockTimestampDelay": 298691
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000030000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xee9feeb74aced897b5a974ce8c51ec460759fe91dbc19c491711ee872958e87af4a29efd",
+   "dataAbiValues": {
+    "methodSignature": "handler_thaw(uint256)",
+    "inputValues": [
+     "33836616157800148473937241991990060311975165975819281289460902511640494382845"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 661,
+  "blockTimestampDelay": 44105
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000040000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea460000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000000000000000000000000000000000000000001",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "3",
+     "86844066927987146567678238756515930889952488499230423029593188005934847229953"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 18392,
+  "blockTimestampDelay": 558356
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000f0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x7c65c5a94d29c94f8f19d320a8cd5508075fc21082c52cc31a85c5e6d5b4b1f3e4b101572e4a2f140fd3cea81e0a2a856063b38b63d455782bb216557d78cbba04a08042",
+   "dataAbiValues": {
+    "methodSignature": "invariant_proposalId_monotonic(uint256,uint256)",
+    "inputValues": [
+     "34901919466489198651501238038659642595660772031419183908015809556976459907415",
+     "20937462640567903630026712605145264889114780127333954839901241052392736194626"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 8861,
+  "blockTimestampDelay": 517258
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xbf938c53",
+   "dataAbiValues": {
+    "methodSignature": "property_sanityCheck()",
+    "inputValues": []
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 8711,
+  "blockTimestampDelay": 360618
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000060000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x54eab30c360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d397d3c",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeAgainstDispute(uint256)",
+    "inputValues": [
+     "24440054405305269366569402256811496959409073762505157381672968839269610782012"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 760,
+  "blockTimestampDelay": 557975
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 5,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xee9feeb7e23975d599e337e816a5582941848d97e266c8b730d1d1594bfa65ad6f0af6f8",
+   "dataAbiValues": {
+    "methodSignature": "handler_thaw(uint256)",
+    "inputValues": [
+     "102324227325508039125559454428538050419933844071436146910053285244230221625080"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 32539,
+  "blockTimestampDelay": 47900
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000150000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xbf938c53",
+   "dataAbiValues": {
+    "methodSignature": "property_sanityCheck()",
+    "inputValues": []
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 2249,
+  "blockTimestampDelay": 3945
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xee9feeb7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+   "dataAbiValues": {
+    "methodSignature": "handler_thaw(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639933"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 2317,
+  "blockTimestampDelay": 360585
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000040000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c1694090000000000000000000000000000000000000000000000000000000000000000a2cc3e58e9d22002a5ebc087a1e613bde01a5b8ba6eacd6f065d106725a39b500000000000000000000000000000000000000000000000000000000000000007",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "0",
+     "73635548577076957430597805892910767963898063594862415561715068206116839332688",
+     "7"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 1,
+  "blockTimestampDelay": 134680
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000090000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xd5fbc01a000000000000000000000000000000000000000000000000000000000013c680",
+   "dataAbiValues": {
+    "methodSignature": "invariant_claimPledgeReward_reverts(uint256)",
+    "inputValues": [
+     "1296000"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 37573,
+  "blockTimestampDelay": 360624
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000f0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xee9feeb7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffec",
+   "dataAbiValues": {
+    "methodSignature": "handler_thaw(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639916"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 43155,
+  "blockTimestampDelay": 274227
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000b0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07ba582eefd805216715607469b4000a5453c88b6f5be8b769ff2ccef8b7d1de57b",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "74862959584670929228796877794844245569963929003278370561038602664263582344571"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 25919,
+  "blockTimestampDelay": 360615
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000020000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x3208651fab02db578607bdf0f0d80aef59372ad0ccff8cb62d47bd31c1fb80b8efe6bcc6",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedProposal_disputes_notEmpty(uint256)",
+    "inputValues": [
+     "77350544643948448296334940563127001736521402857867385857436238133604796251334"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 28314,
+  "blockTimestampDelay": 360465
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000040000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c652714c5065b6840197a1484ebf8dccf7523153eacc29c761208514fe7564d3427e15a",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedDispute_totalPledges_equalMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "89116863122794627386007138562697723507432430497858357638170549236062245871962"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 46120,
+  "blockTimestampDelay": 393510
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000010000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x54eab30cfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeAgainstDispute(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639930"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 13378,
+  "blockTimestampDelay": 360538
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 6,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3c800dcc561e851af34c5cfcb478ce48e72fc0d02d43e6ea25deb2746d6753239c",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "57920423908524500442222673513169098243396604835128516510306759653865863455644"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 49600,
+  "blockTimestampDelay": 302552
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21ade0e665a0ff02b423959334da51f820a2bdf97d0030dfd08e86649ad843cfa78d",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "101725154324378938582448507879401992523865982644627129045894411701744753944461"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 581567
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000c0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c652714178242e0b49542232441ca74ce6f2f1cb53a04104aac855a6db7bca595eccb1f",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedDispute_totalPledges_equalMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "10633347209140872337984578363915614320679511955589561872385588265479287130911"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 1
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000120000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb399f114b7f8d40c27d4d1b337e1a7721f2f2e2a9c519bcb0a42cb80879de46d69",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "69629818970653203553013017486381954655267862399578610164572500393960006774121"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 51838,
+  "blockTimestampDelay": 594296
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000a0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x37b23b980000000000000000000000000000000000000000000000000000000000000010",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_lessThanEqualMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "16"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 1,
+  "blockTimestampDelay": 7
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000060000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb3d41044f7787857564630d4f5887a3b235d2d3159a06db920ddef1c2c001b2eed",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "95919069443234317511071800096762556101094769334878860931508591520613446397677"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 23818,
+  "blockTimestampDelay": 139822
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000120000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x37b23b98ffb4cc873ec7097161cb6666e5504f45f9132661bba6c234d9f3320225d2ad22",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_lessThanEqualMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "115659220462851824664201748304061587248399732477055885849504073733819300228386"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 42753,
+  "blockTimestampDelay": 411079
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000f0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21adffffffffffffffffffffffffffffffffffffffffffffffffffffffffb0e10d7a",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007911802211706"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 57553,
+  "blockTimestampDelay": 360557
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000060000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xbf938c53",
+   "dataAbiValues": {
+    "methodSignature": "property_sanityCheck()",
+    "inputValues": []
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 14188,
+  "blockTimestampDelay": 574538
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000070000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x7c65c5a900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007cc90dd",
+   "dataAbiValues": {
+    "methodSignature": "invariant_proposalId_monotonic(uint256,uint256)",
+    "inputValues": [
+     "0",
+     "130846941"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 49040,
+  "blockTimestampDelay": 360465
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 7,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffee",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639918"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 44766,
+  "blockTimestampDelay": 459138
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000a0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c1694093b70b8eaf6a1ae466e0c0b05195e06935efed4a0b1afc1124338c42557903dfb0000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeae80",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "26885621193596560894138469377345161891770354067983899056241694407143074053627",
+     "0",
+     "115792089237316195423570985008687907853269984665640564039457584007913129553536"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 3,
+  "blockTimestampDelay": 7
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000020000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x37b23b98f57032246256c9a527701dcdf388551c39da818add9429ece66578f720c65481",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_lessThanEqualMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "111014880842387170704726861372107413828051079957425991946314358708472308454529"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 23885,
+  "blockTimestampDelay": 297640
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000100000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 8,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21adaf9e472bf5910c527c3da8ef627f4d52e3bdbc2c927b5b4a4e7fa12799d91859",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "79434401547436112306936962944808268970516860367791881269578131474081734269017"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 18486,
+  "blockTimestampDelay": 531529
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000120000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x37b23b986288be0874da25d5ef249f44873601aaf3cdd0433675942ece806be213e7b891",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_lessThanEqualMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "44568261921761396505254544378303247395054879091265956265089723237502797985937"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 19419,
+  "blockTimestampDelay": 181426
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21ad1b76959b123bcca2cf1cb33dea00dedfed631b28201ec2b156cbfa520342bc63",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "12421967406309668318908478659459230914880033265837942496784945495830692019299"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 23885,
+  "blockTimestampDelay": 317430
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000150000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb30011bc4294548427d3453a43bd2dffb9948b4cd5f46be47535653b827f95fc21",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "31335723391896319996534696971948005397371378733950739158224166812709682209"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 1205,
+  "blockTimestampDelay": 531529
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000040000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3c52ba6936b555e8462aba7b6d85c96679d85925bab1217e99961e6d49cfd2a171",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "37419013296177021381170318459603882589065506777059887317766971962797359014257"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 32644,
+  "blockTimestampDelay": 555025
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000050000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c169409fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff89c2e0aeea1a0e737aa5eb773c6a9416293d4c543d0444aa279c46cc860f6039b0000000000000000000000000000000000000000000000000000000000000040",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639928",
+     "70642154794921607645926380646177028466701806219518404401686896503830259041179",
+     "64"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 0
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07bd25b67905cd10e119804bced71cdc416fdbf50f7d68e487d80fbc13dced1eee7",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "95147196057261545084350516209206830696200332979769060972648910272772107792103"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 32644,
+  "blockTimestampDelay": 86416
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd5d00",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129467136"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 43855,
+  "blockTimestampDelay": 222762
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea468bf0a7991ce2440583dbc0044bca7a2947d43a06893f2d0ada15420373272155fffffffffffffffffffffffffffffffffffffffffffffcd2d92ed167f4a00010",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "63296685968174418801806366040469901933635875711315302519108266843600872481109",
+     "115792089237316195423570985008687907853269984665640564024457584007913129639952"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 23885,
+  "blockTimestampDelay": 360538
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000090000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x37b23b98c38f3b5da297a4edb2f13a2926f6841010699287874b639955cf499ade02ad96",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_lessThanEqualMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "88454074331432729457446744143514268853705426040533196164012433369072564088214"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 74,
+  "blockTimestampDelay": 160
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000030000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x7c65c5a9000000000000000000000000000000000000000000000000000000000000000680fccfb520bc26663c609f911467eabaadf8e92bff09caddcbad69af21ab6be0",
+   "dataAbiValues": {
+    "methodSignature": "invariant_proposalId_monotonic(uint256,uint256)",
+    "inputValues": [
+     "6",
+     "58342723623673776716788721206584289637911078538601346779294383756297250761696"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 32,
+  "blockTimestampDelay": 86420
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000150000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xee9feeb7a51da7f8e9b19f96b7614cf2f9ca066d97a29e8c9aeb37342e59918b557b7abe",
+   "dataAbiValues": {
+    "methodSignature": "handler_thaw(uint256)",
+    "inputValues": [
+     "74684017883435048689313624583944466358629363408497178161406750972912143661758"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 10225,
+  "blockTimestampDelay": 13349
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000120000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x3208651fb9110d04139aa60fa70d8c73712ae0d3e915a16c92229e80fea678727bacb214",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedProposal_disputes_notEmpty(uint256)",
+    "inputValues": [
+     "83708003220612361645727133313018931707038701480187901859117049441833236345364"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 4,
+  "blockTimestampDelay": 14
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000d0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21adc39c4996fe4b29565c25f5c89093d6bb653734a5929bc1f6cd66d890f8f551fb",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "88477141514097931192778988771451277702768031563983605955832120155413979419131"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 46357,
+  "blockTimestampDelay": 350507
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000080000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xee9feeb7d006213884cb228d369226451248ae0c086fc47e3981b0297f3278e535a2d818",
+   "dataAbiValues": {
+    "methodSignature": "handler_thaw(uint256)",
+    "inputValues": [
+     "94091902869079323915506262786370035914104306320009748121497784264998659479576"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 43199,
+  "blockTimestampDelay": 188113
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000070000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3c609fd0c8fc9c4ea60c860ac074777d5510457bb5856e5f239dd9452cf3f0fcf6",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "43704403129125800821323965219166762409115937519440205081468628579772745710838"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 5,
+  "blockTimestampDelay": 8
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea46ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc9f76b5ec45e5cdef99837d7b6d2467235c1df8933c8ca57df5c35afa2c7d443",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+     "91352034832010926057001582751876410893860910903135406657803061912717228495939"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 20,
+  "blockTimestampDelay": 322982
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000b0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07b0000000000000000000000000000000000000000000000000000000000000006",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "6"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 1078,
+  "blockTimestampDelay": 360617
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000a0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0bdc0",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913128639936"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 20,
+  "blockTimestampDelay": 172752
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000030000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x37b23b980000000000000000000000000000000000000000000000000000000001712400",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_lessThanEqualMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "24192000"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 48,
+  "blockTimestampDelay": 494836
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c65271400000000000000000000000000000000000000000000000000000018553f8000",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedDispute_totalPledges_equalMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "104509440000"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 31079,
+  "blockTimestampDelay": 91334
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000030000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x7c65c5a900000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001",
+   "dataAbiValues": {
+    "methodSignature": "invariant_proposalId_monotonic(uint256,uint256)",
+    "inputValues": [
+     "3",
+     "1"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 9311,
+  "blockTimestampDelay": 360624
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffec3980",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913128343936"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 568,
+  "blockTimestampDelay": 1283
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000060000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07b0000000000000000000000000000000000000000000000000000000000000008",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "8"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 1
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000130000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xb75b5151735c1a20130be418c6592c9f8164765e4d3e4588652f227af871acb169814909",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_difference_lessThanEqual1(uint256)",
+    "inputValues": [
+     "52178707827164381141356128163257408023617951613391127017221718002446047987977"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 994,
+  "blockTimestampDelay": 497721
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000090000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c65271422733a2e6e7663ff520b7176266fc9ad2bb6c7be8b600205dc6ab8b4bec8dc4f",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedDispute_totalPledges_equalMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "15582225817359287101745522899526316524591672948999673771887495313803507719247"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 49290,
+  "blockTimestampDelay": 335737
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000120000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea46578e13ee885cf7be40beec3203f8d4c76905fd62e7cacf807f4964f7af5171f99cb5a02e4454e444280b87de9a9179e53a8d91d6ab2866dc53b2991a9d8dad0f",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "39602247673951318545520251586291701201837638029519444935151185077962003280377",
+     "70881709224483635567893110603016008786695115689252754821435555992267018579215"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 2,
+  "blockTimestampDelay": 87616
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000e0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x3208651f00000000000000000000000000000000000000000000000000000000000000a0",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedProposal_disputes_notEmpty(uint256)",
+    "inputValues": [
+     "160"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 41555,
+  "blockTimestampDelay": 192764
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000010000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xd5fbc01a0000000000000000000000000000000000000000000000000000000000000030",
+   "dataAbiValues": {
+    "methodSignature": "invariant_claimPledgeReward_reverts(uint256)",
+    "inputValues": [
+     "48"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 10491,
+  "blockTimestampDelay": 356836
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000050000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x3208651f0000000000000000000000000000000000000000000000000000000000000000",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedProposal_disputes_notEmpty(uint256)",
+    "inputValues": [
+     "0"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 25,
+  "blockTimestampDelay": 360621
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000020000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb3f0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a02",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "108904022758810753673719992590105913556127789646572562039383141376366747609602"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 1789,
+  "blockTimestampDelay": 286710
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000130000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea461be07dc2640c096763a75bb6e7a9d743f0da39a29bd22bc67d6bbcd28f9525e993f82bfd1a89c4e00cd12baef4f9a27b1ed06a69517daaacdd50bff599722033",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "12609088613317733615559022512241405635391539957052707317603996224951120373225",
+     "66928470412559411668682512433957502801566057935275136054024456152243449765939"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 57602,
+  "blockTimestampDelay": 264196
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000150000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c2c21adffffffffffffffffffffffffffffffffffffffffffffffffffffffffb0e10d7a",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeForDispute(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007911802211706"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 20600,
+  "blockTimestampDelay": 588468
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 5,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x37b23b980000000000000000000000000000000000000000000000000000000000093a80",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_lessThanEqualMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "604800"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 23799,
+  "blockTimestampDelay": 371704
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000150000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x54eab30c195d85eb1e71e1137be342f0973a5d879d6d662dcf8b97bfb0bb46d976511532",
+   "dataAbiValues": {
+    "methodSignature": "handler_pledgeAgainstDispute(uint256)",
+    "inputValues": [
+     "11473062262663855314532080708454868952519846065184408945489596677259258828082"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 1,
+  "blockTimestampDelay": 493281
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 5,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xd5fbc01adec845fd1436c7d26cc79f582674b964554ec95c44bcb8b84f93c225d08f684e",
+   "dataAbiValues": {
+    "methodSignature": "invariant_claimPledgeReward_reverts(uint256)",
+    "inputValues": [
+     "100767304841934031669232248422774798946765686760083581188019456893713036306510"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 4
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 6,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c1694091cd93726d0ae8d6da5c70ba40e4c0a69f9782393a2451bd4440d2188e3f32ee4000000000000000000000000000000000000000000000000000000000000a8c0c19d2ac2573b7478a4c910ec7ee5161bdf5490e2fe0f048424af7922885a1c15",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "13048546215892178488541823119215164334375876723452317209263756222555883777764",
+     "43200",
+     "87574069878503465656190164976997962130001993497421697048247920506655792045077"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 7148,
+  "blockTimestampDelay": 360607
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000150000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 5,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea4661737f6bd62cb192813b906579771af5c24a860c7c128a90f4854fc641c2a2cbf16d0d18cf844693fd2661692d8c0b1d7ae16fb6dd3f10ffb754b733012056b7",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "44078413154081905971695219320706642266448764787143203140574388470996585849547",
+     "109200073230223331219227502506333188857952139817087824934763824052352151738039"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 40729,
+  "blockTimestampDelay": 548072
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000030000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c1694092a8c0ec2fc49eb3fc2e391776f326aa47a8a03381919bde18f7f4c664d99d06ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa0000000000000000000000000000000000000000000000000000000000000055",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "19244600110813776602262416745123227563879605317725706197955968975383614312559",
+     "115792089237316195423570985008687907853269984665640564039457584007913129639930",
+     "85"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 15,
+  "blockTimestampDelay": 20
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000f0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x0c6527140000000000000000000000000000000000000000000000000000000000000057",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedDispute_totalPledges_equalMaxNumberOfPledges(uint256)",
+    "inputValues": [
+     "87"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 35,
+  "blockTimestampDelay": 37
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000110000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 7,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c1694097df869f4569e9e10e97c0f010b6cbc01061cea0b1dd7029d8ac88db80fdf039d000000000000000000000000000000000000000000000000000000000013c6800000000000000000000000000000000000000000000000000000000000000030",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "56978015415688846170235720563894113180785955945930643563022194015340582601629",
+     "1296000",
+     "48"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 19537,
+  "blockTimestampDelay": 181577
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000130000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea46007ee47926174a4dd5465217eb953f81e21e9f587c830050174c445320ed8ca90000000000000000000000000000000000000000000000000000000000000006",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "224199594494139535889804769521204645917110760306183820096744195588432432297",
+     "6"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 23835,
+  "blockTimestampDelay": 581939
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 6,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xd5fbc01ae712683fe078a91bba2040494cca6b8512a9062df34bb3eff34a8b1aa5c7f9e1",
+   "dataAbiValues": {
+    "methodSignature": "invariant_claimPledgeReward_reverts(uint256)",
+    "inputValues": [
+     "104516790773636843098346049037042923660191737768793042044807270796118807017953"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 40331,
+  "blockTimestampDelay": 360880
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000140000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 7,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3c000000000000000000000000000000000000000000000000000000004f1ef281",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "1327428225"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 1764,
+  "blockTimestampDelay": 161476
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000d0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 1,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa4d2efb30000000000000000000000000000000000000000000000000000000000000007",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_monotonic(uint256)",
+    "inputValues": [
+     "7"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 43200,
+  "blockTimestampDelay": 93566
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000b0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3ca8c2a1b9a80bfe6626444e01fc8c0865050dc2e2ad41d348a8248ed94db17c1a",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "76332443079005125451611916692087888630418317259966081867024295800911051193370"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 5,
+  "blockTimestampDelay": 7
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000050000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x3208651fbf8b6157ae5c5610a01b4069f4e2072af65f049a406c8a2a0f6816727fead2be",
+   "dataAbiValues": {
+    "methodSignature": "invariant_escalatedProposal_disputes_notEmpty(uint256)",
+    "inputValues": [
+     "86638017654681397984088607290976271759052771150638364289904251654986430862014"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 57603,
+  "blockTimestampDelay": 229936
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000150000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 6,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xd5fbc01a0000000000000000000000000000000000000000000000000000000000000010",
+   "dataAbiValues": {
+    "methodSignature": "invariant_claimPledgeReward_reverts(uint256)",
+    "inputValues": [
+     "16"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 21175,
+  "blockTimestampDelay": 360016
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000f0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xd5fbc01affffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "dataAbiValues": {
+    "methodSignature": "invariant_claimPledgeReward_reverts(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 31638,
+  "blockTimestampDelay": 86382
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000f0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 5,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c169409a3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d5200000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000a8c0",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "74152234768234802001998023604048924213078445070507226371336425913862612794706",
+     "160",
+     "43200"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 47379,
+  "blockTimestampDelay": 395199
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000a0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 3,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x934f2d3cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolvePermissionless(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 0
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000d0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 2,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xee9feeb7be98b3b33d8192e03ca30dd4830a6f6af9f5557264ee57d6f7786d5592732933",
+   "dataAbiValues": {
+    "methodSignature": "handler_thaw(uint256)",
+    "inputValues": [
+     "86209242229570810474178386737590477261308855626514968914837639319511438141747"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 21394,
+  "blockTimestampDelay": 579796
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000f0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 6,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xb75b5151ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5740",
+   "dataAbiValues": {
+    "methodSignature": "invariant_dispute_totalPledges_difference_lessThanEqual1(uint256)",
+    "inputValues": [
+     "115792089237316195423570985008687907853269984665640564039457584007913129596736"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 296643
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000030000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 5,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x95a6ea46afe0f34dff24185792df4ffeff55a410ec6901ffad41e8bd83bf387d546ff9873124edb9485a4f5325ec0ad85c6b8ef322880ad7bd0ea3153a42da0a0ce46fe8",
+   "dataAbiValues": {
+    "methodSignature": "handler_resolveByArbitrator(uint256,uint256)",
+    "inputValues": [
+     "79552201471729622565478182835391955980490049857249338265238283104374691461511",
+     "22228576784006033975354497412484470774707863150745198194781041624007640903656"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 2,
+  "blockTimestampDelay": 3
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000060000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 4,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x6d2dc64e",
+   "dataAbiValues": {
+    "methodSignature": "invariant_proposal0_isEmpty()",
+    "inputValues": []
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 2,
+  "blockTimestampDelay": 360624
+ }
+]

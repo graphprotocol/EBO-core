@@ -42,7 +42,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.setParametersForTest({_snapshotId: 0, _parameters: parameters});
   }
 
-  function test_ClaimPledgeRewardRevertWhen_TheProposalStatusIsNeitherDisputerWonNorDisputerLost(
+  function test_ClaimPledgeReward_RevertWhen_TheProposalStatusIsNeitherDisputerWonNorDisputerLost(
     uint256 _proposalId,
     address _pledger,
     uint8 _status
@@ -72,7 +72,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.claimPledgeReward(_proposalId, _pledger);
   }
 
-  function test_ClaimPledgeRewardRevertWhen_ThePledgerAlreadyClaimed(uint256 _proposalId, address _pledger) external {
+  function test_ClaimPledgeReward_RevertWhen_ThePledgerAlreadyClaimed(uint256 _proposalId, address _pledger) external {
     eboPledge.setProposalForTest({
       _proposalId: _proposalId,
       _proposal: IEBOStorage.Proposal({
@@ -94,7 +94,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.claimPledgeReward(_proposalId, _pledger);
   }
 
-  function test_ClaimPledgeRewardRevertWhen_ThereIsNoRewardToClaim(
+  function test_ClaimPledgeReward_RevertWhen_ThereIsNoRewardToClaim(
     uint256 _proposalId,
     address _pledger,
     uint256 _forPledges
@@ -121,7 +121,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.claimPledgeReward(_proposalId, _pledger);
   }
 
-  function test_ClaimPledgeRewardWhenAllThePreconditionsAreMetAndTheStatusIsDisputerWon(
+  function test_ClaimPledgeReward_WhenAllThePreconditionsAreMetAndTheStatusIsDisputerWon(
     uint256 _proposalId,
     uint256 _forPledges,
     uint256 _againstPledges,
@@ -155,7 +155,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     assertEq(eboPledge.pledgerClaimed(_proposalId, pledgerFor), true);
   }
 
-  function test_ClaimPledgeRewardWhenAllThePreconditionsAreMetAndTheStatusIsDisputerLost(
+  function test_ClaimPledgeReward_WhenAllThePreconditionsAreMetAndTheStatusIsDisputerLost(
     uint256 _proposalId,
     address _pledger,
     uint256 _forPledges,
@@ -190,7 +190,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     assertEq(eboPledge.pledgerClaimed(_proposalId, _pledger), true);
   }
 
-  function test_PledgeForDisputeRevertWhen_TheCallerIsNotAValidOperator(uint256 _proposalId) external {
+  function test_PledgeForDispute_RevertWhen_TheCallerIsNotAValidOperator(uint256 _proposalId) external {
     // When the caller is not a valid operator
     _mockAndExpect(
       address(horizonStaking),
@@ -204,7 +204,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeForDispute(_proposalId, pledgerFor);
   }
 
-  function test_PledgeForDisputeRevertWhen_TheProposalIsNotDisputed(
+  function test_PledgeForDispute_RevertWhen_TheProposalIsNotDisputed(
     uint256 _proposalId,
     address _pledger,
     uint256 _status
@@ -233,12 +233,9 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeForDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeForDisputeRevertWhen_ThePledgeWindowHasPassed(uint256 _proposalId, address _pledger) external {
+  function test_PledgeForDispute_RevertWhen_ThePledgeWindowHasPassed(uint256 _proposalId, address _pledger) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     // When the pledge window has passed
@@ -250,22 +247,17 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeForDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeForDisputeRevertWhen_TheForSideOfTheDisputeIsWinning(
+  function test_PledgeForDispute_RevertWhen_TheForSideOfTheDisputeIsWinning(
     uint256 _proposalId,
     address _pledger
   ) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     // When the 'for' side of the dispute is winning
     eboPledge.setDisputeTotalPledgesForTest({
-      _proposalId: _proposalId,
-      _totalPledgesForDispute: 1,
-      _totalPledgesAgainstDispute: 0
+      _proposalId: _proposalId, _totalPledgesForDispute: 1, _totalPledgesAgainstDispute: 0
     });
 
     // It should revert
@@ -275,12 +267,9 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeForDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeForDisputeWhenItIsTheFirstPledge(uint256 _proposalId) external {
+  function test_PledgeForDispute_WhenItIsTheFirstPledge(uint256 _proposalId) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     // It should bond the pledge amount
@@ -334,12 +323,9 @@ contract EBOPledgeUnit is EBOTestHelpers {
     assertTrue(_containsAddress(pledgerFor, eboPledge.pledgersForDispute(_proposalId)));
   }
 
-  function test_PledgeForDisputeWhenItsNotTheFirstPledge(uint256 _proposalId) external {
+  function test_PledgeForDispute_WhenItsNotTheFirstPledge(uint256 _proposalId) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     // Two pledges should be required to exceed the opposite side's pledges
@@ -347,9 +333,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
 
     // When it is not the first pledge
     eboPledge.setDisputeTotalPledgesForTest({
-      _proposalId: _proposalId,
-      _totalPledgesForDispute: 0,
-      _totalPledgesAgainstDispute: 1
+      _proposalId: _proposalId, _totalPledgesForDispute: 0, _totalPledgesAgainstDispute: 1
     });
 
     uint256 _pledgeAmount = parameters.pledgeBondSize * _requiredPledges;
@@ -400,12 +384,9 @@ contract EBOPledgeUnit is EBOTestHelpers {
     assertEq(eboPledge.bonds(pledgerFor), _pledgeAmount);
   }
 
-  function test_PledgeForDisputeWhenTheMaxPledgeNumberIsReached(uint256 _proposalId) external {
+  function test_PledgeForDispute_WhenTheMaxPledgeNumberIsReached(uint256 _proposalId) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     uint256 _totalPledgerBondedAmount = parameters.pledgeBondSize * parameters.maxNumberOfPledges;
@@ -464,7 +445,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     assertEq(eboPledge.bonds(pledgerFor), _totalPledgerBondedAmount);
   }
 
-  function test_PledgeAgainstDisputeRevertWhen_TheCallerIsNotAValidOperator(uint256 _proposalId) external {
+  function test_PledgeAgainstDispute_RevertWhen_TheCallerIsNotAValidOperator(uint256 _proposalId) external {
     // When the caller is not a valid operator
     _mockAndExpect(
       address(horizonStaking),
@@ -480,7 +461,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeAgainstDispute(_proposalId, pledgerAgainst);
   }
 
-  function test_PledgeAgainstDisputeRevertWhen_TheProposalIsNotDisputed(
+  function test_PledgeAgainstDispute_RevertWhen_TheProposalIsNotDisputed(
     uint256 _proposalId,
     address _pledger,
     uint256 _status
@@ -509,12 +490,12 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeAgainstDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeAgainstDisputeRevertWhen_ThePledgeWindowHasPassed(uint256 _proposalId, address _pledger) external {
+  function test_PledgeAgainstDispute_RevertWhen_ThePledgeWindowHasPassed(
+    uint256 _proposalId,
+    address _pledger
+  ) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     // When the pledge window has passed
@@ -526,22 +507,17 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeAgainstDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeAgainstDisputeRevertWhen_TheAgainstSideOfTheDisputeIsWinning(
+  function test_PledgeAgainstDispute_RevertWhen_TheAgainstSideOfTheDisputeIsWinning(
     uint256 _proposalId,
     address _pledger
   ) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     // When the 'against' side of the dispute is winning
     eboPledge.setDisputeTotalPledgesForTest({
-      _proposalId: _proposalId,
-      _totalPledgesForDispute: 0,
-      _totalPledgesAgainstDispute: 1
+      _proposalId: _proposalId, _totalPledgesForDispute: 0, _totalPledgesAgainstDispute: 1
     });
 
     // It should revert
@@ -551,12 +527,9 @@ contract EBOPledgeUnit is EBOTestHelpers {
     eboPledge.pledgeAgainstDispute(_proposalId, _pledger);
   }
 
-  function test_PledgeAgainstDisputeWhenItIsTheFirstPledge(uint256 _proposalId) external {
+  function test_PledgeAgainstDispute_WhenItIsTheFirstPledge(uint256 _proposalId) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     _mockAndExpect(
@@ -609,12 +582,9 @@ contract EBOPledgeUnit is EBOTestHelpers {
     assertTrue(_containsAddress(pledgerAgainst, eboPledge.pledgersAgainstDispute(_proposalId)));
   }
 
-  function test_PledgeAgainstDisputeWhenItsNotTheFirstPledge(uint256 _proposalId) external {
+  function test_PledgeAgainstDispute_WhenItsNotTheFirstPledge(uint256 _proposalId) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     // Two pledges should be required to exceed the opposite side's pledges
@@ -622,9 +592,7 @@ contract EBOPledgeUnit is EBOTestHelpers {
 
     // When it is not the first pledge
     eboPledge.setDisputeTotalPledgesForTest({
-      _proposalId: _proposalId,
-      _totalPledgesForDispute: 1,
-      _totalPledgesAgainstDispute: 0
+      _proposalId: _proposalId, _totalPledgesForDispute: 1, _totalPledgesAgainstDispute: 0
     });
 
     uint256 _pledgeAmount = parameters.pledgeBondSize * _requiredPledges;
@@ -675,12 +643,9 @@ contract EBOPledgeUnit is EBOTestHelpers {
     assertEq(eboPledge.bonds(pledgerAgainst), _pledgeAmount);
   }
 
-  function test_PledgeAgainstDisputeWhenTheMaxPledgeNumberIsReached(uint256 _proposalId) external {
+  function test_PledgeAgainstDispute_WhenTheMaxPledgeNumberIsReached(uint256 _proposalId) external {
     eboPledge.setDisputeForTest({
-      _proposalId: _proposalId,
-      _disputer: disputer,
-      _createdAt: block.timestamp,
-      _lastPledgeTimestamp: 0
+      _proposalId: _proposalId, _disputer: disputer, _createdAt: block.timestamp, _lastPledgeTimestamp: 0
     });
 
     uint256 _totalPledgerBondedAmount = parameters.pledgeBondSize * parameters.maxNumberOfPledges;

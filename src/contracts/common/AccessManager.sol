@@ -17,7 +17,9 @@ abstract contract AccessManager is EBOStorage, IAccessManager {
   modifier onlyOperator(address _serviceProvider) {
     if (
       _serviceProvider != msg.sender
-        && !horizonStaking.isAuthorized({serviceProvider: _serviceProvider, verifier: address(this), operator: msg.sender})
+        && !horizonStaking.isAuthorized({
+          serviceProvider: _serviceProvider, verifier: address(this), operator: msg.sender
+        })
     ) {
       revert AccessManager_OnlyOperator_NotOperator();
     }

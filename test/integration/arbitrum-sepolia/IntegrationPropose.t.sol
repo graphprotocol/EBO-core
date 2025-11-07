@@ -15,10 +15,7 @@ contract IntegrationPropose is IntegrationBase {
     vm.expectRevert(IAccessManager.AccessManager_OnlyOperator_NotOperator.selector);
 
     eboProxy.propose({
-      _epoch: ARBITRUM_SEPOLIA_START_EPOCH,
-      _chainId: ETHEREUM_CHAIN_ID,
-      _blockNumber: 0,
-      _serviceProvider: _proposerA
+      _epoch: ARBITRUM_SEPOLIA_START_EPOCH, _chainId: ETHEREUM_CHAIN_ID, _blockNumber: 0, _serviceProvider: _proposerA
     });
   }
 

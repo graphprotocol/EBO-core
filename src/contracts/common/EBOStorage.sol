@@ -86,7 +86,11 @@ abstract contract EBOStorage is IEBOStorage {
   }
 
   /// @inheritdoc IEBOStorage
-  function pledgersAgainstDispute(uint256 _proposalId) external view returns (address[] memory _pledgersAgainstDispute) {
+  function pledgersAgainstDispute(uint256 _proposalId)
+    external
+    view
+    returns (address[] memory _pledgersAgainstDispute)
+  {
     _pledgersAgainstDispute = _disputePledgersAgainst[_proposalId].values();
   }
 }

@@ -246,8 +246,7 @@ contract IntegrationPledge is IntegrationBase {
     _pledgeForDispute(_lastProposalId, _pledgerA);
 
     (
-      ,
-      ,
+      ,,
       uint256 _queriedLastPledgeTimestamp,
       uint256 _queriedTotalPledgesForDispute,
       uint256 _queriedTotalPledgesAgainstDispute,
@@ -292,8 +291,7 @@ contract IntegrationPledge is IntegrationBase {
     address[] memory _pledgersForDispute = eboProxy.pledgersForDispute(_lastProposalId);
 
     (
-      ,
-      ,
+      ,,
       uint256 _queriedLastPledgeTimestamp,
       uint256 _queriedTotalPledgesForDispute,
       uint256 _queriedTotalPledgesAgainstDispute,
@@ -368,8 +366,7 @@ contract IntegrationPledge is IntegrationBase {
     address[] memory _pledgersAgainstDispute = eboProxy.pledgersAgainstDispute(_lastProposalId);
 
     (
-      ,
-      ,
+      ,,
       uint256 _queriedLastPledgeTimestamp,
       uint256 _queriedTotalPledgesForDispute,
       uint256 _queriedTotalPledgesAgainstDispute,

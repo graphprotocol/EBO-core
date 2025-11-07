@@ -57,7 +57,8 @@ contract EBOTestHelpers is TestHelpers {
     uint256 _maxNumberOfPledges,
     uint256 _arbitratorResolutionWindow
   ) internal pure returns (uint256 _maxProposalLifecycleDuration) {
-    uint256 _maxCumulativePledgeRefreshWindow = _maxNumberOfPledges * _pledgeRefreshWindow;
+    uint256 _maxCumulativePledgeRefreshWindow =
+      _maxNumberOfPledges * _pledgeRefreshWindow;
     _maxProposalLifecycleDuration =
       _disputeWindow + _pledgeWindow + _maxCumulativePledgeRefreshWindow + _arbitratorResolutionWindow;
   }

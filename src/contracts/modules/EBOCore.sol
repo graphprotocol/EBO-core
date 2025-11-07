@@ -18,7 +18,9 @@ abstract contract EBOCore is ResolutionManager, AccessManager, IEBOCore {
     uint256 _blockNumber,
     address _serviceProvider
   ) external onlyOperator(_serviceProvider) {
-    if (_epoch > epochManager.currentEpoch() || startEpoch > _epoch) revert EBOCore_Propose_InvalidEpoch();
+    if (_epoch > epochManager.currentEpoch() || startEpoch > _epoch) {
+      revert EBOCore_Propose_InvalidEpoch();
+    }
 
     if (!chainIdsAllowed[_chainId]) revert EBOCore_Propose_ChainNotAdded();
 
@@ -88,22 +90,21 @@ abstract contract EBOCore is ResolutionManager, AccessManager, IEBOCore {
       revert EBOCore_Resolve_ProposalNotDisputed();
     }
 
-    if (
-      !_pledgeWindowHasPassed({
+    if (!_pledgeWindowHasPassed({
         _disputeCreatedAt: _dispute.createdAt,
         _lastPledgeTimestamp: _dispute.lastPledgeTimestamp,
         _pledgeWindow: _parameters.pledgeWindow,
         _pledgeRefreshWindow: _parameters.pledgeRefreshWindow
-      })
-    ) {
+      })) {
       revert EBOCore_Resolve_PledgeWindowNotOver();
     }
 
     if (_totalPledgesForDispute == 0 && _totalPledgesAgainstDispute == 0) {
       _resolutionStatus = ProposalStatus.NoResolution;
     } else {
-      _resolutionStatus =
-        _totalPledgesForDispute > _totalPledgesAgainstDispute ? ProposalStatus.DisputerWon : ProposalStatus.DisputerLost;
+      _resolutionStatus = _totalPledgesForDispute > _totalPledgesAgainstDispute
+        ? ProposalStatus.DisputerWon
+        : ProposalStatus.DisputerLost;
     }
 
     _resolve(

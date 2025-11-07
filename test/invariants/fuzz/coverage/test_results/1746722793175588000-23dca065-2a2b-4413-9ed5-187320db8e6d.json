@@ -1,0 +1,75 @@
+[
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000130000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x4c169409014b093b79a7b7c9f13cc61e1ed2a4902834be9381f7264f77fa4fb6d788ad115c199195f9c4c30387e10b1f00a1f2c875c602af7f01d46990474e43d6b9f695002e07b4af4b394a7bae010ac3c0ab5421d7291f2c5ba6e90a80cdad8d1a3436",
+   "dataAbiValues": {
+    "methodSignature": "invariant_bondedFunds_lessThanEqualIdle(uint256,uint256,uint256)",
+    "inputValues": [
+     "584890097607402134492158210026989564146881805130331863447589016805046791441",
+     "41657958042836009099641072160824542886143268302703211467903828910541826029205",
+     "81328148455229615676455738182039999765121069611767418058301488715919930422"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 32042,
+  "blockTimestampDelay": 182011
+ },
+ {
+  "call": {
+   "from": "0x0000000000000000000000000000000000010000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0xa0fa21ea00f3a83d9343b32c7cb66aaa2e829aedcc97f760ad17f5d6f4c1f9f342dbbfff0001b05fab5140cf55ac82783875cb2170795693aa2e32a1b426cbff0ef7018600003c406bf886b6134e076d5f4797ef397f1352038ce454bb69d3db079f3a99",
+   "dataAbiValues": {
+    "methodSignature": "handler_setParameters(uint256,uint256,uint256)",
+    "inputValues": [
+     "430504990192911900767436366311141578042697111155144633265408385834601398271",
+     "2984133658574390971594533136044971576524689214749746641518850697875358086",
+     "415841588047095161525579447875581957180479817321364558177191721600760473"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 2,
+  "blockTimestampDelay": 4
+ },
+ {
+  "call": {
+   "from": "0x00000000000000000000000000000000000a0000",
+   "to": "0x6ab4bba495909bba7fea3e0e6b44e738fad6d8b3",
+   "nonce": 0,
+   "value": "0x0",
+   "gasLimit": 12500000,
+   "gasPrice": "0x1",
+   "gasFeeCap": "0x0",
+   "gasTipCap": "0x0",
+   "data": "0x51d2a07b1bdc6cdf6b7f816d761e4ae3adc05e4ec71f75a2ab443069df075dc1e3e0bf64",
+   "dataAbiValues": {
+    "methodSignature": "handler_dispute(uint256)",
+    "inputValues": [
+     "12601904677993865154408413804819138922640061381338672247547243284287448989540"
+    ]
+   },
+   "AccessList": null,
+   "SkipAccountChecks": true
+  },
+  "blockNumberDelay": 0,
+  "blockTimestampDelay": 0
+ }
+]
